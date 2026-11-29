@@ -1,0 +1,18 @@
+{
+  "id": "feed-me",
+  "name": "FEED ME",
+  "author": "BeatsbyLonza",
+  "repo": "zay2001-beatsbylonza/FEED-ME",
+  "kind": "instrument",
+  "style": "experimental",
+  "tags": [
+    "synth",
+    "sampler",
+    "glitch",
+    "chops",
+    "granular"
+  ],
+  "license": "MIT",
+  "summary": "7-voice, 3-oscillator warp synth: feed it WAVs and it mangles them into a tempo-synced loop or 16 pad chops (Mangle mode), with one-shot keygroups on any oscillator. Reads WAVs from, and creates and writes to, a Feed Me folder on the MPC User drive (Save Chops writes WAVs there).",
+  "screenshot": "https://raw.githubusercontent.com/zay2001-beatsbylonza/FEED-ME/65409743c7d78ca5e07fddeaac52e5dad3c92dd6/docs/screenshot-light.png"
+}
