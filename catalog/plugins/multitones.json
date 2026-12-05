@@ -1,0 +1,4 @@
+{ "id": "multitones", "name": "MultiTones", "author": "Stephane Schmitz", "repo": "eldontyrellcorp/mpc-plugin-multitones",
+  "kind": "instrument", "style": "macro-hybrid", "tags": ["synth", "fm", "wavetable", "chip", "supersaw", "drums", "multi-engine"], "license": "GPL-3.0-only",
+  "summary": "Nine synth engines of the Mini-Tone and Mini-Vision firmwares, with their own C code: super-saw, four-operator FM, wavetables with phase distortion, chip, two-VCO, analogue, wavetable layers with nine filters, FM drums and hats. Envelope, LFO, mod matrix, unison, insert FX, slicer, chorus, delay, reverb. 87 sounds. MPC Plugin SDK; Gen1 and Gen2.",
+  "screenshot": "https://raw.githubusercontent.com/eldontyrellcorp/mpc-plugin-multitones/v1.0.0/preview/01_play.png" }
