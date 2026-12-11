@@ -1,8 +1,8 @@
 {
   "id": "peek",
-  "name": "PEEK",
+  "name": "PIPAPO",
   "author": "swtdr34mz",
-  "repo": "swtdr34mz-afk/PEEK",
+  "repo": "swtdr34mz-afk/PIPAPO",
   "kind": "instrument",
   "license": "MPL-2.0",
   "summary": "A Peak-style 8- or 16-voice hybrid poly: three oscillators with shape, VSync, saw density and 60 wavetables, linear FM, ring mod and noise, a 12/24 dB LP/BP/HP filter between two drives, three looping envelopes, four LFOs, a 16-slot mod matrix and 4-slot FX matrix, arp, distortion, chorus, delay and reverb. ECO and HIGH quality.",
@@ -14,6 +14,6 @@
     "fm",
     "arpeggiator"
   ],
-  "asset_pattern": "PEEK-*-mpc-armv7.zip",
-  "screenshot": "https://raw.githubusercontent.com/swtdr34mz-afk/PEEK/v1.0.3/mpc/catalog/screenshot.png"
+  "asset_pattern": "PIPAPO-*-mpc-armv7.zip",
+  "screenshot": "https://raw.githubusercontent.com/swtdr34mz-afk/PIPAPO/v1.0.3/mpc/catalog/screenshot.png"
 }
