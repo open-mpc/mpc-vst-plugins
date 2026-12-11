@@ -2520,7 +2520,7 @@ class SupportGoalTest(unittest.TestCase):
         self.assertEqual((g["pct"], g["left"]), (25, 30))
         card = catalog_site.goal_card_html(g)
         self.assertIn("AU$10</b> of AU$40", card)
-        self.assertIn("AU$30 still needed", card)
+        self.assertIn("AU$30 still needed</small>", card)
         self.assertIn('href="https://ko-fi.com/x"', card)
         json.dump({"month": "m", "currency": "AU$", "goal": 40, "raised": 90, "url": "https://ko-fi.com/x"}, open(f, "w"))
         g = catalog_site.support_goal(f)
@@ -2540,7 +2540,7 @@ class SupportGoalTest(unittest.TestCase):
         card = catalog_site.goal_card_html(g)
         self.assertIn("AU$120</b> of AU$480 for 2027", card)
         self.assertIn("AU$360 still needed this year", card)
-        self.assertIn("Monthly goal reached", card)
+        self.assertIn("Monthly goal reached</small>", card)
         self.assertNotIn("Monthly goal reached", catalog_site.goal_card_html(catalog_site.support_goal(f) | {"pct": 50}))
 
 class FakeTags:
