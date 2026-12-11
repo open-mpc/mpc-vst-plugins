@@ -9,6 +9,7 @@ Guide pages: every catalog/pages/*.md becomes <name>.html (front matter: title, 
 tools/catalog_md.py) and joins the menu. Standard library only. Templates and CSS: tools/catalog_site/. See docs/CATALOG.md.
 """
 import argparse
+import datetime
 import glob
 import hashlib
 import json
@@ -160,24 +161,35 @@ def alt_os_cards(doc):
     return "".join(cards)
 
 
-def support_goal(path=os.path.join(os.path.dirname(HERE), "catalog", "pages", "support.json")):
-    """The monthly funding goal from catalog/pages/support.json (hand-edited), with the percentage and what is still needed; None without the file."""
+def support_goal(path=os.path.join(os.path.dirname(HERE), "catalog", "pages", "support.json"), today=None):
+    """The funding goal from catalog/pages/support.json (hand-edited): `months` maps "YYYY-MM" to what was raised that month. The current
+    month, its percentage and what is still needed, and (with `yearly_goal`) the year's running total come from today's date, so the
+    page rolls over by itself. None without the file. Warns on stderr when the current month has no entry yet."""
     if not os.path.isfile(path):
         return None
     d = json.load(open(path, encoding="utf-8"))
-    goal, raised = float(d["goal"]), max(0.0, float(d["raised"]))
+    goal = float(d["goal"])
     if goal <= 0 or not str(d.get("url", "")).startswith("https://"):
         raise SystemExit("catalog/pages/support.json needs a goal above 0 and an https url")
-    d["pct"] = int(round(100 * raised / goal))
-    d["left"] = max(0.0, goal - raised)
-    y = d.get("yearly")
-    if y is not None:   # optional yearly goal, shown once the monthly one is met
-        if float(y["goal"]) <= 0:
-            raise SystemExit("catalog/pages/support.json: yearly needs a goal above 0")
-        y["raised"] = max(0.0, float(y["raised"]))
-        y["pct"] = int(round(100 * y["raised"] / float(y["goal"])))
-        y["left"] = max(0.0, float(y["goal"]) - y["raised"])
+    months = {k: max(0.0, float(v)) for k, v in d.get("months", {}).items()}
+    for k in months:
+        if not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", k):
+            raise SystemExit("catalog/pages/support.json: months keys must look like 2026-12, not %r" % k)
+    today = today or datetime.date.today()
+    key = "%04d-%02d" % (today.year, today.month)
+    if key not in months:
+        print("warning: catalog/pages/support.json has no entry for %s; showing 0 raised. Add \"%s\": <amount> under months." % (key, key), file=sys.stderr)
+    d["month"] = today.strftime("%B %Y")
+    d["raised"] = months.get(key, 0.0)
+    d["pct"] = int(round(100 * d["raised"] / goal))
+    d["left"] = max(0.0, goal - d["raised"])
+    if d.get("yearly_goal"):   # optional yearly goal, shown once the monthly one is met
+        yg = float(d["yearly_goal"])
+        y = {"year": str(today.year), "goal": yg, "raised": sum(v for k, v in months.items() if k.startswith("%04d-" % today.year) and k <= key)}
+        y["pct"] = int(round(100 * y["raised"] / yg))
+        y["left"] = max(0.0, yg - y["raised"])
         y["show"] = d["pct"] >= 100
+        d["yearly"] = y
     return d
 
 
