@@ -2541,6 +2541,9 @@ class SupportGoalTest(unittest.TestCase):
         self.assertIn("AU$120</b> of AU$480 for 2027", card)
         self.assertIn("AU$360 still needed this year", card)
         self.assertIn("Monthly goal reached</small>", card)
+        import unittest.mock as m
+        with m.patch.object(catalog_site, "support_goal", return_value=g):
+            self.assertIn('goalchip" title="2027 running costs so far (monthly goal reached)">25%', catalog_site.nav_html([{"slug": "support", "nav": "Support"}], "index"))
         self.assertNotIn("Monthly goal reached", catalog_site.goal_card_html(catalog_site.support_goal(f) | {"pct": 50}))
 
 class FakeTags:

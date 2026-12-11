@@ -212,7 +212,13 @@ def goal_card_html(d):
 def nav_html(pages, current):
     items = [("index.html", "Catalog", "index")] + [(p["slug"] + ".html", p["nav"], p["slug"]) for p in pages if not p.get("hidden")]
     goal = support_goal()
-    chip = lambda k: ' <span class="goalchip" title="%s of this month\'s running costs">%d%%</span>' % (html_escape(goal["month"]), goal["pct"]) if goal and k == "support" else ""
+    def chip(k):
+        if not goal or k != "support":
+            return ""
+        y = goal.get("yearly")
+        if y and y.get("show"):   # monthly goal met: the pill follows the yearly goal
+            return ' <span class="goalchip" title="%s running costs so far (monthly goal reached)">%d%%</span>' % (html_escape(str(y["year"])), y["pct"])
+        return ' <span class="goalchip" title="%s of this month\'s running costs">%d%%</span>' % (html_escape(goal["month"]), goal["pct"])
     return "".join('<li><a href="%s"%s>%s%s</a></li>' % (h, ' aria-current="page"' if k == current else "", html_escape(t), chip(k)) for h, t, k in items)
 
 
