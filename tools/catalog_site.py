@@ -170,6 +170,14 @@ def support_goal(path=os.path.join(os.path.dirname(HERE), "catalog", "pages", "s
         raise SystemExit("catalog/pages/support.json needs a goal above 0 and an https url")
     d["pct"] = int(round(100 * raised / goal))
     d["left"] = max(0.0, goal - raised)
+    y = d.get("yearly")
+    if y is not None:   # optional yearly goal, shown once the monthly one is met
+        if float(y["goal"]) <= 0:
+            raise SystemExit("catalog/pages/support.json: yearly needs a goal above 0")
+        y["raised"] = max(0.0, float(y["raised"]))
+        y["pct"] = int(round(100 * y["raised"] / float(y["goal"])))
+        y["left"] = max(0.0, float(y["goal"]) - y["raised"])
+        y["show"] = d["pct"] >= 100
     return d
 
 
@@ -180,14 +188,22 @@ def _money(d, v):
 def goal_card_html(d):
     """The Support page's card: what the site costs, a progress bar for this month, and the Ko-fi button."""
     e = html_escape
+    y = d.get("yearly")
+    year = ""
+    if y and y.get("show"):
+        yp = min(y["pct"], 100)
+        year = ('<span class="sc-year"><b>%s</b> of %s for %s</span>'
+                '<div class="sc-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="%d"><i class="sc-fill" style="width:%d%%"></i></div>'
+                '<small>%s still needed this year</small>'
+                % (e(_money(d, y["raised"])), e(_money(d, y["goal"])), e(str(y["year"])), yp, yp, e(_money(d, y["left"]))))
     return ('<div class="supportcard"><div class="sc-text"><h2>The site</h2><p>I run Open MPC in my free time, reviewing catalog additions, developing and keeping the catalog and installer working, and keeping things up to date with Akai updates. '
             'Tips cover hosting and the tooling used to review and maintain it, about <b>%s a month</b>. Thank you!</p></div>'
             '<div class="sc-goal"><span><b>%s</b> of %s running costs</span>'
             '<div class="sc-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="%d"><i class="sc-fill" style="width:%d%%"></i></div>'
-            '<small>%s &middot; %s still needed</small></div>'
+            '<small>%s &middot; %s still needed</small>%s</div>'
             '<a class="btn-l primary" href="%s" rel="noopener">Support on Ko-fi &#8599;</a></div>'
             % (e(_money(d, d["goal"])), e(_money(d, d["raised"])), e(_money(d, d["goal"])), min(d["pct"], 100), min(d["pct"], 100),
-               e(d["month"]), e(_money(d, d["left"])), e(d["url"], quote=True)))
+               e(d["month"]), e(_money(d, d["left"])), year, e(d["url"], quote=True)))
 
 
 def nav_html(pages, current):

@@ -2528,6 +2528,19 @@ class SupportGoalTest(unittest.TestCase):
         self.assertIn('style="width:100%"', catalog_site.goal_card_html(g))   # over the goal: the bar stops at full
         self.assertIsNone(catalog_site.support_goal(os.path.join(d, "none.json")))
 
+    def test_yearly_bar_only_once_monthly_goal_is_met(self):
+        import tempfile
+        f = os.path.join(tempfile.mkdtemp(), "support.json")
+        base = {"month": "m", "currency": "AU$", "goal": 40, "url": "https://ko-fi.com/x", "yearly": {"year": "2027", "goal": 480, "raised": 120}}
+        json.dump(dict(base, raised=10), open(f, "w"))
+        self.assertNotIn("sc-year", catalog_site.goal_card_html(catalog_site.support_goal(f)))
+        json.dump(dict(base, raised=40), open(f, "w"))
+        g = catalog_site.support_goal(f)
+        self.assertEqual((g["yearly"]["pct"], g["yearly"]["left"]), (25, 360))
+        card = catalog_site.goal_card_html(g)
+        self.assertIn("AU$120</b> of AU$480 for 2027", card)
+        self.assertIn("AU$360 still needed this year", card)
+
 class FakeTags:
     """GitHub stand-in for build-yourself entries: tags, files per tag, releases, dates."""
     def __init__(self, tags=None, files=(), releases=None, tested=None):
