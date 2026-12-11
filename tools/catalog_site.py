@@ -190,6 +190,9 @@ def goal_card_html(d):
     e = html_escape
     y = d.get("yearly")
     year = ""
+    left = "%s still needed" % _money(d, d["left"])
+    if d["pct"] >= 100:
+        left = "&#10003; Monthly goal reached"
     if y and y.get("show"):
         yp = min(y["pct"], 100)
         year = ('<span class="sc-year"><b>%s</b> of %s for %s</span>'
@@ -203,7 +206,7 @@ def goal_card_html(d):
             '<small>%s &middot; %s still needed</small>%s</div>'
             '<a class="btn-l primary" href="%s" rel="noopener">Support on Ko-fi &#8599;</a></div>'
             % (e(_money(d, d["goal"])), e(_money(d, d["raised"])), e(_money(d, d["goal"])), min(d["pct"], 100), min(d["pct"], 100),
-               e(d["month"]), e(_money(d, d["left"])), year, e(d["url"], quote=True)))
+               e(d["month"]), left if d["pct"] >= 100 else e(left), year, e(d["url"], quote=True)))
 
 
 def nav_html(pages, current):

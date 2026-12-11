@@ -2540,6 +2540,8 @@ class SupportGoalTest(unittest.TestCase):
         card = catalog_site.goal_card_html(g)
         self.assertIn("AU$120</b> of AU$480 for 2027", card)
         self.assertIn("AU$360 still needed this year", card)
+        self.assertIn("Monthly goal reached", card)
+        self.assertNotIn("Monthly goal reached", catalog_site.goal_card_html(catalog_site.support_goal(f) | {"pct": 50}))
 
 class FakeTags:
     """GitHub stand-in for build-yourself entries: tags, files per tag, releases, dates."""
