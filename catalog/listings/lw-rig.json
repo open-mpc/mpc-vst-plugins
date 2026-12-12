@@ -1,0 +1,16 @@
+{
+  "id": "lw-rig",
+  "name": "LW-RIG - NAM Amp & Guitar Production Suite",
+  "author": "LIVEWIRED",
+  "kind": "effect",
+  "source": "closed",
+  "price": "Free",
+  "shop_url": "https://livewired808.gumroad.com/l/lw-rig",
+  "summary": "Neural amp modeler and guitar production suite for AKAI MPC. Loads NAM profiles and adds cabinet, pedal and effects stages. Free, pay what you want ($0 and up), on Gumroad.",
+  "tags": [
+    "amp-sim",
+    "nam",
+    "guitar",
+    "cab-ir"
+  ]
+}
