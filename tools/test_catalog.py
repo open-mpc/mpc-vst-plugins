@@ -1853,6 +1853,32 @@ class ClosedSourceTest(Base):
                 zout.writestr(i.filename.replace(old + " - VST", new + " - VST"), data)
         return out
 
+    def test_the_site_shows_closed_plugins_but_no_installer_file_lists_them(self):
+        import contextlib
+        import io
+        from unittest import mock
+        import catalog_site
+        cat = self.write([self.OPEN], [self.CLOSED])
+        catalog_build.SDK_PENDING.clear()
+        self.assertEqual(self.main(cat, releases={"acme/test-synth": [self.rel("v1.0.0", 1)], "bee/shut-synth": [self.sdk_rel()]},
+                                   zips={1: self.build("1.0.0"), 20: self.sdk_zip_of()}), 0)
+        dist = os.path.join(self.tmp, "dist-main")
+        site = os.path.join(self.tmp, "site")
+        argv = ["catalog_site.py", "--catalog", os.path.join(dist, "catalog.json"), "--out", site]
+        with mock.patch.object(sys, "argv", argv), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            catalog_site.main()
+        read = lambda *n: open(os.path.join(site, *n), encoding="utf-8").read()
+        for name in ("catalog.json", "catalog.tsv", "feed.xml"):
+            self.assertNotIn("shut-synth", read(name), name)
+        self.assertIn("test-synth", read("catalog.tsv"))
+        self.assertIn('"id":"shut-synth"', read("index.html"))
+        self.assertIn("Closed source. ", read("p", "shut-synth.html"))
+        self.assertIn("shut-synth", read("catalog-closed.json"))
+        mirrored = os.path.join(self.tmp, "mirror")
+        import catalog_mirror
+        catalog_mirror.mirror(site, mirrored, "https://example.invalid/")
+        self.assertTrue(os.path.isfile(os.path.join(mirrored, "catalog-closed.json")))
+
     def test_an_id_or_repo_of_an_open_entry_is_refused(self):
         cat = self.write([self.OPEN], [dict(self.CLOSED, id="test-synth")])
         self.assertEqual(self.main(cat, "--check-registry"), 1)
