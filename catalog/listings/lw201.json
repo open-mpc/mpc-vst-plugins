@@ -5,7 +5,10 @@
   "kind": "effect",
   "source": "closed",
   "price": "Free",
-  "shop_url": "https://livewired808.gumroad.com/l/ixvtf",
+  "shop_url": "https://livewired808.gumroad.com/l/ixvtf?utm_source=open-mpc",
+  "homepage": "https://eugenegetman.com",
+  "demo_url": "https://www.youtube.com/watch?v=n23yFiWnIDk&t=1399",
+  "screenshot": "https://public-files.gumroad.com/dhr5w3gfhgbiel4c4im92oq4m01s",
   "summary": "Space-echo-style tape delay with spring reverb for AKAI MPC. Wow, flutter and tape saturation included. Free, pay what you want ($0 and up), on Gumroad.",
   "tags": [
     "tape-echo",
