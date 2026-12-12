@@ -1,0 +1,16 @@
+{
+  "id": "lw-master",
+  "name": "LW-MASTER - Mastering Suite",
+  "author": "LIVEWIRED",
+  "kind": "effect",
+  "source": "closed",
+  "price": "Free",
+  "shop_url": "https://livewired808.gumroad.com/l/lw-master",
+  "summary": "Mastering suite for AKAI MPC with EQ, dynamics, stereo width and limiting in one plugin. Free, pay what you want ($0 and up), on Gumroad.",
+  "tags": [
+    "mastering",
+    "limiter",
+    "eq",
+    "stereo-width"
+  ]
+}
