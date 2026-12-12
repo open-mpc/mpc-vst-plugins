@@ -3,6 +3,14 @@
 Repo-level features still to do, in rough priority order. Verified behaviour goes in `NOTES.md`; move an item
 there (with the date) once it's done and seen on a device. Port-specific work lives in each port's repo.
 
+## Free closed-source plugins in Plugin Manager (`CLOSED_SOURCE.md`)
+Catalog and website built 2026-12-12 (offline: unit tests and headless-browser checks).
+- [x] `catalog/closed/` entries, their checks and `catalog-closed.json`; website badge, flags, source filter and warning.
+- [x] Community likes, reports and follows for closed plugins (service code; offline tests).
+- [ ] Deploy the signals service from `open-mpc.github.io` `worker/`, before the first entry is listed.
+- [ ] Plugin Manager: feed, badge, filter, install warning (`open-mpc/plugin-manager`).
+- [ ] Device check on 3.10.1 (an MPC and a Force).
+
 ## Skin controls
 Building on parameter-driven visibility (`IndexedEnabling`, NOTES "Conditional visibility").
 
