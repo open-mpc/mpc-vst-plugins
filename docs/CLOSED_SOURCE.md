@@ -1,7 +1,14 @@
-# Free closed-source plugins in Plugin Manager (design, proposed 2026-12-12)
+# Free closed-source plugins in Plugin Manager (design 2026-12-12; catalog and website built)
 
-A design for the section in `POLICY.md` ("Free closed-source plugins in Plugin Manager"). Nothing here is built yet, and nothing
-should be until that section is adopted. Asked for in issue #1476 (now discussion #1548).
+A design for the section in `POLICY.md` ("Free closed-source plugins in Plugin Manager"). Asked for in issue #1476 (now discussion #1548).
+
+**Status (2026-12-12, offline only: unit tests, `tools/compat/run.sh` on fixture catalogs, headless-browser tests; nothing published
+or run on a device):**
+- Built here: `catalog/closed/`, its checks, `catalog-closed.json` (`CATALOG.md`, `CATALOG_SPEC.md`) and the website (badge, flags,
+  All / Open / Closed filter, warning, and the community likes and reports, which need the signals service deployed from
+  `open-mpc.github.io`'s `worker/`).
+- Not built: the Plugin Manager part (`open-mpc/plugin-manager`), so nothing can install these from the MPC yet.
+- There are no entries.
 
 ## What it does
 Free plugins whose source is private are listed in Plugin Manager beside the others, each marked "Closed source", and are
@@ -26,7 +33,8 @@ client already in use sees exactly what it sees today.
   and the release must be an SDK zip (a release with an `install.sh` of its own is refused).
 - The build writes them to **`catalog-closed.json`** (same shape as `catalog.json`, `"source": "closed"` on every entry) and never
   to `catalog.json`. A test checks that no closed entry reaches `catalog.json`, and `tools/compat/run.sh` keeps passing unchanged.
-- The risky calls found in the binary are written to the entry (`"flags": [...]`) for the card to show, not for review.
+- The risky calls found in the binary are written to each version in `catalog-closed.json` (`"flags": [...]`) for the card to show,
+  not for review.
 - Checksums, versions, yanking (`catalog/yanked.json`) and the automatic validation issue work as for any entry.
 - The current link-only listings of free closed plugins (`catalog/listings/`) stay where they are. A developer who wants
   installs opens a `catalog/closed/` PR and the listing is removed in the same PR.
@@ -60,7 +68,9 @@ client already in use sees exactly what it sees today.
 - A source filter (All, Open, Closed), default All, next to the existing kind filter.
 - The same warning sits above a closed plugin's install steps.
 - The card shows the "Closed source" badge and its flags; the install instructions say they need a Plugin Manager that
-  lists closed plugins, MPC OS 3.10.1 and External Plugin Support.
+  lists closed plugins, MPC OS 3.10.1 and External Plugin Support. As built: the grid card has no download button ("How to
+  install" opens the plugin's pop-up), the pop-up shows the warning above the 3.10.1 SDK zip, closed plugins are not in the
+  install-list command (`mpc-store.sh` reads `catalog.tsv`), and the filter shows once a closed plugin is listed.
 
 ## Not in scope at first
 Paid plugins and licence keys; the desktop app and the USB stick (they read `catalog.json` only); addins, patches and
