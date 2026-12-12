@@ -4,9 +4,9 @@ A design for the opt-in in `POLICY.md` ("Free closed-source plugins in Plugin Ma
 should be until that section is adopted. Asked for in issue #1476 (now discussion #1548).
 
 ## What it does
-Free plugins whose source is private can be installed and updated through Plugin Manager, but only by people who choose them in
-a source filter (Open / Closed / All) and accept a warning. There is no separate setting: choosing the filter is the opt-in.
-Everyone else, and every client already in use, sees exactly what they see today.
+Free plugins whose source is private are listed in Plugin Manager beside the others, each marked "Closed source", and are
+installed only after the user accepts a warning, every time. Accepting the warning is the opt-in; there is no setting. Every
+client already in use sees exactly what it sees today.
 
 ## What already exists (read 2026-12-12, offline)
 - **SDK zips get our own installer.** `tools/catalog_build.py` (`sdk_converted_assets`) turns a release whose only package is an
@@ -32,33 +32,35 @@ Everyone else, and every client already in use, sees exactly what they see today
   installs opens a `catalog/closed/` PR and the listing is removed in the same PR.
 
 ## Plugin Manager (`open-mpc/plugin-manager`)
-- **Filter.** A second header dropdown next to the kind filter: **OPEN / CLOSED / ALL** (`srcf`, a new `menu_open` value).
-  It starts on OPEN each time Plugin Manager opens, and OPEN shows no closed plugins. Not saved in `.openmpcpm-settings`.
-- **Warning.** Choosing CLOSED or ALL from OPEN opens a prompt that takes every tap until answered (like `confirm`); CANCEL
-  leaves the filter on OPEN. Shown every time. Wording:
+- **Mark in the browse list.** Every closed card shows a "CLOSED SOURCE" badge on Discover, Installed and Updates (beside the
+  beta badge, in its own colour), and the card's meta line starts "Closed source  ·". The detail page says it again at the top,
+  repeats one line of the warning and lists the binary's flags (network, runs programs, changes the system) when it has any.
+- **Filter.** A second header dropdown next to the kind filter: **ALL / OPEN / CLOSED** (`srcf`, a new `menu_open` value),
+  for narrowing the list only. Starts on ALL; no warning when it changes.
+- **Warning.** Pressing INSTALL on a closed plugin opens a prompt that takes every tap until answered (like `confirm`); CANCEL
+  queues nothing. Shown every time an install is queued. An update of a closed plugin already installed does not ask again
+  (the same developer, accepted at install), and a removal never asks. Wording:
 
   > **Closed-source plugins**
   > The code of these plugins is private: nobody outside the developer can read or rebuild it. OpenMPC checks the file's
   > checksum, what it asks the system for and its branding, but not what it does. A plugin runs inside MPC with full access
   > to the device and your projects. Only install plugins from developers you trust.
-  > [ SHOW THEM ]  [ CANCEL ]
+  > [ INSTALL ]  [ CANCEL ]
 
 - **Feed.** The catalog fetch also reads `catalog-closed.json` (beside `CATALOG_URL`, with the same fallback) and marks those
   packages `closed`. An installed one is also recognised by its `mpc-plugin.json` (`"source": "closed"`).
-- **Hiding.** In Discover, `hidden_here()` hides a closed package while the filter is OPEN, and when `vst2 != 2` (older MPC OS,
-  or External Plugin Support off); CLOSED hides open ones. An installed closed plugin always shows under Installed and Updates,
-  whatever the filter: it was chosen once already, and it must stay possible to update or remove it.
-- **Card.** A "Closed source" badge (like the beta badge); the detail page repeats one line of the warning and lists the
-  binary's flags (network, runs programs, changes the system) when it has any.
+- **Hiding.** `hidden_here()` hides a closed package that is not installed when `vst2 != 2` (older MPC OS, or External Plugin
+  Support off); the filter hides by source. An installed closed plugin always shows under Installed and Updates, so it can be
+  updated or removed.
 - **Install.** Unchanged: the converted zip, its checksum, our `install.sh`, into `VST2 Plugins` (`vst2_target`).
-- **Web page.** `web.c` uses `hidden_here()`; it gets the same filter, warning and badge.
+- **Web page.** `web.c` uses `hidden_here()`; it gets the same badge, filter and install warning.
 
 ## Website (`tools/catalog_site.py`)
 - Closed entries are shown in the main catalog, not under "Other sources" (that tab stays for paid, link-only listings).
-- A source filter (Open, Closed, All), default Open, next to the existing kind filter. Choosing Closed or All first shows the
-  same warning, every time.
-- The card shows the "Closed source" badge and its flags; the install instructions say they need a Plugin Manager with the
-  source filter, MPC OS 3.10.1 and External Plugin Support.
+- A source filter (All, Open, Closed), default All, next to the existing kind filter.
+- The same warning sits above a closed plugin's install steps.
+- The card shows the "Closed source" badge and its flags; the install instructions say they need a Plugin Manager that
+  lists closed plugins, MPC OS 3.10.1 and External Plugin Support.
 
 ## Not in scope at first
 Paid plugins and licence keys; the desktop app and the USB stick (they read `catalog.json` only); addins, patches and
@@ -67,7 +69,8 @@ alternative OSes; MPC OS before 3.10.1.
 ## Work, in order (once the policy is adopted)
 1. Catalog: `catalog/closed/`, the closed `check_entry`, `catalog-closed.json`, tests (including "never in `catalog.json`").
 2. Website: badge, source filter, warning.
-3. Plugin Manager: source filter, warning prompt, feed, `hidden_here()`, badge; tests in `tests/drive.c` (filter, CANCEL, Installed).
+3. Plugin Manager: feed, badge on every tab, source filter, install warning, `hidden_here()`; tests in `tests/drive.c` (badge,
+   INSTALL and CANCEL on the warning, update without it, filter).
 4. `CATALOG.md` and `CATALOG_REVIEW.md`: how to submit and what a reviewer checks (branding, and that the entry qualifies).
-5. A device check on 3.10.1 (an MPC and a Force): filter to CLOSED, warning, install, update, back to OPEN
-   (still under Installed), remove.
+5. A device check on 3.10.1 (an MPC and a Force): badge in the list, warning, CANCEL, install, update,
+   remove.

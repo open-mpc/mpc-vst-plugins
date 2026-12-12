@@ -51,15 +51,14 @@ under "Other sources" below. Free closed-source plugins are links too, unless th
   the shared release workflow are; a plugin made with Akai's SDK is listed through the same checks.
 - Authors keep their own repos. Listing does not require moving a repo into the organization.
 
-## Free closed-source plugins in Plugin Manager (opt-in; proposed 2026-12-12, **DECIDE**: adopt or drop)
-Free plugins whose source is private, installable through Plugin Manager only by people who choose them in the filter and accept
-a warning.
+## Free closed-source plugins in Plugin Manager (proposed 2026-12-12, **DECIDE**: adopt or drop)
+Free plugins whose source is private, listed in Plugin Manager with a clear "Closed source" mark, and installed only after the
+user accepts a warning each time.
 Raised by a developer in issue #1476 (now discussion #1548). Design: `docs/CLOSED_SOURCE.md`.
 
 - **Why the checks can be lighter.** The catalog's checks exist because plugins run inside MPC and installers run as root. Here
-  the user is told plainly, before anything is offered, that nobody outside the developer can read the code, and chooses to
-  take that risk. The checks below are the ones that still protect people who have not opted in, the project, or other
-  developers.
+  the user is told plainly, before each install, that nobody outside the developer can read the code, and chooses to take that
+  risk. The checks below are the ones that still protect the people who install, the project, or other developers.
 - **What qualifies:**
   - free to download and use (paid plugins stay links under "Other sources");
   - released as an Akai SDK zip (`*-mpc-sdk.zip`, one `<Maker> - VST - <Name>/` folder with a `plugin.json`) on a public GitHub
@@ -80,14 +79,14 @@ Raised by a developer in issue #1476 (now discussion #1548). Design: `docs/CLOSE
   OpenMPC's own `sdk-converted` release, so OpenMPC would be distributing them. Submitting the entry counts as the developer's
   permission for that hosting; the entry says so.
 - **What users see:**
-  - Plugin Manager has a source filter, **Open / Closed / All**, next to the kind filter. It starts on Open, which shows no
-    closed plugins. Choosing Closed or All shows a warning that must be answered (wording in `docs/CLOSED_SOURCE.md`), every
-    time; there is no separate setting;
-  - each closed card carries a "Closed source" badge;
-  - an installed closed plugin always shows under Installed and Updates, whatever the filter, so it can be updated or removed;
-  - the website lists them in the catalog with the same badge and filter, and the same warning.
-- **Never in `catalog.json`.** These entries go in a separate feed (`catalog-closed.json`) that only a Plugin Manager with the
-  source filter reads. Every Plugin Manager, installer, desktop app and stick already in use reads `catalog.json` and has no warning to
+  - closed plugins are listed with the others in Plugin Manager's browse list; every closed card carries a "Closed source"
+    badge, on every tab, so it is never mistaken for an open-source one;
+  - a source filter, **All / Open / Closed**, sits next to the kind filter, for narrowing the list only; it starts on All;
+  - installing a closed plugin shows a warning that must be answered (wording in `docs/CLOSED_SOURCE.md`), every time; there
+    is no setting to turn it off;
+  - the website lists them in the catalog with the same badge and filter, and the same warning before its install steps.
+- **Never in `catalog.json`.** These entries go in a separate feed (`catalog-closed.json`) that only a Plugin Manager that shows the
+  badge and the warning reads. Every Plugin Manager, installer, desktop app and stick already in use reads `catalog.json` and has no warning to
   show, so it must never see them (the compatibility rule under "Review and merging").
 - **DECIDE:**
   - adopt this section (suggested: yes);
