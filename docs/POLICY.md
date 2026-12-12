@@ -16,7 +16,7 @@ suggestion; nothing here is in force until the owners adopt it (a PR that remove
 
 ## What can be listed
 These rules are for the catalog proper: what Plugin Manager and the installers offer. Paid plugins can only be listed as links,
-under "Other sources" below. Free closed-source plugins are links too, unless they qualify for the opt-in section below
+under "Other sources" below. Free closed-source plugins are links too, unless they qualify for the section below
 ("Free closed-source plugins in Plugin Manager"), which is proposed and not in force.
 
 - **Public source, under an SPDX open licence.** A licence that limits use (for example non-commercial) is accepted only as
@@ -46,7 +46,7 @@ under "Other sources" below. Free closed-source plugins are links too, unless th
   device). For entries installed only that way the root-installer checks (canonical `install.sh`) need not apply. Public source,
   licence, branding, a shown checksum and yanking apply to every entry; MPC OS 2.x to 3.10.0 and devices with External Plugin
   Support off still use the installer. **DECIDE:** whether to relax those checks (suggested: yes, for open-source entries; the
-  closed-source opt-in below is the same idea for free closed plugins).
+  closed-source section below is the same idea for free closed plugins).
 - **A release must be catalog-conformant** (`mpc-plugin.json` from `tools/release.py`, `catalog_check.py` OK). Releases made with
   the shared release workflow are; a plugin made with Akai's SDK is listed through the same checks.
 - Authors keep their own repos. Listing does not require moving a repo into the organization.

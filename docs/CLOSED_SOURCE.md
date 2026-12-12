@@ -1,6 +1,6 @@
 # Free closed-source plugins in Plugin Manager (design, proposed 2026-12-12)
 
-A design for the opt-in in `POLICY.md` ("Free closed-source plugins in Plugin Manager"). Nothing here is built yet, and nothing
+A design for the section in `POLICY.md` ("Free closed-source plugins in Plugin Manager"). Nothing here is built yet, and nothing
 should be until that section is adopted. Asked for in issue #1476 (now discussion #1548).
 
 ## What it does
