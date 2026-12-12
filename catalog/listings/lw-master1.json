@@ -1,0 +1,16 @@
+{
+  "id": "lw-master1",
+  "name": "LW-MASTER1 - Master Preview",
+  "author": "LIVEWIRED",
+  "kind": "effect",
+  "source": "closed",
+  "price": "Free",
+  "shop_url": "https://livewired808.gumroad.com/l/lw-master1",
+  "homepage": "https://eugenegetman.com",
+  "summary": "Lean one-screen mastering plugin for AKAI MPC to preview a finished, loud master of your beat. Free, pay what you want ($0 and up), on Gumroad.",
+  "tags": [
+    "mastering",
+    "limiter",
+    "loudness"
+  ]
+}

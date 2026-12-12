@@ -1,0 +1,17 @@
+{
+  "id": "lw9k",
+  "name": "LW9K - Channel Strip",
+  "author": "LIVEWIRED",
+  "kind": "effect",
+  "source": "closed",
+  "price": "Free",
+  "shop_url": "https://livewired808.gumroad.com/l/lw9k",
+  "homepage": "https://eugenegetman.com",
+  "summary": "Console-style channel strip for AKAI MPC with EQ, filters and dynamics. Free, pay what you want ($0 and up), on Gumroad.",
+  "tags": [
+    "channel-strip",
+    "console",
+    "eq",
+    "compressor"
+  ]
+}

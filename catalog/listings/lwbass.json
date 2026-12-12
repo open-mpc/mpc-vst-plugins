@@ -1,0 +1,15 @@
+{
+  "id": "lwbass",
+  "name": "LWBASS - Bass Amp",
+  "author": "LIVEWIRED",
+  "kind": "effect",
+  "source": "closed",
+  "price": "Free",
+  "shop_url": "https://livewired808.gumroad.com/l/lwbass",
+  "homepage": "https://eugenegetman.com",
+  "summary": "Bass amp for AKAI MPC for warm, punchy bass guitar and synth bass tones. Free, pay what you want ($0 and up), on Gumroad.",
+  "tags": [
+    "amp-sim",
+    "bass"
+  ]
+}

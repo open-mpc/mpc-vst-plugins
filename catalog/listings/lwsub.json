@@ -1,0 +1,16 @@
+{
+  "id": "lwsub",
+  "name": "LWSUB - Subharmonic Synth",
+  "author": "LIVEWIRED",
+  "kind": "effect",
+  "source": "closed",
+  "price": "Free",
+  "shop_url": "https://livewired808.gumroad.com/l/lwsub",
+  "homepage": "https://eugenegetman.com",
+  "summary": "Subharmonic synth for AKAI MPC that generates deep sub-octave bass under kicks and basslines. Free, pay what you want ($0 and up), on Gumroad.",
+  "tags": [
+    "bass",
+    "kick",
+    "octave"
+  ]
+}

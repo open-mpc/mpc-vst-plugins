@@ -1,0 +1,16 @@
+{
+  "id": "lwmb",
+  "name": "LWMB - Multiband Compressor",
+  "author": "LIVEWIRED",
+  "kind": "effect",
+  "source": "closed",
+  "price": "Free",
+  "shop_url": "https://livewired808.gumroad.com/l/lwmb",
+  "homepage": "https://eugenegetman.com",
+  "summary": "Four-band multiband compressor for AKAI MPC for controlling dynamics per frequency range. Free, pay what you want ($0 and up), on Gumroad.",
+  "tags": [
+    "multiband",
+    "compressor",
+    "mastering"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "lwq",
+  "name": "LWQ - Dynamic EQ",
+  "author": "LIVEWIRED",
+  "kind": "effect",
+  "source": "closed",
+  "price": "Free",
+  "shop_url": "https://livewired808.gumroad.com/l/lwq",
+  "homepage": "https://eugenegetman.com",
+  "summary": "Dynamic parametric EQ for AKAI MPC with a live frequency graph on the MPC screen. Free, pay what you want ($0 and up), on Gumroad.",
+  "tags": [
+    "dynamic-eq",
+    "parametric-eq",
+    "mixing"
+  ]
+}
