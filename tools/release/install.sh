@@ -208,6 +208,9 @@ for d in $USER_DATA; do
     if [ -e "$NEW/$d" ]; then NEED=$((NEED + $(need_kb "$NEW/$d")))
     elif [ $LEGACY = 1 ] && [ -d "$OLDROOT/$d" ]; then NEED=$((NEED + $(need_kb "$OLDROOT/$d"))); fi
 done
+# Presets/ holds shipped presets plus any expansion or user .xpl files dropped in.
+# Count it before the copy so a full drive fails before the swap.
+if [ -d "$NEW/Presets" ]; then NEED=$((NEED + $(need_kb "$NEW/Presets"))); fi
 NEED=$((NEED + 2048))
 FREE=$(df -Pk "$SYNTHS" 2>/dev/null | awk 'NR==2 { print $4 }'); case "$FREE" in ""|*[!0-9]*) FREE=$NEED ;; esac   # unknown: let the copy tell
 [ "$FREE" -ge "$NEED" ] || die "not enough free space on the drive of $SYNTHS: this needs about $(((NEED + 1023) / 1024)) MB, $((FREE / 1024)) MB free. Nothing was changed."
@@ -217,6 +220,18 @@ for f in "$STAGE"/Presets/*.xpl; do   # shipped presets name the plugin with the
     [ -f "$f" ] || continue
     sed "s|%payload-path%|$SYNTHS_SED|g" "$f" > "$f.new" && mv "$f.new" "$f"
 done
+# Upgrade replaces only the Presets/*.xpl files that ship in this package and
+# leaves every other .xpl already in Presets/ (expansion packs and user presets) alone.
+if [ -d "$NEW/Presets" ]; then
+    mkdir -p "$STAGE/Presets"
+    for f in "$NEW"/Presets/*.xpl; do
+        [ -f "$f" ] || continue
+        base=$(basename "$f")
+        if [ ! -e "$STAGE/Presets/$base" ]; then
+            cp "$f" "$STAGE/Presets/$base" || die "could not keep your preset $base"
+        fi
+    done
+fi
 if [ -f MODES ]; then   # a zip unpacked on Windows or copied file by file loses exec bits and symlinks: put them back
     TAB=$(printf '\t')
     while IFS=$TAB read -r kind rel target; do

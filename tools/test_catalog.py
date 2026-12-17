@@ -3172,6 +3172,27 @@ class InstallerTest(Base):
         root = ET.parse(self.settings_path).getroot()
         return {e.get("name"): e.get("file") for e in root.iter("PLUGIN")}
 
+    def test_upgrade_replaces_only_shipped_presets(self):
+        self.assertEqual(self.run_script("install.sh").returncode, 0)
+        folder = os.path.join(self.synths, self.SKIN)
+        presets = os.path.join(folder, "Presets")
+        os.makedirs(presets)
+        open(os.path.join(presets, "001-Factory-Init.xpl"), "w").write("old factory")
+        open(os.path.join(presets, "003-Factory-Retired.xpl"), "w").write("unshipped factory")
+        open(os.path.join(presets, "033-Demo-Kept.xpl"), "w").write("pack")
+        open(os.path.join(presets, "My Sound.xpl"), "w").write("user")
+        shipped = os.path.join(self.top, "portable", self.SKIN, "Presets")
+        os.makedirs(shipped)
+        open(os.path.join(shipped, "001-Factory-Init.xpl"), "w").write("new factory")
+        open(os.path.join(shipped, "002-Factory-Lead.xpl"), "w").write("new lead")
+        r = self.run_script("install.sh")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(open(os.path.join(folder, "Presets", "001-Factory-Init.xpl")).read(), "new factory")
+        self.assertEqual(open(os.path.join(folder, "Presets", "002-Factory-Lead.xpl")).read(), "new lead")
+        self.assertEqual(open(os.path.join(folder, "Presets", "003-Factory-Retired.xpl")).read(), "unshipped factory")
+        self.assertEqual(open(os.path.join(folder, "Presets", "033-Demo-Kept.xpl")).read(), "pack")
+        self.assertEqual(open(os.path.join(folder, "Presets", "My Sound.xpl")).read(), "user")
+
     def test_fresh_and_legacy_upgrade(self):
         r = self.run_script("install.sh")
         self.assertEqual(r.returncode, 0, r.stderr)
