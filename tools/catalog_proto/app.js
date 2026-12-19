@@ -254,13 +254,13 @@ function supportMode() {   // once the month's goal is met, the yearly goal take
   const s = D.support, y = s.yearly;
   return s.pct >= 100 && y && y.show ? {y: true, pct: y.pct, raised: y.raised, goal: y.goal, left: y.left, label: y.span} : {y: false, pct: s.pct, raised: s.raised, goal: s.goal, left: s.left, label: s.month};
 }
-function supportPill() {   // the chip beside Support in the top bar, as on the current site's menu
+function supportPill() {   // the chip beside Support on the current site's menu, as one slim row at the foot of the sidebar
   const el = $('#goal');
   if (!D.support) { el.hidden = true; return; }
   const m = supportMode();
   el.hidden = false;
   el.title = m.y ? `Monthly goal reached. Yearly goal (${m.label}): ${m.pct}% of running costs. Open the Support page.` : `${m.label}: ${m.pct}% of this month's running costs. Open the Support page.`;
-  el.innerHTML = `<span class="gw">Support</span><b>${m.y ? '✓ Year' : 'Month'} ${m.pct}%</b>`;
+  el.innerHTML = `<span class="gw">Support Open MPC</span><b>${m.y ? '✓ Year' : 'Month'} ${m.pct}%</b>`;
 }
 function tipBtn(url, who) {
   return url ? `<a class="btn tipbtn" href="${esc(url)}" rel="noopener" title="Tip ${esc(who)} (opens their tip page)">☕ Tip</a>` : '';
