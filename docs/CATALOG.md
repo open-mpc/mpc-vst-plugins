@@ -103,7 +103,11 @@ checks, `tested.json` tier, uid and download; `catalog.tsv`, the installer and `
   jars the current site accepts, `TIP_RE`). The foot of the sidebar has a Support pill in two lines, like the chip beside Support on the current site's menu and
   staying in view while the menu scrolls: "Support Open MPC", then the pill ("Month N%", or "✓ Month · Year N%" once the month is met) and what is
   left ("AU$380 to go", of the month, or of the year once the month is met); it opens the Support page; the sidebar also has a
-  Guides group linking the existing guide pages (`../<slug>.html`), and each plugin's and developer's page a Tip button. A plugin's page keeps the current site's download choice: one button for a single zip, otherwise a Download menu (MPC OS 3.10.1 or later, then the
+  Guides group linking the existing guide pages (`../<slug>.html`), and each plugin's and developer's page a Tip button. The guide pages (`catalog/pages/*.md`) are rendered by the same build into `v2/guides/<slug>.html` and shown inside the v2 layout (`#guide-<slug>`, a section as
+  `#guide-<slug>:<section>`), so they take its theme, Day/Night switch, sidebar and top bar; their links to each other and to their own sections are
+  rewritten to those hashes (`guide_links`), `guides/guide.js` is the drive writer and the Install page's step-by-step guide (loaded when a page has one) and the
+  page images are copied to `v2/img/`. The Support pill opens the Support guide. Pages the current site generates from other data (Device patches) stay there.
+  A plugin's page keeps the current site's download choice: one button for a single zip, otherwise a Download menu (MPC OS 3.10.1 or later, then the
   Gen1 and Gen2 builds for older MPC OS), from `dl_opts` in `browse.json` (`download_options` in `tools/catalog_proto/build.py`, the same rules as
   `dlButtons` on the current site). Companion apps (the Desktop apps tab renamed in #1847; `catalog/apps.json`, or the resolved copy beside the built catalog) are in `browse.json` as
   `apps` and `platformNames`: a Companion Apps entry under Browse, a strip on the overview and a page with a platform filter (only platforms that have an

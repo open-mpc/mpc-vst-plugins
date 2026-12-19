@@ -283,8 +283,29 @@ function nav(cur) {
     ((D.apps || []).length ? link('companion', 'Companion Apps', `<span class="n">${D.apps.length}</span>`) : '') +
     '<h2>Yours</h2>' + link('bookmarks', 'Bookmarks', `<span class="n">${bookmarks.size}</span>`) + link('saved', 'Saved Filters', `<span class="n">${store.get('saved', []).length}</span>`) + link('following', 'Following', `<span class="n">${follows.size}</span>`) +
     '<h2>Community</h2>' + link('developers', 'Developers', `<span class="n">${devs.length}</span>`) + link('news', 'News') + link('forum', 'Forum') +
-    '<h2>Guides</h2>' + (D.pages || []).map(g => `<a href="../${esc(g.slug)}.html">${esc(g.nav)}</a>`).join('');
+    '<h2>Guides</h2>' + (D.pages || []).map(g => link('guide-' + g.slug, esc(g.nav))).join('');
   supportPill();
+}
+
+/* Guides: the catalog's guide pages (catalog/pages/*.md) rendered by the nightly build into guides/<slug>.html and shown here, inside this layout.
+   #guide-<slug> opens one, #guide-<slug>:<section> opens that section. Install's step-by-step guide and the drive writer are guides/guide.js. */
+const guideCache = {};
+async function guidePage(h) {
+  const [slugPart, anchor] = h.slice(6).split(':'), slugId = 'guide-' + slugPart;
+  crumbs([['Overview', 'overview']]);
+  $('#view').innerHTML = '<p class="loading">Loading…</p>';
+  let html;
+  try {
+    html = guideCache[slugPart] || (guideCache[slugPart] = await fetch('guides/' + encodeURIComponent(slugPart) + '.html').then(r => r.ok ? r.text() : Promise.reject(new Error(r.status))));
+  } catch (err) { if (decodeURIComponent(location.hash.slice(1)).split(':')[0] === slugId) notFound(); return; }
+  if (decodeURIComponent(location.hash.slice(1)).split(':')[0] !== slugId) return;   // moved on while it loaded
+  $('#view').innerHTML = `<article class="doc">${html}</article>`;
+  const title = ($('#view h1') || {}).textContent || slugPart;
+  crumbs([['Overview', 'overview'], [title, slugId]]);
+  document.querySelectorAll('script[data-guide]').forEach(x => x.remove());
+  if ($('#guide')) { const sc = document.createElement('script'); sc.src = 'guides/guide.js'; sc.dataset.guide = '1'; document.body.appendChild(sc); }
+  const el = anchor ? document.getElementById(anchor) : null;
+  if (el) { for (let n = el; n; n = n.parentElement) if (n.tagName === 'DETAILS') n.open = true; el.scrollIntoView(); }
 }
 
 let appPlat = '';
@@ -549,7 +570,7 @@ function route() {
   const h = decodeURIComponent(location.hash.slice(1)) || 'overview';
   document.body.classList.remove('open');
   openMenu = ''; shown = 60;
-  nav(h.startsWith('style-') ? 'shelf-' + h.split('-')[1] : h.startsWith('p-') && byId[h.slice(2)] ? 'shelf-' + byId[h.slice(2)].k : h);
+  nav(h.startsWith('guide-') ? h.split(':')[0] : h.startsWith('style-') ? 'shelf-' + h.split('-')[1] : h.startsWith('p-') && byId[h.slice(2)] ? 'shelf-' + byId[h.slice(2)].k : h);
   if (h === 'overview') overview();
   else if (h.startsWith('shelf-')) shelf(h.slice(6));
   else if (h.startsWith('style-')) {
@@ -562,6 +583,7 @@ function route() {
   else if (h.startsWith('dev-')) developer(h.slice(4));
   else if (h.startsWith('c-')) collection(h.slice(2));
   else if (h.startsWith('pack-')) pack(h.slice(5));
+  else if (h.startsWith('guide-')) guidePage(h);
   else if (h === 'companion') companion();
   else if (h === 'developers') developers();
   else if (h === 'bookmarks') { crumbs([['Bookmarks', 'bookmarks']]); listPage('Bookmarks', [...bookmarks], 'Nothing bookmarked yet. Use the ribbon on any card.'); }

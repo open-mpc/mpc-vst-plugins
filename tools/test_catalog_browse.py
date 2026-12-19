@@ -54,6 +54,31 @@ class BrowseTest(unittest.TestCase):
         self.assertTrue(all(e["t"] == -1 for e in idx["entries"]))   # and no thumbnails
 
 
+class GuideTest(unittest.TestCase):
+    def test_guide_links_stay_inside_the_v2_page(self):
+        slugs = {"install", "faq", "support"}
+        f = lambda h: catalog_browse.guide_links(h, "faq", slugs)
+        self.assertEqual(f('<a href="install.html">x</a>'), '<a href="#guide-install">x</a>')
+        self.assertEqual(f('<a href="install.html#mpc-os-2-x">x</a>'), '<a href="#guide-install:mpc-os-2-x">x</a>')
+        self.assertEqual(f('<a href="#the-web-page">x</a>'), '<a href="#guide-faq:the-web-page">x</a>')
+        self.assertEqual(f('<a href="index.html">x</a>'), '<a href="#overview">x</a>')
+        self.assertEqual(f('<a href="patches.html">x</a>'), '<a href="../patches.html">x</a>')   # a page v2 has no copy of: the current site's
+        self.assertEqual(f('<a href="https://github.com/x">x</a>'), '<a href="https://github.com/x">x</a>')
+
+    def test_the_guides_are_written_with_their_script_and_images(self):
+        out = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, out)
+        catalog_browse.build_guides(out, catalog_browse.catalog_site.support_goal())
+        names = set(os.listdir(os.path.join(out, "guides")))
+        self.assertTrue({"support.html", "install.html", "guide.js"} <= names)
+        self.assertIn("supportcard", open(os.path.join(out, "guides", "support.html")).read())   # the goal card replaced {{support-goal}}
+        self.assertNotIn("{{support-goal}}", open(os.path.join(out, "guides", "support.html")).read())
+        js = open(os.path.join(out, "guides", "guide.js")).read()
+        self.assertIn("DriveWrite", js)
+        self.assertNotIn("/*EASY_PIN*/", js)   # the pinned stick was filled in
+        self.assertTrue(os.path.isdir(os.path.join(out, "img")))
+
+
 class DownloadTest(unittest.TestCase):
     def test_the_download_menu_offers_what_the_current_site_does(self):
         import build
