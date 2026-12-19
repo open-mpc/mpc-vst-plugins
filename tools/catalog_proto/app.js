@@ -254,19 +254,13 @@ function supportMode() {   // once the month's goal is met, the yearly goal take
   const s = D.support, y = s.yearly;
   return s.pct >= 100 && y && y.show ? {y: true, pct: y.pct, raised: y.raised, goal: y.goal, left: y.left, label: y.span} : {y: false, pct: s.pct, raised: s.raised, goal: s.goal, left: s.left, label: s.month};
 }
-function supportPill() {
-  if (!D.support) return '';
+function supportPill() {   // the chip beside Support in the top bar, as on the current site's menu
+  const el = $('#goal');
+  if (!D.support) { el.hidden = true; return; }
   const m = supportMode();
-  return `<span class="goalpill" title="${esc(m.y ? `Monthly goal reached. Yearly goal (${m.label}): ${m.pct}% of running costs` : `${m.label}: ${m.pct}% of this month's running costs`)}">${m.y ? '✓ Year' : 'Month'} ${m.pct}%</span>`;
-}
-function supportCard() {
-  const box = $('#sup');
-  if (!D.support) { box.innerHTML = ''; return; }
-  const s = D.support, m = supportMode(), w = Math.min(m.pct, 100);
-  box.innerHTML = `<div class="supcard"><div class="suptop"><h3>Support Open MPC</h3>${m.y ? '<span class="done">✓ Month goal met</span>' : `<span>${m.pct}%</span>`}</div>
-    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${w}"><i style="width:${w}%"></i></div>
-    <small><b>${esc(money(m.raised))}</b> of ${esc(money(m.goal))} ${m.y ? 'yearly goal' : 'this month'} · ${esc(money(m.left))} to go</small>
-    <a class="btn primary" href="${esc(s.url)}" rel="noopener">Support on Ko-fi ↗</a></div>`;
+  el.hidden = false;
+  el.title = m.y ? `Monthly goal reached. Yearly goal (${m.label}): ${m.pct}% of running costs. Open the Support page.` : `${m.label}: ${m.pct}% of this month's running costs. Open the Support page.`;
+  el.innerHTML = `<span class="gw">Support</span><b>${m.y ? '✓ Year' : 'Month'} ${m.pct}%</b>`;
 }
 function tipBtn(url, who) {
   return url ? `<a class="btn tipbtn" href="${esc(url)}" rel="noopener" title="Tip ${esc(who)} (opens their tip page)">☕ Tip</a>` : '';
@@ -279,8 +273,8 @@ function nav(cur) {
     link('all', 'All Plugins') +
     '<h2>Yours</h2>' + link('bookmarks', 'Bookmarks', `<span class="n">${bookmarks.size}</span>`) + link('saved', 'Saved Filters', `<span class="n">${store.get('saved', []).length}</span>`) + link('following', 'Following', `<span class="n">${follows.size}</span>`) +
     '<h2>Community</h2>' + link('developers', 'Developers', `<span class="n">${devs.length}</span>`) + link('news', 'News') + link('forum', 'Forum') +
-    '<h2>Guides</h2>' + (D.pages || []).map(g => `<a href="../${esc(g.slug)}.html">${esc(g.nav)}${g.slug === 'support' ? supportPill() : ''}</a>`).join('');
-  supportCard();
+    '<h2>Guides</h2>' + (D.pages || []).map(g => `<a href="../${esc(g.slug)}.html">${esc(g.nav)}</a>`).join('');
+  supportPill();
 }
 
 function overview() {
