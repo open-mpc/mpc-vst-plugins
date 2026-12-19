@@ -251,3 +251,16 @@ th{color:var(--muted);font-weight:500;font-size:14px}
 #goal b{font-size:12px;background:var(--amber);color:#1b1c1f;border-radius:999px;padding:2px 9px}
 #goal small{font-size:12px;font-weight:400;color:var(--side-muted)}
 .tipbtn{text-decoration:none}
+
+/* Companion apps (desktop and phone apps; catalog/apps.json) and the overview strip that points to them */
+.strip{margin:18px 0 0;padding:12px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--muted)}
+.strip b{color:var(--ink);margin-right:6px}
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;margin-top:16px}
+.acard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.acard h3{margin:0;font:700 20px/1.2 var(--display)}
+.acard .by{margin:0;color:var(--muted)}
+.acard p{margin:0}
+.ashot img{display:block;width:100%;max-height:190px;object-fit:contain;background:var(--lcd);border-radius:8px}
+.tagp{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--muted)}
+.acard .btns{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px;padding-top:6px}
+.acard .btn{text-decoration:none;font-size:14px}

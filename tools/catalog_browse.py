@@ -61,7 +61,7 @@ def fetch_screenshots(plugins, cache, get=fetch):
         return sum(ex.map(one, todo))
 
 
-def support_and_pages():
+def support_and_pages(catalog):
     """The v2 sidebar's Support card and Guides group: the funding goal from catalog/pages/support.json (None when the file is
     deleted, which hides the card) and the guide pages that have a menu entry, in menu order."""
     goal = catalog_site.support_goal()
@@ -74,7 +74,25 @@ def support_and_pages():
             sup["yearly"] = {k: y[k] for k in ("span", "goal", "raised", "pct", "left", "show")}
     pages = [{"slug": p["slug"], "nav": p["nav"]} for p in catalog_site.load_pages(os.path.join(os.path.dirname(HERE), "catalog", "pages"))
              if not p.get("hidden")]
-    return {"support": sup, "pages": pages}
+    return {"support": sup, "pages": pages, "apps": companion_apps(catalog), "platformNames": catalog_site.PLATFORM_NAMES}
+
+
+def companion_apps(catalog):
+    """The companion apps (catalog/apps.json: desktop and phone apps used alongside a standalone MPC, not plugins) for the v2 page. The
+    resolved copy app_resolve.py writes beside the built catalog is used when it exists, as on the current site."""
+    resolved = os.path.join(os.path.dirname(os.path.abspath(catalog)), "apps.json")
+    path = resolved if os.path.isfile(resolved) else os.path.join(os.path.dirname(HERE), "catalog", "apps.json")
+    if not os.path.isfile(path):
+        return []
+    keep = ("id", "title", "author", "summary", "screenshot", "license", "repo", "release", "version", "platforms", "needs", "tested")
+    out = []
+    for a in json.load(open(path, encoding="utf-8")).get("apps", []):
+        x = {k: a[k] for k in keep if a.get(k)}
+        x["downloads"] = [{k: f[k] for k in ("platform", "label", "url", "sha256") if k in f} for f in a.get("downloads") or []]
+        if not str(x.get("screenshot", "")).startswith("https://"):
+            x.pop("screenshot", None)
+        out.append(x)
+    return out
 
 
 def main(argv=None):
@@ -108,7 +126,7 @@ def main(argv=None):
         os.makedirs(a.cache, exist_ok=True)
         shutil.rmtree(a.out, ignore_errors=True)
         os.makedirs(a.out)
-        browse_build.main(data, a.cache, a.out, support_and_pages())
+        browse_build.main(data, a.cache, a.out, support_and_pages(a.catalog))
         for f in STATIC:
             shutil.copy(os.path.join(HERE, "catalog_proto", f), a.out)
     finally:

@@ -271,12 +271,33 @@ function nav(cur) {
   $('#nav').innerHTML = '<h2>Browse</h2>' + link('overview', 'Overview') +
     SHELVES.map(s => link('shelf-' + s.id, s.label, s.soon ? '<span class="soon">3.11</span>' : `<span class="n">${n(s.id)}</span>`)).join('') +
     link('all', 'All Plugins') +
+    ((D.apps || []).length ? link('companion', 'Companion Apps', `<span class="n">${D.apps.length}</span>`) : '') +
     '<h2>Yours</h2>' + link('bookmarks', 'Bookmarks', `<span class="n">${bookmarks.size}</span>`) + link('saved', 'Saved Filters', `<span class="n">${store.get('saved', []).length}</span>`) + link('following', 'Following', `<span class="n">${follows.size}</span>`) +
     '<h2>Community</h2>' + link('developers', 'Developers', `<span class="n">${devs.length}</span>`) + link('news', 'News') + link('forum', 'Forum') +
     '<h2>Guides</h2>' + (D.pages || []).map(g => `<a href="../${esc(g.slug)}.html">${esc(g.nav)}</a>`).join('');
   supportPill();
 }
 
+let appPlat = '';
+function companion() {
+  crumbs([['Overview', 'overview'], ['Companion Apps', 'companion']]);
+  const names = D.platformNames || {}, apps = D.apps || [];
+  const plats = Object.keys(names).filter(p => apps.some(a => a.platforms.includes(p)));
+  const list = apps.filter(a => !appPlat || a.platforms.includes(appPlat));
+  const card = a => {
+    const files = a.downloads.length ? a.downloads : [{label: 'Download from GitHub', url: a.release}];
+    const rows = [a.version ? ['Version', a.version] : null, a.tested ? ['Tested', `${a.tested.device}, ${a.tested.os}`] : null, a.needs ? ['Needs', a.needs.join(', ')] : null].filter(Boolean);
+    return `<article class="acard">${a.screenshot ? `<a class="ashot" href="${esc(a.screenshot)}"><img src="${esc(a.screenshot)}" alt="${esc(a.title)} screenshot" loading="lazy"></a>` : ''}
+      <h3>${esc(a.title)}</h3><p class="by">by ${esc(a.author)}</p>
+      <div class="chips"><span class="tagp">Companion app</span><span class="tagp">${esc(a.license)}</span>${a.platforms.map(p => `<span class="tagp">${esc(names[p] || p)}</span>`).join('')}</div>
+      <p>${esc(a.summary)}</p>
+      ${rows.length ? `<dl class="facts">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
+      <div class="btns">${files.map((f, i) => `<a class="btn${i ? '' : ' primary'}" href="${esc(f.url)}" rel="noopener">${esc(f.label)}</a>`).join('')}<a class="btn" href="${esc(a.release)}" rel="noopener">Release page</a><a class="btn" href="https://github.com/${esc(a.repo)}" rel="noopener">Source</a></div></article>`;
+  };
+  $('#view').innerHTML = `<div class="head"><div><h1>Companion Apps</h1><p class="lead">Desktop and phone apps for use alongside a standalone MPC. They run on your computer or phone, not on the MPC, and are not installed by the Plugin Manager.</p></div></div>
+    <div class="seg" role="group" aria-label="Platform"><button type="button" data-aplat="" aria-pressed="${!appPlat}">All</button>${plats.map(p => `<button type="button" data-aplat="${p}" aria-pressed="${appPlat === p}">${esc(names[p])}</button>`).join('')}</div>
+    <div class="agrid">${list.length ? list.map(card).join('') : '<p class="empty">No companion apps for this platform yet.</p>'}</div>`;
+}
 function overview() {
   crumbs([]);
   const live = E.filter(e => fits(e) && e.tier !== 'experimental');
@@ -294,6 +315,7 @@ function overview() {
     </div>
 </section>
     <div class="pads"><a class="spad" href="#all" style="--c:#f1f0ec"><div class="top">${art('sliders')}<span class="c">${live.length}</span></div><div><b>All Plugins</b><p>Every kind in one list, with filters and sorts.</p></div></a>${SHELVES.map(s => shelfTile(s)).join('')}</div>
+    ${(D.apps || []).length ? `<p class="strip"><b>Companion Apps</b> Desktop and phone apps that work alongside your MPC. <a href="#companion">See the ${D.apps.length}</a></p>` : ''}
     <h3>Picks <small>Featured, or the best evidence: device tests, Works for me and likes</small><a href="#all">See all</a></h3><div class="rail">${picks.map(card).join('')}</div>
     ${trending.length ? `<h3>Trending <small>Works for me reports and likes from the last 7 days; a report counts more than a like</small></h3><div class="rail">${trending.map(card).join('')}</div>` : ''}
     <h3>New This Week <small>${recent.length} plugins in ${drops.length} drops; a developer's batch is one tile</small></h3><div class="rail">${drops.map(dropTile).join('')}</div>
@@ -505,6 +527,7 @@ function route() {
   else if (h.startsWith('dev-')) developer(h.slice(4));
   else if (h.startsWith('c-')) collection(h.slice(2));
   else if (h.startsWith('pack-')) pack(h.slice(5));
+  else if (h === 'companion') companion();
   else if (h === 'developers') developers();
   else if (h === 'bookmarks') { crumbs([['Bookmarks', 'bookmarks']]); listPage('Bookmarks', [...bookmarks], 'Nothing bookmarked yet. Use the ribbon on any card.'); }
   else if (h === 'following') { crumbs([['Following', 'following']]); listPage('From Developers You Follow', sorted(E.filter(e => follows.has(e.a)), 'upd').map(e => e.id), 'Follow a developer from their page to see their releases here and, later, in a weekly email.'); }
@@ -537,6 +560,7 @@ document.addEventListener('click', ev => {
     t.setAttribute('aria-pressed', liked.has(d.like)); t.querySelector('span').textContent = likes(byId[d.like]); return; }
   if (d.follow) { follows.has(d.follow) ? follows.delete(d.follow) : follows.add(d.follow); store.set('fd', [...follows]); route(); return; }
   if (d.devssort) { devsSort = d.devssort; developers(); return; }
+  if (d.aplat !== undefined) { appPlat = d.aplat; const y = scrollY; route(); scrollTo(0, y); return; }
   if (d.devsort) { devSort = d.devsort; const y = scrollY; route(); scrollTo(0, y); return; }
   if (d.devt) { const on = devices.includes(d.devt); if (on && devices.length === 1) return; devices = on ? devices.filter(x => x !== d.devt) : ['gen1', 'gen2', 'sample'].filter(x => x === d.devt || devices.includes(x)); store.set('devices', devices); syncDev(); const y = scrollY; if (location.hash.startsWith('#all')) renderGrid(); else route(); scrollTo(0, y); return; }
   if (d.install) { t.textContent = 'Sent to the Plugin Manager queue (prototype)'; return; }

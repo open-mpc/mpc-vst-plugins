@@ -47,6 +47,8 @@ class BrowseTest(unittest.TestCase):
         self.assertTrue(ids >= {p["id"] for p in cat["plugins"] if p.get("versions")})
         self.assertEqual([x["slug"] for x in idx["pages"]][-1], "support")   # the Guides group, in menu order
         self.assertTrue(idx["support"]["url"].startswith("https://") and idx["support"]["goal"] > 0)   # the Support card
+        self.assertTrue(idx["apps"] and all(a["platforms"] and a["release"].startswith("https://") for a in idx["apps"]))   # Companion Apps
+        self.assertIn("android", idx["platformNames"])
         self.assertFalse(idx["counts"])                              # --no-fetch: no community counts
         self.assertTrue(all(e["t"] == -1 for e in idx["entries"]))   # and no thumbnails
 
