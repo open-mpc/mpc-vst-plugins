@@ -100,9 +100,9 @@ checks, `tested.json` tier, uid and download; `catalog.tsv`, the installer and `
   that follows once it has been used for a while.
   Support in v2 (2026-12-19, offline, headless Chromium at 1280 and 390 px, Day and Night): `browse.json` also carries `support` (the funding goal
   from `catalog/pages/support.json`, with the yearly goal) and `pages` (the guides that have a menu entry) and each entry's `tip` (only the tip
-  jars the current site accepts, `TIP_RE`). The foot of the sidebar has a Support pill, like the chip beside Support on the current site's menu, as one
-  slim row that stays in view while the menu scrolls ("Support Open MPC" and this month's percentage, or "✓ Year N%" once the month is met; it opens the
-  Support page); the sidebar also has a
+  jars the current site accepts, `TIP_RE`). The foot of the sidebar has a Support pill in two lines, like the chip beside Support on the current site's menu and
+  staying in view while the menu scrolls: "Support Open MPC", then the pill ("Month N%", or "✓ Month · Year N%" once the month is met) and what is
+  left ("AU$380 to go", of the month, or of the year once the month is met); it opens the Support page; the sidebar also has a
   Guides group linking the existing guide pages (`../<slug>.html`), and each plugin's and developer's page a Tip button. The guides keep the current site's look until v2 replaces it.
 - **First live build (2026-11-02, run #770):** 182 plugins on 148 cards, both collections listed (Airwindows Singles: 22 effects, Verified;
   Airwindows Collection: 11 effects, Listed), the TR-MPC entries as separate cards, `catalog.tsv` unchanged, the Airwindows Collection 0.1.0

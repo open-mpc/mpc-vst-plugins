@@ -260,7 +260,7 @@ function supportPill() {   // the chip beside Support on the current site's menu
   const m = supportMode();
   el.hidden = false;
   el.title = m.y ? `Monthly goal reached. Yearly goal (${m.label}): ${m.pct}% of running costs. Open the Support page.` : `${m.label}: ${m.pct}% of this month's running costs. Open the Support page.`;
-  el.innerHTML = `<span class="gw">Support Open MPC</span><b>${m.y ? '✓ Year' : 'Month'} ${m.pct}%</b>`;
+  el.innerHTML = `<span class="gw">Support Open MPC</span><span class="gl"><b>${m.y ? '✓ Month · Year' : 'Month'} ${m.pct}%</b><small>${esc(money(m.left))} to go</small></span>`;
 }
 function tipBtn(url, who) {
   return url ? `<a class="btn tipbtn" href="${esc(url)}" rel="noopener" title="Tip ${esc(who)} (opens their tip page)">☕ Tip</a>` : '';
