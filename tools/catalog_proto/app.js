@@ -248,6 +248,29 @@ function fold(list, f) {
 function crumbs(items) {
   $('#crumbs').innerHTML = items.map((x, i) => i < items.length - 1 ? `<a href="#${x[1]}">${esc(x[0])}</a><span>/</span>` : `<span>${esc(x[0])}</span>`).join('');
 }
+/* Support: the funding goal (catalog/pages/support.json) as a pill on the Support guide and a card at the foot of the sidebar */
+const money = v => D.support.currency + (Number.isInteger(v) ? v : v.toFixed(2));
+function supportMode() {   // once the month's goal is met, the yearly goal takes over, as on the current site
+  const s = D.support, y = s.yearly;
+  return s.pct >= 100 && y && y.show ? {y: true, pct: y.pct, raised: y.raised, goal: y.goal, left: y.left, label: y.span} : {y: false, pct: s.pct, raised: s.raised, goal: s.goal, left: s.left, label: s.month};
+}
+function supportPill() {
+  if (!D.support) return '';
+  const m = supportMode();
+  return `<span class="goalpill" title="${esc(m.y ? `Monthly goal reached. Yearly goal (${m.label}): ${m.pct}% of running costs` : `${m.label}: ${m.pct}% of this month's running costs`)}">${m.y ? '✓ Year' : 'Month'} ${m.pct}%</span>`;
+}
+function supportCard() {
+  const box = $('#sup');
+  if (!D.support) { box.innerHTML = ''; return; }
+  const s = D.support, m = supportMode(), w = Math.min(m.pct, 100);
+  box.innerHTML = `<div class="supcard"><div class="suptop"><h3>Support Open MPC</h3>${m.y ? '<span class="done">✓ Month goal met</span>' : `<span>${m.pct}%</span>`}</div>
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${w}"><i style="width:${w}%"></i></div>
+    <small><b>${esc(money(m.raised))}</b> of ${esc(money(m.goal))} ${m.y ? 'yearly goal' : 'this month'} · ${esc(money(m.left))} to go</small>
+    <a class="btn primary" href="${esc(s.url)}" rel="noopener">Support on Ko-fi ↗</a></div>`;
+}
+function tipBtn(url, who) {
+  return url ? `<a class="btn tipbtn" href="${esc(url)}" rel="noopener" title="Tip ${esc(who)} (opens their tip page)">☕ Tip</a>` : '';
+}
 function nav(cur) {
   const n = k => E.filter(e => e.k === k && fits(e) && e.tier !== 'experimental').length;
   const link = (h, label, extra = '') => `<a href="#${h}"${cur === h ? ' aria-current="page"' : ''}>${label}${extra}</a>`;
@@ -256,7 +279,8 @@ function nav(cur) {
     link('all', 'All Plugins') +
     '<h2>Yours</h2>' + link('bookmarks', 'Bookmarks', `<span class="n">${bookmarks.size}</span>`) + link('saved', 'Saved Filters', `<span class="n">${store.get('saved', []).length}</span>`) + link('following', 'Following', `<span class="n">${follows.size}</span>`) +
     '<h2>Community</h2>' + link('developers', 'Developers', `<span class="n">${devs.length}</span>`) + link('news', 'News') + link('forum', 'Forum') +
-    '<h2>Get Started</h2><a href="https://open-mpc.github.io/">Install the Plugin Manager</a><a href="https://open-mpc.github.io/">FAQ</a><a href="https://open-mpc.github.io/">Build a Plugin</a>';
+    '<h2>Guides</h2>' + (D.pages || []).map(g => `<a href="../${esc(g.slug)}.html">${esc(g.nav)}${g.slug === 'support' ? supportPill() : ''}</a>`).join('');
+  supportCard();
 }
 
 function overview() {
@@ -382,7 +406,7 @@ function plugin(id) {
     ${notesHtml(e.notes)}
     <h3>Versions</h3><div class="scroll"><table><thead><tr><th>Version</th><th>Released</th><th>Downloads</th></tr></thead><tbody>${e.hist.map(h => `<tr><td>${esc(h.v)}</td><td>${esc(h.d || '')}</td><td>${kfmt(h.dl || 0)}</td></tr>`).join('')}</tbody></table></div>
   </div><div>
-    <div class="btns"><button class="btn primary" type="button" data-install="${esc(e.id)}">Send to my MPC</button>${e.url ? `<a class="btn" href="${esc(e.url)}">Download zip</a>` : ''}<button class="btn" type="button" data-bm="${esc(e.id)}" aria-pressed="${bookmarks.has(e.id)}">${bookmarks.has(e.id) ? 'Bookmarked' : 'Bookmark'}</button></div>
+    <div class="btns"><button class="btn primary" type="button" data-install="${esc(e.id)}">Send to my MPC</button>${e.url ? `<a class="btn" href="${esc(e.url)}">Download zip</a>` : ''}${tipBtn(e.tip, e.a)}<button class="btn" type="button" data-bm="${esc(e.id)}" aria-pressed="${bookmarks.has(e.id)}">${bookmarks.has(e.id) ? 'Bookmarked' : 'Bookmark'}</button></div>
     <div class="panel"><h4>Evidence</h4><dl class="facts">
       <dt>Tested</dt><dd>${g.map(x => e.vo.includes(x) ? `<b style="color:var(--good)">${deviceLabel[x]} ✓</b>` : `${deviceLabel[x]}: not yet`).join(' · ')}</dd>
       <dt>Works for me</dt><dd>${e.wf ? `<b style="color:var(--good)">${e.wf} ${e.wf === 1 ? 'person' : 'people'}</b> report it working${e.wfv ? `, ${e.wfv} on ${esc(e.ver)}` : ', none yet on ' + esc(e.ver)}` : 'No reports yet'}</dd>
@@ -408,7 +432,7 @@ function developer(s) {
   const loose = sorted(mine.filter(e => !e.col), devSort);
   const wf = mine.reduce((t, e) => t + e.wf, 0), lk = mine.reduce((t, e) => t + likes(e), 0);
   $('#view').innerHTML = `<div class="head"><div><h1>${esc(name)}</h1><p class="lead">${mine.length} plugins${cs.length ? ` in ${cs.length} collection${cs.length > 1 ? 's' : ''} and ${loose.length} on their own` : ''} · ${tested} tested · ${kfmt(mine.reduce((t, e) => t + e.dl, 0))} downloads · ${wf} Works for me · ${lk} likes</p></div>
-    <button class="btn${follows.has(name) ? ' primary' : ''}" type="button" data-follow="${esc(name)}">${follows.has(name) ? 'Following' : 'Follow'}</button></div>
+    ${tipBtn((mine.find(e => e.tip) || {}).tip, name)}<button class="btn${follows.has(name) ? ' primary' : ''}" type="button" data-follow="${esc(name)}">${follows.has(name) ? 'Following' : 'Follow'}</button></div>
     ${cs.length ? `<h3>Collections</h3><div class="grid">${cs.map(c => collCard(c, E.filter(e => e.col === c.id))).join('')}</div>` : ''}
     <div class="head" style="margin-top:28px"><h3 style="margin:0">Plugins <small>${loose.length}</small></h3>
       <div class="seg" role="group" aria-label="Sort">${DS.map(([v, l]) => `<button type="button" data-devsort="${v}" aria-pressed="${devSort === v}">${l}</button>`).join('')}</div></div>

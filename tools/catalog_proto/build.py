@@ -14,6 +14,7 @@ the Plugin Manager's web page and the MPC screen could all read.
 """
 import json
 import os
+import re
 import sys
 
 try:
@@ -25,12 +26,16 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 TW, TH, COLS, PER = 240, 150, 10, 100   # thumbnail size, sheet columns, thumbs per sheet
 
 
+# the tip jars the catalog accepts (docs/CATALOG.md, `tip`): the same list the current site checks
+TIP_RE = re.compile(r'^https://(ko-fi\.com|www\.buymeacoffee\.com|buymeacoffee\.com|github\.com/sponsors|www\.patreon\.com|patreon\.com|liberapay\.com|paypal\.me|www\.paypal\.me|opencollective\.com)/\S+$')
+
+
 def notes_of(md, limit=4000):
     text = (md or '').strip()
     return text if len(text) <= limit else text[:limit].rsplit('\n', 1)[0] + '\n…'
 
 
-def main(data, shots, out):
+def main(data, shots, out, extra=None):
     cat = json.load(open(os.path.join(data, 'catalog.json')))
     closed = json.load(open(os.path.join(data, 'catalog-closed.json')))
     styles = json.load(open(os.path.join(REPO, 'catalog/styles.json')))['styles']
@@ -62,6 +67,7 @@ def main(data, shots, out):
                 'iss': (p.get('maintenance') or {}).get('open_issues', 0),
                 'arch': (p.get('maintenance') or {}).get('archived', False),
                 'dev': p.get('devices') or [], 'col': p.get('collection'), 'ft': bool(p.get('featured')),
+                'tip': p['tip'] if isinstance(p.get('tip'), str) and TIP_RE.match(p['tip']) else '',
                 'lic': p.get('license'), 'repo': p.get('repo'), 'min_os': p.get('min_os'),
                 'notes': notes_of(v.get('notes')), 'url': v.get('url'),
                 'lk': c.get('likes', 0), 'wf': c.get('working', 0), 'rc': c.get('recent', 0), 'rl': c.get('recent_likes', 0),
@@ -102,6 +108,7 @@ def main(data, shots, out):
                                            'updated', 'added', 'tier')} for c in cat.get('collections', [])],
         'entries': entries,
     }
+    index.update(extra or {})   # support (the funding goal) and pages (the guides), from tools/catalog_browse.py
     with open(os.path.join(out, 'browse.json'), 'w') as f:
         json.dump(index, f, separators=(',', ':'), ensure_ascii=False)
     print(len(entries), 'entries,', len(thumbs), 'thumbs,', (len(thumbs) + PER - 1) // PER, 'sheets')

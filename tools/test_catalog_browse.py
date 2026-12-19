@@ -45,8 +45,20 @@ class BrowseTest(unittest.TestCase):
         ids = {e["id"] for e in idx["entries"]}
         cat = json.load(open(FIX))
         self.assertTrue(ids >= {p["id"] for p in cat["plugins"] if p.get("versions")})
+        self.assertEqual([x["slug"] for x in idx["pages"]][-1], "support")   # the Guides group, in menu order
+        self.assertTrue(idx["support"]["url"].startswith("https://") and idx["support"]["goal"] > 0)   # the Support card
         self.assertFalse(idx["counts"])                              # --no-fetch: no community counts
         self.assertTrue(all(e["t"] == -1 for e in idx["entries"]))   # and no thumbnails
+
+
+class TipTest(unittest.TestCase):
+    def test_only_the_accepted_tip_jars_reach_the_index(self):
+        import build
+        ok = lambda u: bool(build.TIP_RE.match(u))
+        for u in ("https://ko-fi.com/sd88me", "https://github.com/sponsors/x", "https://www.patreon.com/x", "https://paypal.me/x"):
+            self.assertTrue(ok(u), u)
+        for u in ("http://ko-fi.com/x", "https://evil.example/ko-fi.com/x", "https://ko-fi.com/", "javascript:alert(1)", "https://ko-fi.com.evil.example/x"):
+            self.assertFalse(ok(u), u)
 
 
 if __name__ == "__main__":

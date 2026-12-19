@@ -98,6 +98,11 @@ checks, `tested.json` tier, uid and download; `catalog.tsv`, the installer and `
   packed 100 to a sheet, needs Pillow) and the page. `?v2=1` on the current site's address redirects there (`index.template.html`). The workflow
   step is `continue-on-error`, so the current site goes out whatever happens to it. About 4.5 MB and 20 s for 597 entries. Not yet the main site:
   that follows once it has been used for a while.
+  Support in v2 (2026-12-19, offline, headless Chromium at 1280 and 390 px, Day and Night): `browse.json` also carries `support` (the funding goal
+  from `catalog/pages/support.json`, with the yearly goal) and `pages` (the guides that have a menu entry) and each entry's `tip` (only the tip
+  jars the current site accepts, `TIP_RE`). The sidebar has a Support card pinned at its foot (this month's bar, or the yearly bar and
+  "Month goal met" once the month is met; Ko-fi button), a Guides group linking the existing guide pages (`../<slug>.html`) with the goal pill on
+  Support, and a Tip button on each plugin's and developer's page. The guides keep the current site's look until v2 replaces it.
 - **First live build (2026-11-02, run #770):** 182 plugins on 148 cards, both collections listed (Airwindows Singles: 22 effects, Verified;
   Airwindows Collection: 11 effects, Listed), the TR-MPC entries as separate cards, `catalog.tsv` unchanged, the Airwindows Collection 0.1.0
   release as one feed entry ("11 plugins updated"), `p/c/<id>.html` share pages and the "Part of" breadcrumb present. Checked on the copy the

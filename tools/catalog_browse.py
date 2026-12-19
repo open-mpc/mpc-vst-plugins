@@ -22,6 +22,7 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "catalog_proto"))
 import build as browse_build  # noqa: E402
+import catalog_site  # noqa: E402   (support_goal and load_pages: the current site's own reading of catalog/pages)
 
 COUNTS_URL = "https://openmpc-signals.open-mpc.workers.dev/api/counts"
 STATIC = ("index.html", "app.js", "app.css")
@@ -60,6 +61,22 @@ def fetch_screenshots(plugins, cache, get=fetch):
         return sum(ex.map(one, todo))
 
 
+def support_and_pages():
+    """The v2 sidebar's Support card and Guides group: the funding goal from catalog/pages/support.json (None when the file is
+    deleted, which hides the card) and the guide pages that have a menu entry, in menu order."""
+    goal = catalog_site.support_goal()
+    keep = ("currency", "goal", "raised", "pct", "left", "month", "url")
+    sup = None
+    if goal:
+        sup = {k: goal[k] for k in keep}
+        y = goal.get("yearly")
+        if y:
+            sup["yearly"] = {k: y[k] for k in ("span", "goal", "raised", "pct", "left", "show")}
+    pages = [{"slug": p["slug"], "nav": p["nav"]} for p in catalog_site.load_pages(os.path.join(os.path.dirname(HERE), "catalog", "pages"))
+             if not p.get("hidden")]
+    return {"support": sup, "pages": pages}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--catalog", default="catalog/dist/catalog.json")
@@ -91,7 +108,7 @@ def main(argv=None):
         os.makedirs(a.cache, exist_ok=True)
         shutil.rmtree(a.out, ignore_errors=True)
         os.makedirs(a.out)
-        browse_build.main(data, a.cache, a.out)
+        browse_build.main(data, a.cache, a.out, support_and_pages())
         for f in STATIC:
             shutil.copy(os.path.join(HERE, "catalog_proto", f), a.out)
     finally:
