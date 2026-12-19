@@ -103,9 +103,13 @@ checks, `tested.json` tier, uid and download; `catalog.tsv`, the installer and `
   jars the current site accepts, `TIP_RE`). The foot of the sidebar has a Support pill in two lines, like the chip beside Support on the current site's menu and
   staying in view while the menu scrolls: "Support Open MPC", then the pill ("Month N%", or "✓ Month · Year N%" once the month is met) and what is
   left ("AU$380 to go", of the month, or of the year once the month is met); it opens the Support page; the sidebar also has a
-  Guides group linking the existing guide pages (`../<slug>.html`), and each plugin's and developer's page a Tip button. Companion apps (the Desktop apps tab renamed in #1847; `catalog/apps.json`, or the resolved copy beside the built catalog) are in `browse.json` as
+  Guides group linking the existing guide pages (`../<slug>.html`), and each plugin's and developer's page a Tip button. A plugin's page keeps the current site's download choice: one button for a single zip, otherwise a Download menu (MPC OS 3.10.1 or later, then the
+  Gen1 and Gen2 builds for older MPC OS), from `dl_opts` in `browse.json` (`download_options` in `tools/catalog_proto/build.py`, the same rules as
+  `dlButtons` on the current site). Companion apps (the Desktop apps tab renamed in #1847; `catalog/apps.json`, or the resolved copy beside the built catalog) are in `browse.json` as
   `apps` and `platformNames`: a Companion Apps entry under Browse, a strip on the overview and a page with a platform filter (only platforms that have an
-  app are offered), each app with its screenshot, version, tested device, needs and download buttons. "Apps" on the shelves stays the 3.11 Launchers. The guides keep the current site's look until v2 replaces it.
+  app are offered), each app with its screenshot, version, tested device, needs and download buttons. The Apps shelf is the alternative OS list (`catalog/device_apps.json`, `systems` in `browse.json`): cards with the reviewed flags, what the app
+  writes, how to undo it, the stock firmware, the latest test and the checksum, filtered by My Devices (`mpc` for Gen1 and Gen2, `mpc-sample` for the MPC Sample), as on
+  the current site's Alternative OS section. The guides keep the current site's look until v2 replaces it.
 - **First live build (2026-11-02, run #770):** 182 plugins on 148 cards, both collections listed (Airwindows Singles: 22 effects, Verified;
   Airwindows Collection: 11 effects, Listed), the TR-MPC entries as separate cards, `catalog.tsv` unchanged, the Airwindows Collection 0.1.0
   release as one feed entry ("11 plugins updated"), `p/c/<id>.html` share pages and the "Part of" breadcrumb present. Checked on the copy the

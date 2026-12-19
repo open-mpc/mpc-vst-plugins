@@ -49,8 +49,25 @@ class BrowseTest(unittest.TestCase):
         self.assertTrue(idx["support"]["url"].startswith("https://") and idx["support"]["goal"] > 0)   # the Support card
         self.assertTrue(idx["apps"] and all(a["platforms"] and a["release"].startswith("https://") for a in idx["apps"]))   # Companion Apps
         self.assertIn("android", idx["platformNames"])
+        self.assertTrue(idx["systems"] and all(x["download"]["sha256"] and x["device"] in ("mpc", "mpc-sample") for x in idx["systems"]))   # the Apps shelf
         self.assertFalse(idx["counts"])                              # --no-fetch: no community counts
         self.assertTrue(all(e["t"] == -1 for e in idx["entries"]))   # and no thumbnails
+
+
+class DownloadTest(unittest.TestCase):
+    def test_the_download_menu_offers_what_the_current_site_does(self):
+        import build
+        v = {"channel": "stable", "yanked": False, "url": "https://x/g1.zip", "vst2": True, "gen2": True,
+             "assets": {"sdk": {"url": "https://x/sdk.zip"}, "aarch64": {"url": "https://x/g2.zip"}}}
+        mains = lambda p: [o["main"] for o in build.download_options(p)]
+        self.assertEqual(mains({"versions": [v]}), ["MPC OS 3.10.1 or later", "Gen1, MPC OS 3.10 or earlier", "Gen2, MPC OS 3.10 or earlier"])
+        self.assertEqual(mains({"versions": [dict(v, gen2_only=True)]}), ["MPC OS 3.10.1 or later", "Gen2, MPC OS 3.10 or earlier"])   # no Gen1 build
+        self.assertEqual(mains({"versions": [dict(v, gen2=False, assets={})], "devices": []}), ["Gen1, MPC OS 3.10 or earlier"])
+        self.assertEqual(mains({"versions": [v], "devices": ["mpc-sample"]}), ["MPC OS 3.10.1 or later", "MPC Sample, MPC OS 3.10 or earlier"])   # a Sample-only plugin has no Gen1 zip
+        self.assertEqual(build.download_options({"versions": [dict(v, yanked=True)]}), [])
+        # the newest stable release, not a beta
+        beta = dict(v, channel="beta", url="https://x/beta.zip")
+        self.assertEqual(build.download_options({"versions": [beta, dict(v, assets={})]})[0]["url"], "https://x/g1.zip")
 
 
 class TipTest(unittest.TestCase):

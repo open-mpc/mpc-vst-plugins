@@ -74,7 +74,7 @@ def support_and_pages(catalog):
             sup["yearly"] = {k: y[k] for k in ("span", "goal", "raised", "pct", "left", "show")}
     pages = [{"slug": p["slug"], "nav": p["nav"]} for p in catalog_site.load_pages(os.path.join(os.path.dirname(HERE), "catalog", "pages"))
              if not p.get("hidden")]
-    return {"support": sup, "pages": pages, "apps": companion_apps(catalog), "platformNames": catalog_site.PLATFORM_NAMES}
+    return {"support": sup, "pages": pages, "apps": companion_apps(catalog), "systems": alternative_os(), "platformNames": catalog_site.PLATFORM_NAMES}
 
 
 def companion_apps(catalog):
@@ -89,6 +89,27 @@ def companion_apps(catalog):
     for a in json.load(open(path, encoding="utf-8")).get("apps", []):
         x = {k: a[k] for k in keep if a.get(k)}
         x["downloads"] = [{k: f[k] for k in ("platform", "label", "url", "sha256") if k in f} for f in a.get("downloads") or []]
+        if not str(x.get("screenshot", "")).startswith("https://"):
+            x.pop("screenshot", None)
+        out.append(x)
+    return out
+
+
+def alternative_os():
+    """The alternative OS entries (catalog/device_apps.json: apps that run on the device's own system and take the MPC app's place) for the
+    v2 Apps shelf: what the current site's card shows, so the reviewed flags and the checksum are in front of the person before the download."""
+    path = os.path.join(os.path.dirname(HERE), "catalog", "device_apps.json")
+    if not os.path.isfile(path):
+        return []
+    keep = ("id", "device", "models", "title", "summary", "author", "license", "repo", "version", "release", "screenshot", "docs", "download",
+            "stock_firmware", "boot_skip", "flags", "flags_reviewed", "bundled_plugins")
+    out = []
+    for s in json.load(open(path, encoding="utf-8")).get("systems", []):
+        x = {k: s[k] for k in keep if s.get(k)}
+        t = sorted(s.get("tested") or [], key=lambda r: r.get("date", ""))
+        x["tested"] = t[-1] if t else None
+        x["uninstall"] = (s.get("footprint") or {}).get("uninstall", "")
+        x["writes_outside"] = (s.get("user_data") or {}).get("writes_outside") or []
         if not str(x.get("screenshot", "")).startswith("https://"):
             x.pop("screenshot", None)
         out.append(x)

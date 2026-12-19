@@ -52,7 +52,7 @@ const SHELVES = [
   {id: 'addin', label: 'Addins', art: 'chain', c: '#3b82d6', desc: 'Libraries MPC loads at start that extend MPC OS.'},
   {id: 'sounds', label: 'Sounds', art: 'sample', desc: 'Expansions, patterns, arps and chord progressions.', soon: true},
   {id: 'controllers', label: 'Controllers', art: 'pads', desc: 'Controller scripts and MIDI Control scenes.', soon: true},
-  {id: 'apps', label: 'Apps', art: 'screen', desc: 'Launchers for the Mode menu, and MPC Sample apps.', soon: true}
+  {id: 'apps', label: 'Apps', art: 'screen', c: '#8b6fd6', desc: 'Apps that take the MPC app\u2019s place, started from the Launchers menu.', sys: true}
 ];
 const SOON_STYLES = {
   sounds: [['Drum kits', 'pads'], ['Loops', 'sample'], ['Patterns', 'steps'], ['Arp patterns', 'stairs'], ['Chord progressions', 'keys'], ['Plugin presets', 'knobs']],
@@ -262,11 +262,20 @@ function supportPill() {   // the chip beside Support on the current site's menu
   el.title = m.y ? `Monthly goal reached. Yearly goal (${m.label}): ${m.pct}% of running costs. Open the Support page.` : `${m.label}: ${m.pct}% of this month's running costs. Open the Support page.`;
   el.innerHTML = `<span class="gw">Support Open MPC</span><span class="gl"><b>${m.y ? '✓ Month · Year' : 'Month'} ${m.pct}%</b><small>${esc(money(m.left))} to go</small></span>`;
 }
+/* The download choice, as on the current site: one button when there is a single zip, otherwise a Download menu (MPC OS 3.10.1 or later first, then the older-OS builds by generation) */
+function dlMenu(e) {
+  const o = e.dl_opts || [];
+  if (!o.length) return e.url ? `<a class="btn" href="${esc(e.url)}">Download zip</a>` : '';
+  if (o.length === 1) return `<a class="btn" href="${esc(o[0].url)}" title="${esc(o[0].tip || '')}">Download zip</a>`;
+  return `<details class="dlmenu"><summary class="btn">Download</summary><div class="dlpop">${o.map(x => `<a href="${esc(x.url)}" title="${esc(x.tip || '')}"><b>${esc(x.main)}</b>${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</a>`).join('')}</div></details>`;
+}
+document.addEventListener('click', ev => document.querySelectorAll('details.dlmenu[open]').forEach(d => { if (!d.contains(ev.target)) d.open = false; }));
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') document.querySelectorAll('details.dlmenu[open]').forEach(d => { d.open = false; }); });
 function tipBtn(url, who) {
   return url ? `<a class="btn tipbtn" href="${esc(url)}" rel="noopener" title="Tip ${esc(who)} (opens their tip page)">☕ Tip</a>` : '';
 }
 function nav(cur) {
-  const n = k => E.filter(e => e.k === k && fits(e) && e.tier !== 'experimental').length;
+  const n = k => k === 'apps' ? sysList().length : E.filter(e => e.k === k && fits(e) && e.tier !== 'experimental').length;
   const link = (h, label, extra = '') => `<a href="#${h}"${cur === h ? ' aria-current="page"' : ''}>${label}${extra}</a>`;
   $('#nav').innerHTML = '<h2>Browse</h2>' + link('overview', 'Overview') +
     SHELVES.map(s => link('shelf-' + s.id, s.label, s.soon ? '<span class="soon">3.11</span>' : `<span class="n">${n(s.id)}</span>`)).join('') +
@@ -323,7 +332,7 @@ function overview() {
     <h3>Starter Packs <small>Example packs, picked automatically for this prototype</small></h3><div class="tiles">${packs().map(p => `<a class="tile" href="#pack-${p.id}"><div class="art">${art(p.art)}</div><div class="cap"><b>${esc(p.title)}</b><span class="c">${p.m.length}</span><p>${esc(p.desc)}</p></div></a>`).join('')}</div>`;
 }
 function shelfTile(s) {
-  const n = s.soon ? 0 : E.filter(e => e.k === s.id && fits(e) && e.tier !== 'experimental').length;
+  const n = s.soon ? 0 : s.sys ? sysList().length : E.filter(e => e.k === s.id && fits(e) && e.tier !== 'experimental').length;
   return `<a class="spad${s.soon ? ' off' : ''}" href="#shelf-${s.id}" style="${s.c ? '--c:' + s.c : ''}"><div class="top">${art(s.art)}<span class="c">${s.soon ? '3.11' : n}</span></div><div><b>${s.label}</b><p>${s.desc}</p></div></a>`;
 }
 function packs() {
@@ -337,10 +346,36 @@ function packs() {
   ];
 }
 
+/* Apps: alternative OS (catalog/device_apps.json), apps that run on the device's own system and take the MPC app's place */
+const sysFits = x => x.device === 'mpc-sample' ? devices.includes('sample') : devices.includes('gen1') || devices.includes('gen2');
+const sysList = () => (D.systems || []).filter(sysFits);
+function appsShelf(s) {
+  const all = D.systems || [], list = sysList(), hidden = all.length - list.length;
+  const card = x => {
+    const warn = [...(x.flags && x.flags.root ? ['Runs as root'] : []), ...(x.flags && x.flags.kernel_modules ? ['Loads kernel modules'] : []), ...(x.flags && x.flags.usb_gadget ? ['Changes the USB gadget'] : []),
+      ...((x.flags && x.flags.network) || []).map(n => `Network service on port ${n.port} (${n.auth ? 'with auth' : 'no auth'}): ${n.purpose}`)];
+    const t = x.tested;
+    const rows = [['Version', x.version], x.models ? ['Runs on', x.models.join(', ')] : null, ['Stock firmware', (x.stock_firmware || []).map(f => f.version).join(', ')],
+      t ? ['Tested', `${t.version} by ${t.by} on ${t.device ? t.device + ', ' : ''}stock ${t.firmware}, ${t.date}`] : null, x.boot_skip ? ['Skip at boot', x.boot_skip] : null, x.uninstall ? ['Uninstall', x.uninstall] : null,
+      ['Writes outside its folder', x.writes_outside.join(', ') || 'nothing'], x.bundled_plugins ? ['Bundled plugins', x.bundled_plugins.map(b => `${b.id} ${b.version}`).join(', ')] : null,
+      warn.length && x.flags_reviewed ? ['Flags reviewed', `${x.flags_reviewed.by}, ${x.flags_reviewed.date}`] : null].filter(Boolean);
+    return `<article class="acard">${x.screenshot ? `<a class="ashot" href="${esc(x.screenshot)}"><img src="${esc(x.screenshot)}" alt="${esc(x.title)} screenshot" loading="lazy"></a>` : ''}
+      <h3>${esc(x.title)}</h3><p class="by">by ${esc(x.author)}</p>
+      <div class="chips"><span class="tagp">${x.device === 'mpc-sample' ? 'MPC Sample OS' : 'Alternative OS'}</span><span class="tagp">${esc(x.license)}</span>${warn.map(w => `<span class="tagp warn">${esc(w)}</span>`).join('')}</div>
+      <p>${esc(x.summary)}</p>
+      <dl class="facts">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+      <div class="btns"><a class="btn primary" href="${esc(x.download.url)}" rel="noopener">Download</a>${x.docs ? `<a class="btn" href="${esc(x.docs)}" rel="noopener">Install guide</a>` : ''}<a class="btn" href="${esc(x.release)}" rel="noopener">Release page</a></div>
+      <details class="vers"><summary>Checksum (sha256)</summary><code>${esc(x.download.sha256)}</code></details></article>`;
+  };
+  $('#view').innerHTML = `<div class="head"><div><h1>${s.label}</h1><p class="lead">Apps that run on the device's own system and take the MPC app's place while they run; restart the MPC and the stock app is back. The catalog installs none of them: each card shows the reviewed flags, what it writes and how to undo it before you download.</p></div></div>
+    <div class="agrid">${list.length ? list.map(card).join('') : `<p class="empty">Nothing for ${devLabel()} yet.</p>`}</div>
+    ${hidden ? `<p class="note">${hidden} more for other devices. Change My Devices at the top to see ${hidden === 1 ? 'it' : 'them'}.</p>` : ''}`;
+}
 function shelf(id) {
   const s = SHELVES.find(x => x.id === id);
   if (!s) return overview();
   crumbs([['Overview', 'overview'], [s.label, 'shelf-' + id]]);
+  if (s.sys) return appsShelf(s);
   if (s.soon) {
     $('#view').innerHTML = `<h1>${s.label}</h1><p class="lead">${s.desc} MPC OS 3.11 reads these in the formats of Akai's SDK; the catalog will list and install them like plugins. No entries yet.</p>
       <div class="tiles">${SOON_STYLES[id].map(([l, a]) => `<div class="tile off"><div class="art">${art(a)}</div><div class="cap"><b>${tc(l)}</b><span class="c">0</span></div></div>`).join('')}</div>
@@ -422,7 +457,7 @@ function plugin(id) {
     ${notesHtml(e.notes)}
     <h3>Versions</h3><div class="scroll"><table><thead><tr><th>Version</th><th>Released</th><th>Downloads</th></tr></thead><tbody>${e.hist.map(h => `<tr><td>${esc(h.v)}</td><td>${esc(h.d || '')}</td><td>${kfmt(h.dl || 0)}</td></tr>`).join('')}</tbody></table></div>
   </div><div>
-    <div class="btns"><button class="btn primary" type="button" data-install="${esc(e.id)}">Send to my MPC</button>${e.url ? `<a class="btn" href="${esc(e.url)}">Download zip</a>` : ''}${tipBtn(e.tip, e.a)}<button class="btn" type="button" data-bm="${esc(e.id)}" aria-pressed="${bookmarks.has(e.id)}">${bookmarks.has(e.id) ? 'Bookmarked' : 'Bookmark'}</button></div>
+    <div class="btns"><button class="btn primary" type="button" data-install="${esc(e.id)}">Send to my MPC</button>${dlMenu(e)}${tipBtn(e.tip, e.a)}<button class="btn" type="button" data-bm="${esc(e.id)}" aria-pressed="${bookmarks.has(e.id)}">${bookmarks.has(e.id) ? 'Bookmarked' : 'Bookmark'}</button></div>
     <div class="panel"><h4>Evidence</h4><dl class="facts">
       <dt>Tested</dt><dd>${g.map(x => e.vo.includes(x) ? `<b style="color:var(--good)">${deviceLabel[x]} ✓</b>` : `${deviceLabel[x]}: not yet`).join(' · ')}</dd>
       <dt>Works for me</dt><dd>${e.wf ? `<b style="color:var(--good)">${e.wf} ${e.wf === 1 ? 'person' : 'people'}</b> report it working${e.wfv ? `, ${e.wfv} on ${esc(e.ver)}` : ', none yet on ' + esc(e.ver)}` : 'No reports yet'}</dd>
