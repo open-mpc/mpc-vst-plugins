@@ -144,8 +144,11 @@ function score(e) {
 }
 // Trending: a Works for me report in the last 7 days counts 2.5, a like in the last 7 days 1; each capped at 6 people.
 const trend = e => Math.min(e.rc, 6) * 2.5 + Math.min(e.rl || 0, 6);
-let liked = new Set(store.get('lk', []));
-const likes = e => e.lk + (liked.has(e.id) ? 1 : 0);
+/* Likes and Works for me are the community service's (docs/COMMUNITY_SIGNALS.md): the counts in browse.json are a snapshot, `me` is the signed-in person's own
+   likes and reports, and likeDelta/reportDelta hold what this visit changed so the figures move without a reload. */
+let me = null, liked = new Set(), likeDelta = {}, reportDelta = {};
+const likes = e => Math.max(0, e.lk + (likeDelta[e.id] || 0));
+const wfCount = e => e.wf + (reportDelta[e.id] || 0);
 const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 const styleColor = st => COLORS[hash(st) % COLORS.length];
 
@@ -508,7 +511,8 @@ function plugin(id) {
     <div class="btns"><button class="btn primary" type="button" data-install="${esc(e.id)}">Send to my MPC</button>${dlMenu(e)}${tipBtn(e.tip, e.a)}<button class="btn" type="button" data-bm="${esc(e.id)}" aria-pressed="${bookmarks.has(e.id)}">${bookmarks.has(e.id) ? 'Bookmarked' : 'Bookmark'}</button></div>
     <div class="panel"><h4>Evidence</h4><dl class="facts">
       <dt>Tested</dt><dd>${g.map(x => e.vo.includes(x) ? `<b style="color:var(--good)">${deviceLabel[x]} ✓</b>` : `${deviceLabel[x]}: not yet`).join(' · ')}</dd>
-      <dt>Works for me</dt><dd>${e.wf ? `<b style="color:var(--good)">${e.wf} ${e.wf === 1 ? 'person' : 'people'}</b> report it working${e.wfv ? `, ${e.wfv} on ${esc(e.ver)}` : ', none yet on ' + esc(e.ver)}` : 'No reports yet'}</dd>
+      <dt>Works for me</dt><dd>${wfCount(e) ? `<b style="color:var(--good)">${wfCount(e)} ${wfCount(e) === 1 ? 'person' : 'people'}</b> report it working${e.wfv ? `, ${e.wfv} on ${esc(e.ver)}` : ', none yet on ' + esc(e.ver)}` : 'No reports yet'}</dd>
+      <dt>Report</dt><dd><button class="btn" type="button" data-report="${esc(e.id)}">${myReports(e.id).length ? 'Reported ✓' : 'Works for me'}</button> <small style="color:var(--muted)">A community report, not hardware verification.</small></dd>
       <dt>Likes</dt><dd><button class="like" type="button" data-like="${esc(e.id)}" aria-pressed="${liked.has(e.id)}">${ICON.heart}<span>${likes(e)}</span></button></dd>
       <dt>Kept up</dt><dd>Updated ${ago(e.up)}, ${e.iss} open issue${e.iss === 1 ? '' : 's'}${e.arch ? ', repo archived' : ''}</dd>
       <dt>CPU</dt><dd>${e.cpu ? ({PASS: 'Light', WARN: 'Medium', FAIL: 'Heavy'})[e.cpu] + ' (bench)' : 'No bench figure yet'}</dd>
@@ -648,6 +652,110 @@ function renderGrid() {
   grid(title, cr);
 }
 
+/* Community account: sign-in with Discord, Google or GitHub through the community service, then likes and Works for me reports. The token is the current site's
+   (same key, same origin), so signing in on either shows on both; it is kept in this browser and sent to nothing but the service. Following plugins and the feed
+   address stay on the current site for now. */
+const SIG = 'https://openmpc-signals.open-mpc.workers.dev', TOKEN_KEY = 'openmpc-signals-token', LAST_KEY = 'openmpc-signals-last', PEND_KEY = 'openmpc-signals-pending';
+const SIG_DEVICES = ['MPC Live', 'MPC Live II', 'MPC Live III', 'MPC One', 'MPC One+', 'MPC One G2', 'MPC X', 'MPC Key 37', 'MPC Key 61', 'MPC Key G2', 'MPC XL', 'Force', 'MPC Sample'];
+const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* private mode */ } return null; };
+let sigToken = ls(TOKEN_KEY);
+const myReports = id => me ? me.reports.filter(r => r.plugin_id === id) : [];
+async function sigCall(method, path, body) {
+  const h = {'content-type': 'application/json'}; if (sigToken) h.authorization = 'Bearer ' + sigToken;
+  const r = await fetch(SIG + path, {method, headers: h, body: body === undefined ? undefined : JSON.stringify(body)});
+  const t = await r.text(); let data = null; try { data = JSON.parse(t); } catch (e) { /* not JSON */ }
+  return {status: r.status, data, token: r.headers.get('set-auth-token')};
+}
+const sigFailed = r => (r.data && r.data.error) || 'Something went wrong; try again later.';
+let toastTimer = 0;
+function say(t) {
+  let el = $('#toast'); if (!el) { el = document.createElement('div'); el.id = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+  el.textContent = t; el.hidden = !t; clearTimeout(toastTimer); if (t) toastTimer = setTimeout(() => { el.hidden = true; }, 7000);
+}
+function paintAcct() {
+  const el = $('#acct'); if (!el) return;
+  el.innerHTML = me
+    ? `<details class="dlmenu acct"><summary class="btn">${esc(me.user.name)}</summary><div class="dlpop"><button type="button" data-sigout>Sign out</button><button type="button" data-sigdel>Delete my account</button></div></details>`
+    : '<button id="signin" type="button">Sign in</button>';
+}
+const sigDlg = () => { let d = $('#sigdlg'); if (!d) { d = document.createElement('dialog'); d.id = 'sigdlg'; document.body.appendChild(d); d.addEventListener('click', ev => { if (ev.target === d) d.close(); }); } return d; };
+function openDlg(html) { const d = sigDlg(); d.innerHTML = html; if (!d.open) d.showModal(); return d; }
+function signInDialog() {
+  openDlg(`<h2>Sign in</h2><ul class="points"><li>Report that a plugin works, and like it.</li><li>We keep your provider, its id and your email.</li><li>Browsing needs no account. <a href="#guide-support">Support</a>, <a href="#guide-workflow">release workflow</a>, <a href="#guide-privacy">privacy</a>.</li></ul>
+    <div class="btns">${[['discord', 'Discord'], ['google', 'Google'], ['github', 'GitHub']].map(([p, l]) => `<button type="button" class="btn primary" data-sigprov="${p}">${l}</button>`).join('')}<button type="button" class="btn" data-sigclose>Cancel</button></div>`);
+}
+/* A normal navigation to the service, not a fetch: the OAuth state cookie has to be set while the browser is on the service's own site. */
+const startSignIn = provider => { location.href = SIG + '/api/signin/start?provider=' + encodeURIComponent(provider) + '&return=' + encodeURIComponent(location.origin + location.pathname); };
+function reportDialog(e, pre) {
+  let last = {}; try { last = JSON.parse(ls(LAST_KEY) || '{}'); } catch (x) { /* none */ }
+  const vers = (e.hist || []).map(h => h.v);
+  const ver = pre && vers.includes(pre.version) ? pre.version : e.ver;
+  const dev = pre && SIG_DEVICES.includes(pre.device) ? pre.device : last.device;
+  const d = openDlg(`<h2>${esc(e.n)}: works on my device</h2><p class="note">A community report, not hardware verification. One report per plugin version, device and OS.</p>
+    ${pre ? `<p class="note">Filled in by the Plugin Manager on your MPC${vers.includes(pre.version) ? '' : ` (its version ${esc(pre.version)} is not in the catalog: pick the one you have)`}. Check the MPC OS version, then send.</p>` : ''}
+    <form id="sigform"><label>Version<select name="version">${vers.map(v => `<option value="${esc(v)}"${v === ver ? ' selected' : ''}>v${esc(v)}</option>`).join('')}</select></label>
+    <label>Device<select name="device">${SIG_DEVICES.map(x => `<option${x === dev ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></label>
+    <label>MPC OS<input name="os" required maxlength="32" placeholder="e.g. 3.9.1 or 3.10.1" value="${esc(last.os || '')}"></label>
+    <div class="btns"><button type="submit" class="btn primary">Send report</button><button type="button" class="btn" data-sigclose>Cancel</button></div></form><p class="err" id="sigerr" role="alert"></p>`);
+  d.dataset.plugin = e.id;
+}
+async function toggleLike(id, btn) {
+  if (!me) { signInDialog(); return; }
+  const on = !liked.has(id), r = await sigCall(on ? 'POST' : 'DELETE', '/api/like', {plugin: id});
+  if (r.status !== 200) { say(sigFailed(r)); return; }
+  if (on) { liked.add(id); me.likes.push(id); likeDelta[id] = (likeDelta[id] || 0) + 1; } else { liked.delete(id); me.likes = me.likes.filter(x => x !== id); likeDelta[id] = (likeDelta[id] || 0) - 1; }
+  for (const b of document.querySelectorAll(`[data-like="${CSS.escape(id)}"]`)) { b.setAttribute('aria-pressed', on); b.querySelector('span').textContent = likes(byId[id]); }
+}
+document.addEventListener('click', async ev => {
+  const t = ev.target.closest('button'); if (!t) return;
+  const d = t.dataset;
+  if (t.id === 'signin') { signInDialog(); return; }
+  if (d.sigclose !== undefined) { sigDlg().close(); return; }
+  if (d.sigprov) { startSignIn(d.sigprov); return; }
+  if (d.sigout !== undefined) { sigCall('POST', '/api/auth/sign-out', {}).catch(() => {}); sigToken = null; me = null; liked = new Set(); ls(TOKEN_KEY, null); paintAcct(); say('Signed out.'); route(); return; }
+  if (d.sigdel !== undefined) {
+    if (!confirm('Delete your account and every report and like it made? This cannot be undone.')) return;
+    const r = await sigCall('DELETE', '/api/me', {confirm: 'delete my account'});
+    if (r.status !== 200) { say(sigFailed(r)); return; }
+    sigToken = null; me = null; liked = new Set(); ls(TOKEN_KEY, null); paintAcct(); say('Your account was deleted.'); route();
+  }
+});
+document.addEventListener('submit', async ev => {
+  if (ev.target.id !== 'sigform') return;
+  ev.preventDefault();
+  const f = ev.target, id = sigDlg().dataset.plugin, rep = {plugin: id, version: f.version.value, device: f.device.value, os: f.os.value.trim()};
+  const r = await sigCall('POST', '/api/working', rep);
+  if (r.status !== 200) { $('#sigerr').textContent = sigFailed(r); return; }
+  ls(LAST_KEY, JSON.stringify({device: rep.device, os: rep.os}));
+  const first = !myReports(id).length;
+  me.reports.unshift({plugin_id: id, version: rep.version, device: rep.device, os: rep.os});
+  if (r.data && r.data.created && first) reportDelta[id] = (reportDelta[id] || 0) + 1;
+  sigDlg().close(); say('Thanks, your report is in.'); route();
+});
+/* On load: finish a sign-in that just came back (#ott=), read a Plugin Manager prefill (#p=<id>&report=<version>&rdev=<device>), then load the person's own data.
+   A prefill survives the sign-in round trip (the service returns to the bare page address) in PEND for 30 minutes. */
+async function accountInit(raw) {   // raw: the hash as the page was opened, before route() rewrote a legacy one
+  const g = k => { const m = raw.match(new RegExp('(?:^|&)' + k + '=([^&]*)')); try { return m ? decodeURIComponent(m[1]) : null; } catch (e) { return null; } };
+  const ott = g('ott'), rp = g('report') !== null && g('p') ? {plugin: g('p'), version: g('report'), device: g('rdev') || ''} : null;
+  let note = '';
+  if (rp) ls(PEND_KEY, JSON.stringify({r: rp, t: Date.now()}));
+  if (ott) {
+    try { const r = await sigCall('POST', '/api/auth/one-time-token/verify', {token: ott}); if (r.status === 200 && r.token) { sigToken = r.token; ls(TOKEN_KEY, sigToken); note = 'You are signed in.'; } else note = 'Sign-in did not finish; try again.'; }
+    catch (e) { note = 'Sign-in did not finish; try again.'; }
+  } else if (/(^|&)signin=failed/.test(raw)) note = 'Sign-in did not finish; try again.';
+  let pend = rp; if (!pend && ott) { try { const x = JSON.parse(ls(PEND_KEY) || 'null'); if (x && x.r && Date.now() - x.t < 1800000) pend = x.r; } catch (e) { /* none */ } }
+  if (sigToken) {
+    try { const r = await sigCall('GET', '/api/me'); if (r.status === 200 && r.data && r.data.user) { me = r.data; liked = new Set(me.likes); } else if (r.status === 401) { sigToken = null; ls(TOKEN_KEY, null); } } catch (e) { /* offline */ }
+  }
+  paintAcct();
+  if (ott || /(^|&)signin=failed/.test(raw)) history.replaceState(null, '', location.pathname + location.search + (pend && byId[pend.plugin] ? '#p-' + pend.plugin : ''));
+  if (note) say(note);
+  if (me || note) route();
+  const e = pend && byId[pend.plugin];
+  if (!e) { if (ott) ls(PEND_KEY, null); return; }
+  if (me) { ls(PEND_KEY, null); reportDialog(e, pend); } else signInDialog();
+}
+
 /* events */
 document.addEventListener('click', ev => {
   const t = ev.target.closest('button, a');
@@ -657,8 +765,8 @@ document.addEventListener('click', ev => {
     const on = bookmarks.has(d.bm);
     for (const b of document.querySelectorAll(`[data-bm="${CSS.escape(d.bm)}"]`)) { b.setAttribute('aria-pressed', on); b.innerHTML = b.classList.contains('bmk') ? (on ? ICON.bm : ICON.bmo) : on ? 'Bookmarked' : 'Bookmark'; }
     nav(decodeURIComponent(location.hash.slice(1)) || 'overview'); return; }
-  if (d.like) { liked.has(d.like) ? liked.delete(d.like) : liked.add(d.like); store.set('lk', [...liked]);
-    t.setAttribute('aria-pressed', liked.has(d.like)); t.querySelector('span').textContent = likes(byId[d.like]); return; }
+  if (d.like) { toggleLike(d.like, t); return; }
+  if (d.report) { if (!me) signInDialog(); else reportDialog(byId[d.report]); return; }
   if (d.follow) { follows.has(d.follow) ? follows.delete(d.follow) : follows.add(d.follow); store.set('fd', [...follows]); route(); return; }
   if (d.devssort) { devsSort = d.devssort; developers(); return; }
   if (d.aplat !== undefined) { appPlat = d.aplat; const y = scrollY; route(); scrollTo(0, y); return; }
@@ -693,7 +801,6 @@ document.addEventListener('click', ev => {
   }
   if (t.id === 'mode') { const m = isNight() ? 'day' : 'night'; document.documentElement.dataset.mode = m; store.set('mode', m); paintMode(); return; }
   if (t.id === 'menu') { document.body.classList.toggle('open'); return; }
-  if (t.id === 'signin') { t.textContent = 'Sign-in is on the live site'; return; }
   if (t.getAttribute('href') === '#all' && location.hash === '#all' && !d.kind && !d.load) { F = {...F0, view: F.view}; renderGrid(); }
   else if (t.getAttribute('href') === '#all' && location.hash === '#all') renderGrid();
 });
@@ -725,6 +832,9 @@ fetch('browse.json').then(r => r.json()).then(data => {
   devs = Object.values(m).sort((a, b) => b.n - a.n || b.dl - a.dl);
   syncDev();
   $('#gen').textContent = new Date(today).toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: 'numeric'});
+  const boot = location.hash.slice(1);
+  paintAcct();
   route();
+  accountInit(boot);
 }).catch(err => { $('#view').innerHTML = '<p class="loading">Could not load the catalog index.</p>'; console.error(err); });
 }
