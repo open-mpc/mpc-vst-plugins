@@ -14,7 +14,8 @@
     "arpeggiator",
     "ring-mod",
     "drums",
-    "presets"
+    "presets",
+    "tempo-sync"
   ],
   "min_os": "3.10.1",
   "screenshot": "https://raw.githubusercontent.com/Nuxman2000/WaveChip64/v2.6.1/images/tracker.png"
