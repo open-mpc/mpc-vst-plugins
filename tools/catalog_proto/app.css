@@ -351,3 +351,4 @@ th{color:var(--muted);font-weight:500;font-size:14px}
 .acard .sum{display:block;word-break:break-all;font-size:12px;color:var(--muted);margin-top:2px}
 .facts dd{overflow-wrap:anywhere}
 .acard .clamp{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+#devpatches{scroll-margin-top:90px}

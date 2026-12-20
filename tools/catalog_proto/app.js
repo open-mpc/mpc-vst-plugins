@@ -278,10 +278,9 @@ function nav(cur) {
   const n = k => k === 'apps' ? sysList().length : E.filter(e => e.k === k && fits(e) && e.tier !== 'experimental').length;
   const link = (h, label, extra = '') => `<a href="#${h}"${cur === h ? ' aria-current="page"' : ''}>${label}${extra}</a>`;
   $('#nav').innerHTML = '<h2>Browse</h2>' + link('overview', 'Overview') +
+    link('all', 'All Plugins', `<span class="n">${E.filter(e => fits(e) && e.tier !== 'experimental').length}</span>`) +
     SHELVES.map(s => link('shelf-' + s.id, s.label, s.soon ? '<span class="soon">3.11</span>' : `<span class="n">${n(s.id)}</span>`)).join('') +
-    link('all', 'All Plugins') +
     ((D.apps || []).length ? link('companion', 'Companion Apps', `<span class="n">${D.apps.length}</span>`) : '') +
-    ((D.patches || []).length ? link('patches', 'Device Patches', `<span class="n">${D.patches.length}</span>`) : '') +
     '<h2>Yours</h2>' + link('bookmarks', 'Bookmarks', `<span class="n">${bookmarks.size}</span>`) + link('saved', 'Saved Filters', `<span class="n">${store.get('saved', []).length}</span>`) + link('following', 'Following', `<span class="n">${follows.size}</span>`) +
     '<h2>Community</h2>' + link('developers', 'Developers', `<span class="n">${devs.length}</span>`) + link('news', 'News') + link('forum', 'Forum') +
     '<h2>Guides</h2>' + (D.pages || []).map(g => link('guide-' + g.slug, esc(g.nav))).join('');
@@ -302,7 +301,7 @@ async function guidePage(h) {
   if (decodeURIComponent(location.hash.slice(1)).split(':')[0] !== slugId) return;   // moved on while it loaded
   $('#view').innerHTML = `<article class="doc">${html}</article>`;
   const title = ($('#view h1') || {}).textContent || slugPart;
-  crumbs(slugPart.startsWith('patch-') ? [['Overview', 'overview'], ['Device Patches', 'patches'], [title, slugId]] : [['Overview', 'overview'], [title, slugId]]);
+  crumbs(slugPart.startsWith('patch-') ? [['Overview', 'overview'], ['Addins', 'shelf-addin'], ['Device Patches', 'patches'], [title, slugId]] : [['Overview', 'overview'], [title, slugId]]);
   document.querySelectorAll('script[data-guide]').forEach(x => x.remove());
   if ($('#guide')) { const sc = document.createElement('script'); sc.src = 'guides/guide.js'; sc.dataset.guide = '1'; document.body.appendChild(sc); }
   const el = anchor ? document.getElementById(anchor) : null;
@@ -329,23 +328,30 @@ function companion() {
     <div class="seg" role="group" aria-label="Platform"><button type="button" data-aplat="" aria-pressed="${!appPlat}">All</button>${plats.map(p => `<button type="button" data-aplat="${p}" aria-pressed="${appPlat === p}">${esc(names[p])}</button>`).join('')}</div>
     <div class="agrid">${list.length ? list.map(card).join('') : '<p class="empty">No companion apps for this platform yet.</p>'}</div>`;
 }
-/* Device patches (catalog/patches.json): community patches that change the device itself, listed read-only; each has its own guide */
+/* Device patches (catalog/patches.json): community patches that change the device itself, listed read-only; each has its own guide. They sit at the foot of
+   the Addins shelf (both change how MPC behaves), apart from the addin cards and under their own warning: a patch is run by hand, not installed by Plugin Manager. */
+function patchCard(x) {
+  const rows = [['Works on', x.os + (x.arch ? ` (${x.arch})` : '')], ['Changes', x.modifies.join(', ')], ['Backup', x.backup]];
+  return `<article class="acard"><h3>${esc(x.title)}</h3><p class="by">by ${esc(x.author)}</p>
+    <div class="chips"><span class="tagp">Device patch</span><span class="tagp">${esc(x.license)}</span>
+      ${x.untested ? '<span class="tagp warn" title="Not yet run on a device by this project">Untested</span>' : ''}
+      <span class="tagp${x.restarts ? ' warn' : ''}">${x.restarts ? 'MPC restarts' : 'No MPC restart'}</span><span class="tagp${x.reversible ? '' : ' warn'}">${x.reversible ? 'Undo built in' : 'No undo'}</span></div>
+    <p class="clamp" title="${esc(x.summary)}">${esc(x.summary)}</p>
+    ${x.untested ? '<p class="note"><b>Untested on a device by this project.</b> Testers wanted (issue #150).</p>' : ''}
+    <dl class="facts">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}<dt>Script</dt><dd><a href="${esc(x.script.url)}" rel="noopener">${esc(x.script.url.split('/').pop())}</a><br><code class="sum">sha256 ${esc(x.script.sha256)}</code></dd></dl>
+    <div class="btns"><a class="btn primary" href="#guide-patch-${esc(x.id)}">Read the guide</a></div></article>`;
+}
+function patchSection() {
+  if (!(D.patches || []).length) return '';
+  return `<section id="devpatches"><h2 class="all">Device Patches</h2><p class="lead">Advanced and optional: community patches that change the device itself, for example Akai's own MPC program. They are not addins.</p>
+    <p class="warnbox"><b>Not for most people.</b> Read each guide first, back up your projects, and use a patch at your own risk. Plugin Manager and the installer app only list these; you run one by hand over SSH with the script shown, whose checksum you can check.</p>
+    <div class="agrid">${D.patches.map(patchCard).join('')}</div></section>`;
+}
+/* #patches: the Addins shelf, scrolled to its Device Patches section */
 function patches() {
-  crumbs([['Overview', 'overview'], ['Device Patches', 'patches']]);
-  const card = x => {
-    const rows = [['Works on', x.os + (x.arch ? ` (${x.arch})` : '')], ['Changes', x.modifies.join(', ')], ['Backup', x.backup]];
-    return `<article class="acard"><h3>${esc(x.title)}</h3><p class="by">by ${esc(x.author)}</p>
-      <div class="chips"><span class="tagp">Device patch</span><span class="tagp">${esc(x.license)}</span>
-        ${x.untested ? '<span class="tagp warn" title="Not yet run on a device by this project">Untested</span>' : ''}
-        <span class="tagp${x.restarts ? ' warn' : ''}">${x.restarts ? 'MPC restarts' : 'No MPC restart'}</span><span class="tagp${x.reversible ? '' : ' warn'}">${x.reversible ? 'Undo built in' : 'No undo'}</span></div>
-      <p class="clamp" title="${esc(x.summary)}">${esc(x.summary)}</p>
-      ${x.untested ? '<p class="note"><b>Untested on a device by this project.</b> Testers wanted (issue #150).</p>' : ''}
-      <dl class="facts">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}<dt>Script</dt><dd><a href="${esc(x.script.url)}" rel="noopener">${esc(x.script.url.split('/').pop())}</a><br><code class="sum">sha256 ${esc(x.script.sha256)}</code></dd></dl>
-      <div class="btns"><a class="btn primary" href="#guide-patch-${esc(x.id)}">Read the guide</a></div></article>`;
-  };
-  $('#view').innerHTML = `<div class="head"><div><h1>Device Patches</h1><p class="lead">Advanced and optional: community patches that change the device itself, for example Akai's own MPC program. They are not plugins.</p></div></div>
-    <p class="warnbox"><b>Not for most people.</b> Read each guide first, back up your projects, and use a patch at your own risk. The installer app only lists these; you run one by hand over SSH with the script shown, whose checksum you can check.</p>
-    <div class="agrid">${(D.patches || []).map(card).join('')}</div>`;
+  shelf('addin');
+  crumbs([['Overview', 'overview'], ['Addins', 'shelf-addin'], ['Device Patches', 'patches']]);
+  requestAnimationFrame(() => { const el = document.getElementById('devpatches'); if (el) el.scrollIntoView(); });
 }
 function overview() {
   crumbs([]);
@@ -365,7 +371,6 @@ function overview() {
 </section>
     <div class="pads"><a class="spad" href="#all" style="--c:#f1f0ec"><div class="top">${art('sliders')}<span class="c">${live.length}</span></div><div><b>All Plugins</b><p>Every kind in one list, with filters and sorts.</p></div></a>${SHELVES.map(s => shelfTile(s)).join('')}</div>
     ${(D.apps || []).length ? `<p class="strip"><b>Companion Apps</b> Desktop and phone apps that work alongside your MPC. <a href="#companion">See the ${D.apps.length}</a></p>` : ''}
-    ${(D.patches || []).length ? `<p class="strip"><b>Device Patches</b> Advanced, optional patches that change the device itself. <a href="#patches">See the ${D.patches.length}</a></p>` : ''}
     <h3>Picks <small>Featured, or the best evidence: device tests, Works for me and likes</small><a href="#all">See all</a></h3><div class="rail">${picks.map(card).join('')}</div>
     ${trending.length ? `<h3>Trending <small>Works for me reports and likes from the last 7 days; a report counts more than a like</small></h3><div class="rail">${trending.map(card).join('')}</div>` : ''}
     <h3>New This Week <small>${recent.length} plugins in ${drops.length} drops; a developer's batch is one tile</small></h3><div class="rail">${drops.map(dropTile).join('')}</div>
@@ -428,6 +433,7 @@ function shelf(id) {
   const st = (D.styles[id] || []).map(x => ({...x, n: live.filter(e => e.st === x.id).length})).filter(x => x.n).sort((a, b) => b.n - a.n);
   const head = `<div class="head"><div><h1>${s.label}</h1><p class="lead">${live.length} for ${devLabel()} in ${st.length} styles. Jump to a style, or scroll through them all below.</p></div></div>
     <div class="tiles mini">${st.map(x => `<a class="tile" href="#style-${id}-${x.id}"><div class="art">${art(ART[x.id])}</div><div class="cap"><b>${esc(tc(x.label))}</b><span class="c">${x.n}</span></div></a>`).join('')}</div>
+    ${id === 'addin' && (D.patches || []).length ? `<p class="strip"><b>Device Patches</b> Advanced, optional patches that change the device itself, run by hand. <a href="#patches">See the ${D.patches.length}</a></p>` : ''}
     <h2 class="all">All ${s.label}</h2>`;
   grid('', [['Overview', 'overview'], [s.label, 'shelf-' + id]], head);
 }
@@ -453,7 +459,7 @@ function grid(title, crumb, head) {
   let list = sorted(base, F.sort);
   if (F.spread && !['name', 'dev'].includes(F.sort)) list = spread(list);
   const items = fold(list, F);
-  const onShelf = location.hash.slice(1) === 'shelf-' + F.kind;
+  const onShelf = location.hash.slice(1) === 'shelf-' + F.kind || (location.hash === '#patches' && F.kind === 'addin');
   const pills = [F.kind && !onShelf && ['kind', kindLabel[F.kind]], F.style && ['style', styleOptLabel(F.style)], F.dev && ['dev', F.dev], F.source && ['source', F.source === 'closed' ? 'Closed source' : 'Open source'],
     F.tested && ['tested', F.tested === 'mine' ? 'Tested on ' + devLabel() : 'Tested on any device'], F.q && ['q', '“' + F.q + '”'], ...F.tags.map(t => ['tag:' + t, t])].filter(Boolean);
   $('#view').innerHTML = `${head || `<div class="head"><div><h1>${esc(title)}</h1></div></div>`}
@@ -475,7 +481,8 @@ function grid(title, crumb, head) {
       ? `<div class="grid">${items.slice(0, shown).map(x => x.c ? collCard(x.c, x.m) : card(x)).join('')}</div>`
       : `<div class="list">${items.slice(0, shown).flatMap(x => x.c ? x.m : [x]).map(row).join('')}</div>`)
     : '<div class="empty">Nothing matches. Remove a filter, or turn on experimental entries.</div>'}
-  ${items.length > shown ? `<button class="more" type="button" id="more">Show more (${items.length - shown} left)</button>` : ''}`;
+  ${items.length > shown ? `<button class="more" type="button" id="more">Show more (${items.length - shown} left)</button>` : ''}
+  ${onShelf && F.kind === 'addin' ? patchSection() : ''}`;
   const inp = openMenu && document.getElementById('dd-' + openMenu);
   if (inp) { inp.focus(); inp.addEventListener('input', () => { const w = inp.value.toLowerCase(); for (const b of document.querySelectorAll('#ddl-' + openMenu + ' .opt')) b.hidden = !b.textContent.toLowerCase().includes(w); for (const h of document.querySelectorAll('#ddl-' + openMenu + ' h4')) { let n = h.nextElementSibling, any = false; while (n && n.tagName !== 'H4') { if (!n.hidden) any = true; n = n.nextElementSibling; } h.hidden = !any; } }); }
 }
@@ -606,7 +613,7 @@ function route() {
   const h = decodeURIComponent(location.hash.slice(1)) || 'overview';
   document.body.classList.remove('open');
   openMenu = ''; shown = 60;
-  nav(h.startsWith('guide-patch-') ? 'patches' : h.startsWith('guide-') ? h.split(':')[0] : h.startsWith('style-') ? 'shelf-' + h.split('-')[1] : h.startsWith('p-') && byId[h.slice(2)] ? 'shelf-' + byId[h.slice(2)].k : h);
+  nav(h.startsWith('guide-patch-') || h === 'patches' ? 'shelf-addin' : h.startsWith('guide-') ? h.split(':')[0] : h.startsWith('style-') ? 'shelf-' + h.split('-')[1] : h.startsWith('p-') && byId[h.slice(2)] ? 'shelf-' + byId[h.slice(2)].k : h);
   if (h === 'overview') overview();
   else if (h.startsWith('shelf-')) shelf(h.slice(6));
   else if (h.startsWith('style-')) {
