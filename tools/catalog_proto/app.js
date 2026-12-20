@@ -506,7 +506,8 @@ function plugin(id) {
     <div class="chips">${e.tg.map(t => `<button type="button" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}</div>
     <h3>What's New in ${esc(e.ver)} <small>${esc(e.up || '')}, ${ago(e.up)}</small></h3>
     ${notesHtml(e.notes)}
-    <h3>Versions</h3><div class="scroll"><table><thead><tr><th>Version</th><th>Released</th><th>Downloads</th></tr></thead><tbody>${e.hist.map(h => `<tr><td>${esc(h.v)}</td><td>${esc(h.d || '')}</td><td>${kfmt(h.dl || 0)}</td></tr>`).join('')}</tbody></table></div>
+    <h3>Community</h3><div id="community"><p class="loading">Loading reports…</p></div>
+    <h3>Versions and issues</h3><div id="ghsum"></div><div class="scroll"><table id="vtable"><thead><tr><th>Version</th><th>Released</th><th>Downloads</th><th>Working</th><th>Issues</th></tr></thead><tbody>${e.hist.map(h => `<tr data-v="${esc(h.v)}"><td>${esc(h.v)}</td><td>${esc(h.d || '')}</td><td>${kfmt(h.dl || 0)}</td><td class="wk"></td><td class="is"></td></tr>`).join('')}</tbody></table></div>
   </div><div>
     <div class="btns"><button class="btn primary" type="button" data-install="${esc(e.id)}">Send to my MPC</button>${dlMenu(e)}${tipBtn(e.tip, e.a)}<button class="btn" type="button" data-bm="${esc(e.id)}" aria-pressed="${bookmarks.has(e.id)}">${bookmarks.has(e.id) ? 'Bookmarked' : 'Bookmark'}</button>${followBtn(e.id)}</div>
     <p class="note">Updates: <b>Follow</b> puts new releases in your personal feed (needs a sign-in), or add <a href="../feed/${esc(e.id)}.xml">this plugin's own feed</a> to any feed reader, no account.</p>
@@ -628,7 +629,7 @@ function route() {
     renderGrid();
   }
   else if (h === 'all') renderGrid();
-  else if (h.startsWith('p-')) plugin(h.slice(2));
+  else if (h.startsWith('p-')) { plugin(h.slice(2)); if (byId[h.slice(2)]) loadCommunity(byId[h.slice(2)]); }
   else if (h.startsWith('dev-')) developer(h.slice(4));
   else if (h.startsWith('c-')) collection(h.slice(2));
   else if (h.startsWith('pack-')) pack(h.slice(5));
@@ -748,6 +749,7 @@ async function toggleLike(id, btn) {
   if (!me) { signInDialog(); return; }
   const on = !liked.has(id), r = await sigCall(on ? 'POST' : 'DELETE', '/api/like', {plugin: id});
   if (r.status !== 200) { say(sigFailed(r)); return; }
+  delete details[id];
   if (on) { liked.add(id); me.likes.push(id); likeDelta[id] = (likeDelta[id] || 0) + 1; } else { liked.delete(id); me.likes = me.likes.filter(x => x !== id); likeDelta[id] = (likeDelta[id] || 0) - 1; }
   for (const b of document.querySelectorAll(`[data-like="${CSS.escape(id)}"]`)) { b.setAttribute('aria-pressed', on); b.querySelector('span').textContent = likes(byId[id]); }
 }
@@ -757,6 +759,14 @@ document.addEventListener('click', async ev => {
   if (t.id === 'signin' || d.signin !== undefined) { signInDialog(); return; }
   if (d.sigclose !== undefined) { sigDlg().close(); return; }
   if (d.sigprov) { startSignIn(d.sigprov); return; }
+  if (d.vi) { const row = t.closest('tr').nextElementSibling, on = row.hidden; row.hidden = !on; t.setAttribute('aria-expanded', on); return; }
+  if (d.wd !== undefined) {
+    const id = location.hash.slice(3), r = myReports(id)[+d.wd]; if (!r) return;
+    const x = await sigCall('DELETE', '/api/working', {plugin: r.plugin_id, version: r.version, device: r.device, os: r.os});
+    if (x.status !== 200) { say(sigFailed(x)); return; }
+    me.reports = me.reports.filter(q => q !== r); if (!myReports(id).length) reportDelta[id] = (reportDelta[id] || 0) - 1;
+    delete details[id]; route(); return;
+  }
   if (d.pfollow) { togglePluginFollow(d.pfollow); return; }
   if (d.cfollow) { toggleCollFollow(d.cfollow); return; }
   if (d.copyfeed !== undefined) { const inp = $('#feedaddr'), done = () => { $('#feednote').textContent = 'Copied.'; }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(inp.value).then(done, () => inp.select()); else inp.select(); return; }
@@ -779,7 +789,7 @@ document.addEventListener('submit', async ev => {
   const first = !myReports(id).length;
   me.reports.unshift({plugin_id: id, version: rep.version, device: rep.device, os: rep.os});
   if (r.data && r.data.created && first) reportDelta[id] = (reportDelta[id] || 0) + 1;
-  sigDlg().close(); say('Thanks, your report is in.'); route();
+  delete details[id]; sigDlg().close(); say('Thanks, your report is in.'); route();
 });
 /* On load: finish a sign-in that just came back (#ott=), read a Plugin Manager prefill (#p=<id>&report=<version>&rdev=<device>), then load the person's own data.
    A prefill survives the sign-in round trip (the service returns to the bare page address) in PEND for 30 minutes. */
@@ -803,6 +813,81 @@ async function accountInit(raw) {   // raw: the hash as the page was opened, bef
   const e = pend && byId[pend.plugin];
   if (!e) { if (ott) ls(PEND_KEY, null); return; }
   if (me) { ls(PEND_KEY, null); reportDialog(e, pend); } else signInDialog();
+}
+
+/* The plugin page's Community section and version table (docs/COMMUNITY_SIGNALS.md): who reported it working (the service, anonymous), and the plugin repo's issues,
+   read straight from GitHub in this browser with no token, on demand, cached for ten minutes. Both are optional: if either is down the page says so and works. */
+const REPO_RE = /^[\w.-]+\/[\w.-]+$/, details = {};
+const safeGh = u => /^https:\/\/github\.com\//.test(u) ? u : '#';
+async function fetchDetail(id) {
+  if (details[id]) return details[id];
+  try { const r = await fetch(SIG + '/api/plugin?id=' + encodeURIComponent(id)); const d = r.ok ? await r.json() : null; if (d) details[id] = d; return d; } catch (e) { return null; }
+}
+/* Which version an issue belongs to: the newest known version its title or body names (the prefilled "Report an issue" text does), else the newest release
+   that existed on the day it was opened ("by date", shown as such). */
+function matchVersion(hist, issue) {
+  const order = hist.map(h => h.v), text = String(issue.title || '') + ' ' + String(issue.body || '').slice(0, 2000), re = /v?(\d+\.\d+\.\d+(?:-[\w.]+)?)/g;
+  let best = -1, m;
+  while ((m = re.exec(text))) { const pre = text.charAt(m.index - 1), at = order.indexOf(m[1]); if (/[\d.]/.test(pre) || at < 0) continue; if (best < 0 || at < best) best = at; }
+  if (best >= 0) return {v: order[best], by: 'text'};
+  const d = String(issue.created_at || '').slice(0, 10);
+  for (let k = 0; k < hist.length; k++) if ((hist[k].d || '') <= d) return {v: order[k], by: 'date'};
+  return order.length ? {v: order[order.length - 1], by: 'date'} : {v: '', by: ''};
+}
+async function fetchGh(e) {
+  if (!REPO_RE.test(e.repo || '')) return null;
+  const key = 'openmpc-gh:v2:' + e.repo + '@' + e.ver;
+  try { const hit = JSON.parse(sessionStorage.getItem(key) || 'null'); if (hit && Date.now() - hit.t < 600000) return hit.v; } catch (x) { /* none */ }
+  const get = async path => { const r = await fetch('https://api.github.com/repos/' + e.repo + path, {headers: {accept: 'application/vnd.github+json'}}); if (!r.ok) throw new Error(r.status); return r.json(); };
+  try {
+    const info = await get(''), out = {has_issues: !!info.has_issues, has_discussions: !!info.has_discussions, issues: [], capped: false};
+    if (out.has_issues) {   // open and closed together, newest first; GitHub's open_issues_count includes pull requests, so the counts come from this list
+      const list = await get('/issues?state=all&per_page=50');
+      out.capped = list.length >= 50;
+      out.issues = list.filter(i => !i.pull_request).map(i => { const m = matchVersion(e.hist, i);
+        return {n: i.number, title: String(i.title || ''), url: i.html_url, comments: i.comments || 0, date: String(i.created_at || '').slice(0, 10), closed: i.state === 'closed' ? String(i.closed_at || '').slice(0, 10) || 'closed' : '', v: m.v, by: m.by}; });
+    }
+    try { sessionStorage.setItem(key, JSON.stringify({t: Date.now(), v: out})); } catch (x) { /* full */ }
+    return out;
+  } catch (x) { return null; }
+}
+const issueCounts = list => list.reduce((o, i) => { o[i.closed ? 'closed' : 'open']++; return o; }, {open: 0, closed: 0});
+const issueText = c => [c.open ? c.open + ' open' : '', c.closed ? c.closed + ' closed' : ''].filter(Boolean).join(' · ');
+const openFirst = list => list.slice().sort((a, b) => (a.closed ? 1 : 0) - (b.closed ? 1 : 0));
+const issueLi = i => `<li${i.closed ? ' class="closed"' : ''}><a href="${esc(safeGh(i.url))}" target="_blank" rel="noopener">${esc(i.title)}</a> <small>#${i.n} · ${i.closed ? 'closed ' + esc(i.closed) : 'open'} · ${i.comments} ${i.comments === 1 ? 'comment' : 'comments'} · opened ${esc(i.date)}${i.by === 'date' ? ' · <span title="The issue names no version, so it is placed under the newest release on the day it was opened.">placed by date</span>' : ''}</small></li>`;
+const issueUrl = e => 'https://github.com/' + e.repo + '/issues/new?title=' + encodeURIComponent(e.n + ': ') + '&body=' + encodeURIComponent(`Plugin: ${e.n} ${e.ver}\nDevice:\nMPC OS:\n\n- [ ] It does not work (it does not load, crashes or makes no sound): tick only if so\n\nWhat happened:\n`);
+function renderComm(e, d) {
+  if (!d) return '<p class="note">Reports are not available right now.</p>';
+  const mine = myReports(e.id);
+  const sum = `<p><b>${d.working}</b> ${d.working === 1 ? 'person' : 'people'} reported working${d.versions[e.ver] ? ` · ${d.versions[e.ver]} on v${esc(e.ver)}` : ''} · ♥ ${d.likes}</p>`;
+  return sum + (d.working ? '' : '<p class="note">No reports yet. Be the first to say it works on your device.</p>')
+    + (d.devices.length ? `<table class="sigt"><caption>Reported on</caption>${d.devices.map(x => `<tr><td>${esc(x.device)}</td><td>OS ${esc(x.os)}</td><td>${x.n} ${x.n === 1 ? 'person' : 'people'}</td></tr>`).join('')}</table>` : '')
+    + (d.recent.length ? `<table class="sigt"><caption>Latest reports</caption>${d.recent.map(x => `<tr><td>${esc(x.date)}</td><td>v${esc(x.version)}</td><td>${esc(x.device)}, OS ${esc(x.os)}</td></tr>`).join('')}</table>` : '')
+    + (mine.length ? `<p class="note">Your reports:</p><ul class="mine">${mine.map((r, i) => `<li>v${esc(r.version)}, ${esc(r.device)}, OS ${esc(r.os)} <button type="button" class="linkbtn" data-wd="${i}">Withdraw</button></li>`).join('')}</ul>` : '')
+    + `<p class="note">Community reports, not hardware verification. The Tested line above is the author's own record.</p>`;
+}
+function renderGh(e, g) {
+  const all = 'https://github.com/' + e.repo + '/issues';
+  const links = `<p class="btns"><a class="btn" href="${esc(issueUrl(e))}" target="_blank" rel="noopener">Report an issue</a> <a href="${esc(all)}" target="_blank" rel="noopener">All issues</a>${g && g.has_discussions ? ` <a href="https://github.com/${esc(e.repo)}/discussions" target="_blank" rel="noopener">Discussions</a>` : ''}</p>`;
+  if (!g) return `<p class="note">Could not load issues from GitHub just now. <a href="${esc(all)}" target="_blank" rel="noopener">Open the issues page</a> or <a href="${esc(issueUrl(e))}" target="_blank" rel="noopener">report an issue</a>.</p>`;
+  if (!g.has_issues) return `<p class="note">The author has turned Issues off for this repository. Ask in the <a href="https://discord.gg/sRRysZSgu3">Open MPC Discord</a> instead.</p>${g.has_discussions ? `<p><a href="https://github.com/${esc(e.repo)}/discussions" target="_blank" rel="noopener">Discussions on GitHub</a></p>` : ''}`;
+  if (!g.issues.length) return '<p class="note">No issues yet.</p>' + links;
+  const tot = issueCounts(g.issues), cap = g.capped ? ' <small>(the latest 50 issues and pull requests)</small>' : '';
+  return `<p>${issueText(tot)} ${g.issues.length === 1 ? 'issue' : 'issues'} on GitHub, listed under each version below.${cap}</p>` + links;
+}
+async function loadCommunity(e) {
+  const here = () => location.hash.slice(1) === 'p-' + e.id && $('#community');
+  const [d, g] = await Promise.all([fetchDetail(e.id), fetchGh(e)]);
+  if (!here()) return;   // moved on while it loaded
+  $('#community').innerHTML = renderComm(e, d);
+  $('#ghsum').innerHTML = renderGh(e, g);
+  const groups = {}; for (const i of (g && g.issues) || []) (groups[i.v] ||= []).push(i);
+  for (const tr of document.querySelectorAll('#vtable tbody tr')) {
+    const v = tr.dataset.v, list = groups[v] || [], c = issueCounts(list);
+    tr.querySelector('.wk').textContent = d ? (d.versions[v] || 0) + ' working' : '';
+    tr.querySelector('.is').innerHTML = list.length ? `<button type="button" class="linkbtn" data-vi="${esc(v)}" aria-expanded="false">${issueText(c)}</button>` : g && g.has_issues ? 'no issues' : '';
+    if (list.length) tr.insertAdjacentHTML('afterend', `<tr class="vi" hidden><td colspan="5"><ul class="issues">${openFirst(list).map(issueLi).join('')}</ul></td></tr>`);
+  }
 }
 
 /* events */

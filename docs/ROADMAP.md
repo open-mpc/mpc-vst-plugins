@@ -8,7 +8,7 @@ The new layout is built nightly at `/v2/` (2026-12-19, offline: unit tests and h
 - [x] Browse index, shelves, search, Support pill, guides, tip buttons, Companion Apps, Apps shelf (alternative OS), download menu, Device Patches (at the foot of the Addins shelf), links made for the current site (`#p=`, `#c=`, `#tab=`, `#q=`, `#plat=`).
 - [x] Sign-in, likes, Works for me and the Plugin Manager's prefilled report (`#ott=`, `#report=`) in v2 (offline, mocked service; not tried with a real provider).
 - [x] Plugin and collection follows, and the personal feed address (copy, regenerate), in v2 (offline, mocked service).
-- [ ] The plugin popup's Community section (who reported what, open issues) in v2.
+- [x] The plugin page's Community section and the Versions and issues table (who reported what, open issues) in v2 (offline, mocked service and GitHub).
 - [ ] Use the preview for a while, then port it into `catalog_site.py` behind `?v2=1`, and make it the main site.
 
 ## Free closed-source plugins in Plugin Manager (`CLOSED_SOURCE.md`)
