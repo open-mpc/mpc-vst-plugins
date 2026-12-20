@@ -29,7 +29,11 @@ def handler(route):
     if path.startswith("/api/auth/one-time-token/verify"):
         return route.fulfill(status=200, headers={**j, "set-auth-token": "tok123"}, body="{}")
     if path == "/api/me":
-        return route.fulfill(status=200, headers=j, body=json.dumps({"user": {"name": "Fan"}, "likes": [PID], "reports": [], "feedUrl": None}))
+        return route.fulfill(status=200, headers=j, body=json.dumps({"user": {"name": "Fan"}, "likes": [PID], "reports": [], "follows": [], "feedUrl": None}))
+    if path == "/api/follow":
+        return route.fulfill(status=200, headers=j, body='{"feedUrl":"https://feed.test/feed/secret1.xml"}')
+    if path == "/api/feed/rotate":
+        return route.fulfill(status=200, headers=j, body='{"feedUrl":"https://feed.test/feed/secret2.xml"}')
     return route.fulfill(status=200, headers=j, body='{"created":true}')
 
 
@@ -69,6 +73,15 @@ with sync_playwright() as p:
     n0 = int(pg.locator("button.like span").inner_text())
     pg.click("button.like"); pg.wait_for_timeout(500)
     check("an unlike is sent and the count drops (never below 0)", [l[0] for l in log if l[1] == "/api/like"] == ["DELETE"] and int(pg.locator("button.like span").inner_text()) == max(0, n0 - 1))
+    # following: a plugin, the feed address, unfollow
+    pg.click("[data-pfollow]"); pg.wait_for_timeout(500)
+    check("Follow is sent and the button says Following", [l[0] for l in log if l[1] == "/api/follow"] == ["POST"] and "Following" in pg.locator("[data-pfollow]").inner_text())
+    pg.goto(BASE + "#following"); pg.wait_for_timeout(600)
+    check("the Following page shows the feed address and the followed plugin", pg.locator("#feedaddr").input_value().endswith("secret1.xml") and pg.locator(".mine li").count() == 1)
+    pg.click("[data-rotatefeed]"); pg.wait_for_timeout(500)
+    check("Regenerate shows the new address", pg.locator("#feedaddr").input_value().endswith("secret2.xml") and "no longer works" in pg.locator("#feednote").inner_text())
+    pg.click(".mine [data-pfollow]"); pg.wait_for_timeout(500)
+    check("Unfollow is sent and the list empties", [l[0] for l in log if l[1] == "/api/follow"] == ["POST", "DELETE"] and pg.locator(".mine li").count() == 0)
     pg.click("#acct summary"); pg.click("[data-sigout]"); pg.wait_for_timeout(400)
     check("sign out forgets the token", pg.locator("#acct").inner_text().strip() == "Sign in" and pg.evaluate("localStorage.getItem('openmpc-signals-token')") is None)
     check("no page errors", not errs, errs)

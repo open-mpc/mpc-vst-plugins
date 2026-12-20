@@ -284,7 +284,7 @@ function nav(cur) {
     link('all', 'All Plugins', `<span class="n">${E.filter(e => fits(e) && e.tier !== 'experimental').length}</span>`) +
     SHELVES.map(s => link('shelf-' + s.id, s.label, s.soon ? '<span class="soon">3.11</span>' : `<span class="n">${n(s.id)}</span>`)).join('') +
     ((D.apps || []).length ? link('companion', 'Companion Apps', `<span class="n">${D.apps.length}</span>`) : '') +
-    '<h2>Yours</h2>' + link('bookmarks', 'Bookmarks', `<span class="n">${bookmarks.size}</span>`) + link('saved', 'Saved Filters', `<span class="n">${store.get('saved', []).length}</span>`) + link('following', 'Following', `<span class="n">${follows.size}</span>`) +
+    '<h2>Yours</h2>' + link('bookmarks', 'Bookmarks', `<span class="n">${bookmarks.size}</span>`) + link('saved', 'Saved Filters', `<span class="n">${store.get('saved', []).length}</span>`) + link('following', 'Following', `<span class="n">${follows.size + pfollows().length}</span>`) +
     '<h2>Community</h2>' + link('developers', 'Developers', `<span class="n">${devs.length}</span>`) + link('news', 'News') + link('forum', 'Forum') +
     '<h2>Guides</h2>' + (D.pages || []).map(g => link('guide-' + g.slug, esc(g.nav))).join('');
   supportPill();
@@ -508,7 +508,8 @@ function plugin(id) {
     ${notesHtml(e.notes)}
     <h3>Versions</h3><div class="scroll"><table><thead><tr><th>Version</th><th>Released</th><th>Downloads</th></tr></thead><tbody>${e.hist.map(h => `<tr><td>${esc(h.v)}</td><td>${esc(h.d || '')}</td><td>${kfmt(h.dl || 0)}</td></tr>`).join('')}</tbody></table></div>
   </div><div>
-    <div class="btns"><button class="btn primary" type="button" data-install="${esc(e.id)}">Send to my MPC</button>${dlMenu(e)}${tipBtn(e.tip, e.a)}<button class="btn" type="button" data-bm="${esc(e.id)}" aria-pressed="${bookmarks.has(e.id)}">${bookmarks.has(e.id) ? 'Bookmarked' : 'Bookmark'}</button></div>
+    <div class="btns"><button class="btn primary" type="button" data-install="${esc(e.id)}">Send to my MPC</button>${dlMenu(e)}${tipBtn(e.tip, e.a)}<button class="btn" type="button" data-bm="${esc(e.id)}" aria-pressed="${bookmarks.has(e.id)}">${bookmarks.has(e.id) ? 'Bookmarked' : 'Bookmark'}</button>${followBtn(e.id)}</div>
+    <p class="note">Updates: <b>Follow</b> puts new releases in your personal feed (needs a sign-in), or add <a href="../feed/${esc(e.id)}.xml">this plugin's own feed</a> to any feed reader, no account.</p>
     <div class="panel"><h4>Evidence</h4><dl class="facts">
       <dt>Tested</dt><dd>${g.map(x => e.vo.includes(x) ? `<b style="color:var(--good)">${deviceLabel[x]} ✓</b>` : `${deviceLabel[x]}: not yet`).join(' · ')}</dd>
       <dt>Works for me</dt><dd>${wfCount(e) ? `<b style="color:var(--good)">${wfCount(e)} ${wfCount(e) === 1 ? 'person' : 'people'}</b> report it working${e.wfv ? `, ${e.wfv} on ${esc(e.ver)}` : ', none yet on ' + esc(e.ver)}` : 'No reports yet'}</dd>
@@ -546,7 +547,8 @@ function collection(id) {
   if (!c) return notFound();
   crumbs([['Developers', 'developers'], [c.author, 'dev-' + slug(c.author)], [c.title, 'c-' + id]]);
   const m = sorted(E.filter(e => e.col === id), 'name');
-  $('#view').innerHTML = `<div class="head"><div><h1>${esc(c.title)}</h1><p class="lead">${esc(c.summary)}</p></div><button class="btn primary" type="button" data-install="${esc(id)}">Send all ${m.length} to my MPC</button></div>
+  $('#view').innerHTML = `<div class="head"><div><h1>${esc(c.title)}</h1><p class="lead">${esc(c.summary)}</p></div><div class="btns"><button class="btn primary" type="button" data-install="${esc(id)}">Send all ${m.length} to my MPC</button>${followAllBtn(id)}</div></div>
+    <p class="note">Updates: <b>Follow all</b> follows each of the ${m.length} plugins (needs a sign-in), or add <a href="../feed/c/${esc(id)}.xml">this collection's feed</a> to any feed reader, no account.</p>
     ${['instrument', 'midi', 'effect', 'addin'].map(k => { const x = m.filter(e => e.k === k); return x.length ? `<h3>${SHELVES.find(s => s.id === k).label} <small>${x.length}</small></h3><div class="grid">${x.map(card).join('')}</div>` : ''; }).join('')}`;
 }
 function pack(id) {
@@ -635,7 +637,7 @@ function route() {
   else if (h === 'patches') patches();
   else if (h === 'developers') developers();
   else if (h === 'bookmarks') { crumbs([['Bookmarks', 'bookmarks']]); listPage('Bookmarks', [...bookmarks], 'Nothing bookmarked yet. Use the ribbon on any card.'); }
-  else if (h === 'following') { crumbs([['Following', 'following']]); listPage('From Developers You Follow', sorted(E.filter(e => follows.has(e.a)), 'upd').map(e => e.id), 'Follow a developer from their page to see their releases here and, later, in a weekly email.'); }
+  else if (h === 'following') followingPage();
   else if (h === 'saved') saved();
   else if (h === 'news') planned('News', 'A static page from markdown in the repo: announcements, plus an automatic monthly “New in the catalog” post. The same text goes to Discord and the weekly email.');
   else if (h === 'forum') planned('Forum', 'GitHub Discussions on the open-mpc organisation, one category per shelf, linked from every plugin page. Discord stays the chat.');
@@ -675,7 +677,7 @@ function say(t) {
 function paintAcct() {
   const el = $('#acct'); if (!el) return;
   el.innerHTML = me
-    ? `<details class="dlmenu acct"><summary class="btn">${esc(me.user.name)}</summary><div class="dlpop"><button type="button" data-sigout>Sign out</button><button type="button" data-sigdel>Delete my account</button></div></details>`
+    ? `<details class="dlmenu acct"><summary class="btn">${esc(me.user.name)}</summary><div class="dlpop"><a href="#following">Following and my feed</a><button type="button" data-sigout>Sign out</button><button type="button" data-sigdel>Delete my account</button></div></details>`
     : '<button id="signin" type="button">Sign in</button>';
 }
 const sigDlg = () => { let d = $('#sigdlg'); if (!d) { d = document.createElement('dialog'); d.id = 'sigdlg'; document.body.appendChild(d); d.addEventListener('click', ev => { if (ev.target === d) d.close(); }); } return d; };
@@ -699,6 +701,49 @@ function reportDialog(e, pre) {
     <div class="btns"><button type="submit" class="btn primary">Send report</button><button type="button" class="btn" data-sigclose>Cancel</button></div></form><p class="err" id="sigerr" role="alert"></p>`);
   d.dataset.plugin = e.id;
 }
+/* Following (docs/COMMUNITY_SIGNALS.md, "Update notifications"): a signed-in Follow on a plugin or a collection's plugins puts their new releases in one personal
+   feed (a secret address any feed reader can read); the plugin's and collection's own public feeds need no account. Following a developer stays in this browser. */
+const pfollows = () => (me && me.follows) || [];
+const isFollowing = id => pfollows().includes(id);
+const collMembers = cid => E.filter(e => e.col === cid).map(e => e.id);
+const followBtn = id => `<button class="btn" type="button" data-pfollow="${esc(id)}" aria-pressed="${isFollowing(id)}" title="${isFollowing(id) ? 'New releases of this plugin are in your personal feed. Press to stop.' : 'Put new releases of this plugin in your personal feed.'}">${isFollowing(id) ? '🔔 Following' : '🔔 Follow'}</button>`;
+const followAllBtn = cid => { const ids = collMembers(cid), all = ids.length && ids.every(isFollowing); return `<button class="btn" type="button" data-cfollow="${esc(cid)}" aria-pressed="${all}" title="${all ? 'You follow every plugin in this collection. Press to stop following them all.' : 'Follow every plugin in this collection.'}">${all ? '🔔 Following all' : '🔔 Follow all'}</button>`; };
+async function setFollow(id, on) {
+  const r = await sigCall(on ? 'POST' : 'DELETE', '/api/follow', {plugin: id});
+  if (r.status !== 200) { say(sigFailed(r)); return false; }
+  me.follows = pfollows().filter(x => x !== id);
+  if (on) { me.follows.push(id); if (r.data && r.data.feedUrl) me.feedUrl = r.data.feedUrl; }
+  return true;
+}
+async function togglePluginFollow(id) {
+  if (!me) { signInDialog(); return; }
+  const on = !isFollowing(id);
+  if (await setFollow(id, on)) { if (on) say(`Following ${byId[id].n}. Your feed address is under Following.`); route(); }
+}
+async function toggleCollFollow(cid) {
+  if (!me) { signInDialog(); return; }
+  const ids = collMembers(cid), on = !ids.every(isFollowing);
+  let ok = true;
+  for (const id of ids.filter(x => isFollowing(x) !== on)) { if (!(ok = await setFollow(id, on))) break; }   // one small write per plugin, one after another
+  if (ok) say(on ? `Following all ${ids.length} plugins of ${colls[cid].title}. Your feed address is under Following.` : `Stopped following the plugins of ${colls[cid].title}.`);
+  route();
+}
+function followingPage() {
+  crumbs([['Following', 'following']]);
+  const f = pfollows().filter(id => byId[id]), devList = sorted(E.filter(e => follows.has(e.a)), 'upd');
+  const feed = !me
+    ? `<p>Follow plugins to hear about their new releases in one personal feed that any feed reader can read. <button class="btn primary" type="button" data-signin>Sign in</button> then press <b>Follow</b> on a plugin or a collection. No feed reader? Each plugin and collection also has its own public feed on its page.</p>`
+    : f.length
+      ? `<p>New releases of the plugins you follow appear in your personal feed. Add this address to a feed reader. Anyone who has the address can read your list of followed plugins, so keep it private; regenerate it to cancel the old one.</p>
+         <label class="feedaddr">Your feed address<input id="feedaddr" readonly value="${esc(me.feedUrl || '')}"></label>
+         <div class="btns"><button class="btn primary" type="button" data-copyfeed>Copy address</button><button class="btn" type="button" data-rotatefeed>Regenerate address</button></div><p class="note" id="feednote" role="status"></p>`
+      : '<p>You are not following any plugins yet. Press <b>Follow</b> on a plugin or a collection to put its new releases in your personal feed.</p>';
+  $('#view').innerHTML = `<div class="head"><div><h1>Following</h1><p class="lead">Plugins by your account, developers in this browser.</p></div></div>
+    <div class="notes feedbox"><h3 style="margin-top:0">My feed</h3>${feed}</div>
+    ${f.length ? `<h3>Plugins you follow <small>${f.length}</small></h3><ul class="mine">${sorted(f.map(id => byId[id]), 'name').map(e => `<li><a href="#p-${esc(e.id)}">${esc(e.n)}</a> <small>by ${esc(e.a)}</small> <button type="button" class="linkbtn" data-pfollow="${esc(e.id)}">Unfollow</button></li>`).join('')}</ul>` : ''}
+    <h3>Developers you follow <small>this browser only</small></h3>
+    ${devList.length ? `<div class="grid">${devList.map(card).join('')}</div>` : '<div class="empty">Follow a developer from their page to see their releases here.</div>'}`;
+}
 async function toggleLike(id, btn) {
   if (!me) { signInDialog(); return; }
   const on = !liked.has(id), r = await sigCall(on ? 'POST' : 'DELETE', '/api/like', {plugin: id});
@@ -709,9 +754,13 @@ async function toggleLike(id, btn) {
 document.addEventListener('click', async ev => {
   const t = ev.target.closest('button'); if (!t) return;
   const d = t.dataset;
-  if (t.id === 'signin') { signInDialog(); return; }
+  if (t.id === 'signin' || d.signin !== undefined) { signInDialog(); return; }
   if (d.sigclose !== undefined) { sigDlg().close(); return; }
   if (d.sigprov) { startSignIn(d.sigprov); return; }
+  if (d.pfollow) { togglePluginFollow(d.pfollow); return; }
+  if (d.cfollow) { toggleCollFollow(d.cfollow); return; }
+  if (d.copyfeed !== undefined) { const inp = $('#feedaddr'), done = () => { $('#feednote').textContent = 'Copied.'; }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(inp.value).then(done, () => inp.select()); else inp.select(); return; }
+  if (d.rotatefeed !== undefined) { const r = await sigCall('POST', '/api/feed/rotate', {}); if (r.status !== 200 || !r.data) { $('#feednote').textContent = sigFailed(r); return; } me.feedUrl = r.data.feedUrl; $('#feedaddr').value = me.feedUrl; $('#feednote').textContent = 'New address made; the old one no longer works.'; return; }
   if (d.sigout !== undefined) { sigCall('POST', '/api/auth/sign-out', {}).catch(() => {}); sigToken = null; me = null; liked = new Set(); ls(TOKEN_KEY, null); paintAcct(); say('Signed out.'); route(); return; }
   if (d.sigdel !== undefined) {
     if (!confirm('Delete your account and every report and like it made? This cannot be undone.')) return;
