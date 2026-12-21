@@ -1042,8 +1042,9 @@ async function newsBar() {
   bar.innerHTML = `<details><summary><span class="nl">News</span>${top.length ? `<span class="nh">${top.map(i => esc(i.title)).slice(0, 2).join(' · ')}</span>` : ''}<span class="nc">${items.length || ''}</span></summary>` +
     `<ul>${top.map(newsRow).join('')}</ul><p class="nf"><a href="#news">All news</a> · <a href="classic.html">Use the classic layout</a></p></details>` +
     (fb ? `<a class="fbs" href="${FB_URL}" target="_blank" rel="noopener">Open MPC is on Facebook: join the group</a>` : '');
-  bar.hidden = false;
+  newsShow();
 }
+function newsShow() { const bar = $('#newsbar'); if (bar && bar.innerHTML) bar.hidden = (decodeURIComponent(location.hash.slice(1)) || 'overview') !== 'overview'; }   /* the overview page only */
 async function newsPage() {
   crumbs([['News', '']]);
   $('#view').innerHTML = '<h1>News</h1><p class="lead">Plugin Manager releases and announcements. Also on <a href="https://discord.gg/sRRysZSgu3">Discord</a> and the <a href="' + FB_URL + '">Facebook group</a>.</p><p class="loading">Loading…</p>';
@@ -1051,7 +1052,7 @@ async function newsPage() {
   $('#view').querySelector('.loading').outerHTML = items.length ? '<ul class="newslist">' + items.map(newsRow).join('') + '</ul>' : '<div class="empty">No news yet.</div>';
 }
 
-window.addEventListener('hashchange', () => { if (location.hash === '#all' && (F.q || F.kind || F.dev)) { nav('all'); renderGrid(); return; } if (!location.hash.startsWith('#all')) F = {...F0, view: F.view}; route(); });
+window.addEventListener('hashchange', () => { newsShow();  if (location.hash === '#all' && (F.q || F.kind || F.dev)) { nav('all'); renderGrid(); return; } if (!location.hash.startsWith('#all')) F = {...F0, view: F.view}; route(); });
 addEventListener('claude:export', ev => ev.detail.setRows('#view', filtered().map(e => ({Name: e.n, Developer: e.a, Kind: kindLabel[e.k], Style: styleLabel[e.k + ':' + e.st] || e.st, Tested: e.vo.join(' ') || 'no', Updated: e.up, Downloads: e.dl}))));
 
 fetch(BASE + 'browse.json').then(r => r.json()).then(data => {
