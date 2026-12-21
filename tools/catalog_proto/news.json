@@ -1,1 +1,9 @@
-{"items": []}
+{
+  "items": [
+    {
+      "date": "2026-12-22T00:00:00Z",
+      "title": "New on the catalog site: wider shelves, one New tile per developer, clearer plugin pages",
+      "text": "New This Week now shows one tile per developer instead of one per day, and the shelves fill wide screens. Plugin pages have a quieter row of buttons and an Evidence box (Tested, Works for me, Likes), with the community details folded away until you open them. App cards are slimmer, Companion Apps match the plugin pages, thumbnails are sharper, and this News bar is new. Tell us what you think on Discord or in the Facebook group."
+    }
+  ]
+}
