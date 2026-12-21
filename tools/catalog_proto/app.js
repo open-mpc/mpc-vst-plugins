@@ -1017,7 +1017,7 @@ let newsItems = null;
 async function loadNews() {
   if (newsItems) return newsItems;
   let items = [];
-  try { const j = await (await fetch('news.json', {cache: 'no-cache'})).json(); items = (j.items || []).map(i => ({date: i.date, title: i.title, text: i.text || '', url: i.url || ''})); } catch (e) {}
+  try { const j = await (await fetch('news.json', {cache: 'no-cache'})).json(); items = (j.items || []).map(i => ({date: i.date, title: i.title, text: i.text || '', body: i.body || null, url: i.url || ''})); } catch (e) {}
   try {
     let rel = null; const k = 'pmNews1';
     try { const c = JSON.parse(sessionStorage.getItem(k) || 'null'); if (c && Date.now() - c.t < 36e5) rel = c.r; } catch (e) {}
@@ -1032,6 +1032,8 @@ async function loadNews() {
   newsItems = items.filter(i => i.date && i.title).sort((a, b) => String(b.date).localeCompare(String(a.date)));
   return newsItems;
 }
+const mdLite = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');   /* **bold** and [text](https://…) only */
+const newsFull = i => `<li class="full"><h2>${esc(i.title)} <span class="when">${esc(ago(i.date))}</span></h2>${(i.body || [i.text]).map(x => `<p>${mdLite(x)}</p>`).join('')}${i.url ? `<p><a href="${esc(i.url)}" target="_blank" rel="noopener">Open the release</a></p>` : ''}</li>`;
 const newsRow = i => `<li><a ${i.url ? `href="${esc(i.url)}" target="_blank" rel="noopener"` : ''}><b>${esc(i.title)}</b> <span class="when">${esc(ago(i.date))}</span></a>${i.text ? `<p>${esc(i.text)}</p>` : ''}</li>`;
 async function newsBar() {
   const bar = $('#newsbar'), classic = $('#classicl');
@@ -1049,7 +1051,7 @@ async function newsPage() {
   crumbs([['News', '']]);
   $('#view').innerHTML = '<h1>News</h1><p class="lead">Plugin Manager releases and announcements. Also on <a href="https://discord.gg/sRRysZSgu3">Discord</a> and the <a href="' + FB_URL + '">Facebook group</a>.</p><p class="loading">Loading…</p>';
   const items = await loadNews();
-  $('#view').querySelector('.loading').outerHTML = items.length ? '<ul class="newslist">' + items.map(newsRow).join('') + '</ul>' : '<div class="empty">No news yet.</div>';
+  $('#view').querySelector('.loading').outerHTML = items.length ? '<ul class="newslist">' + items.map(newsFull).join('') + '</ul>' : '<div class="empty">No news yet.</div>';
 }
 
 window.addEventListener('hashchange', () => { newsShow();  if (location.hash === '#all' && (F.q || F.kind || F.dev)) { nav('all'); renderGrid(); return; } if (!location.hash.startsWith('#all')) F = {...F0, view: F.view}; route(); });
