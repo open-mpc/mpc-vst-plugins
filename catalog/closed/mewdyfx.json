@@ -5,7 +5,7 @@
   "repo": "Fmoop/MewdyFX",
   "kind": "effect",
   "style": "multi-fx",
-  "summary": "Eight stereo pedals in one insert, with 46 models. Tap to bypass a block, swap the order of drive and delay, or adjust each effect with eight Q-Links. Includes compression, pitch shifting, boost, overdrive, distortion, modulation, delay and reverb, with manual tempo sync and switchable tails.",
+  "summary": "Eight stereo pedals and 46 models in one insert for MPC and Force. Reorder effects, adjust eight Q-Links per block and sync delay to a manual tempo. Built with Akai MPC Plugin Builder SDK 1.2. Tested on MPC One (Gen2) and Akai Force with firmware 3.11.0. MPC Desktop for Windows x64 is a separate download on GitHub.",
   "tags": [
     "pedalboard",
     "routing",
@@ -19,5 +19,5 @@
   "source": "closed",
   "license": "LicenseRef-Freeware",
   "min_os": "3.10.1",
-  "screenshot": "https://raw.githubusercontent.com/Fmoop/MewdyFX/v1.0.1035/media/mewdyfx.png"
+  "screenshot": "https://raw.githubusercontent.com/Fmoop/MewdyFX/v1.0.1040/media/mewdyfx.png"
 }
