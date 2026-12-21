@@ -1,0 +1,17 @@
+{
+  "id": "sonarz",
+  "name": "Sonarz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Sonarz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "A submarine sonar arcade game that runs as an instrument. The 16 pads are a 4x4 sonar scope: match the depth, tune the hydrophone, pick the charge type with the Q-Links and hit the pad over each contact. Score, hull integrity, a saved score table and synthesized sonar, hydrophone and depth-charge sounds.",
+  "style": "experimental",
+  "tags": [
+    "novelty",
+    "sfx",
+    "ambient"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Sonarz/v0.1.0/docs/screenshots/sonarz.png"
+}
