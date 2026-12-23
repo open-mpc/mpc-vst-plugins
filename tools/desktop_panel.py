@@ -20,7 +20,8 @@ desktop.json, the plan (keys not listed here are refused; colours are RRGGBB):
     "rails": {"tab": 0, "top": 28, "bottom": 0, "left": 0, "right": 0}   the frame every tab repeats (wood, rack ears), in MPC
                                pixels: left out of the sections and drawn once around the whole panel
     "sections": {"osc": {...}} name -> either a piece of a tab's artwork:
-                                 {"tab": 0, "rect": [x, y, w, h]}   scaled to fill its row
+                                 {"tab": 0, "rect": [x, y, w, h]}   scaled to fill its row; with a "title", in a titled frame
+                                                                    (a tab without a heading of its own: the SDK's generated grids)
                                or controls drawn afresh in the panel's colours:
                                  {"redraw": ["key", ...], "title": "LFO 1", "cols": 4}
                                either may have "drop": ["key", ...]: controls there on purpose not taken
@@ -47,11 +48,12 @@ import desktop_skin  # noqa: E402
 
 PLAN_KEYS = {"view", "gap", "colors", "plain", "rails", "sections", "pages", "settings", "hidden", "presets"}
 SECTION_KEYS = {"tab", "rect", "redraw", "title", "cols", "drop"}
-SETTINGS_TAB = re.compile(r"\b(settings?|setup|config|global|system|midi|options|prefs)\b", re.I)
+SETTINGS_TAB = re.compile(r"\b(settings?|setup|config|global|system|midi|mpe|options|prefs)\b", re.I)
 PRESET_TAB = re.compile(r"\b(presets?|patch(es)?|browser?|library|programs?|banks?|sounds)\b", re.I)
 OPEN_H = 800                                       # the tallest window propose opens, in screen pixels
 BIGGEST = 1.4                                      # how far a row may enlarge artwork to fill the width
 CELL_W, CELL_H, TITLE_H, PAD = 92, 100, 30, 10     # a redrawn control's cell, in screen pixels at 100 %
+CARD_PAD, CARD_TITLE = 18, 52                      # around a section of artwork that has a "title", in MPC pixels
 
 
 # ---- reading ----------------------------------------------------------------------------------------------------------
@@ -236,6 +238,8 @@ def find_rails(arts):
             n += 1
             if u[n - 1] > 0.5:
                 last = n
+            elif n - last > 12:       # plain panel again: what follows is printed on it (a title, a frame's edge)
+                break
         return last
     rs, ru, cs, cu = same.mean(1), unlike.mean(1), same.mean(0), unlike.mean(0)
     out = {"tab": 0, "top": edge(rs, ru, h // 8), "bottom": edge(rs[::-1], ru[::-1], h // 8),
@@ -245,6 +249,32 @@ def find_rails(arts):
         if b.size and b.reshape(-1, 3).std(axis=0).max() < 3:
             out[side] = 0
     return out
+
+
+def header_of(arts, rails, pages):
+    """How far down a heading that every tab repeats (the plugin's name) reaches: once is enough, and the bar has it. 0 without one."""
+    if len(arts) < 2:
+        return 0
+    a = np.stack([np.asarray(i.convert("L"), dtype=np.int16) for i in arts])
+    h, w = a.shape[1:]
+    a = a[:, :, rails["left"] + 4:w - rails["right"] - 4]
+    y = top = rails["top"]
+    limit = min([h // 5] + [c["y"] for p in pages for c in controls(p)])
+    while y < limit and (np.abs(a[:, y] - a[0, y]).max(axis=0) < 10).mean() > 0.995:
+        y += 1
+    band = a[0][top:y]
+    if y - top < 12 or (np.abs(band - np.median(band, axis=1, keepdims=True)) > 70).mean() < 0.002:
+        return 0
+    printed = np.flatnonzero((np.abs(band - np.median(band, axis=1, keepdims=True)) > 70).any(axis=1))
+    return int(min(y, top + printed[-1] + 4))
+
+
+def plainest(strip):
+    """The longest stretch of a rail's strip without anything printed on it: (x0, x1)."""
+    a = np.asarray(strip.convert("L"), dtype=np.int16)
+    odd = (np.abs(a - np.median(a, axis=1, keepdims=True)) > 60).any(axis=0)
+    best = max(runs(~odd), key=lambda r: r[1] - r[0], default=(0, 0))
+    return (best[0], best[1] + 1) if best[1] - best[0] >= 100 else (0, strip.width)
 
 
 def find_lines(lum, box):
@@ -276,7 +306,7 @@ def h_line(lum, y, x0, x1):
 def find_sections(page, art, rails, w, h):
     """[rect] of the page's sections, left to right: between drawn lines and frames, else the page's plate."""
     lum = np.asarray(art.convert("L"), dtype=np.int16)
-    x0, y0, x1, y1 = rails["left"], rails["top"], w - rails["right"], h - rails["bottom"]
+    x0, y0, x1, y1 = rails["left"], max(rails["top"], rails.get("header", 0)), w - rails["right"], h - rails["bottom"]
     # the plate: without the flat surround a panel picture sits in
     corner = lum[y0 + 2, x0 + 2]
     flat = np.abs(lum[y0:y1, x0:x1] - corner) <= 3
@@ -306,14 +336,16 @@ def find_sections(page, art, rails, w, h):
         inside = [c for c in ctl if a[1] <= c["x"] + c["w"] / 2 < b[0]]
         if not inside:
             continue
+        inside += [c for c in page["items"] if c["kind"] == "label" and c["param"] < 0 and a[1] <= c["x"] + c["w"] / 2 < b[0]]     # printed text
+        framed = False
         ry0, ry1 = y0, y1
         l, r = a[0], b[1]
         if a in lines and b in lines and abs(a[2] - b[2]) < 8 and abs(a[3] - b[3]) < 8 and h_line(lum, a[2], a[1] + 6, b[0] - 6):
             ry0, ry1 = max(0, a[2] - 16), min(h, a[3] + 5)       # a frame, with the title on its top edge
-            l, r = a[0] - 3, b[1] + 4
+            l, r, framed = a[0] - 3, b[1] + 4, True
         ry0, ry1 = min([ry0] + [c["y"] for c in inside]), max([ry1] + [c["y"] + c["h"] for c in inside])
         l, r, ry0, ry1 = int(max(0, l)), int(min(w, r)), int(max(0, ry0)), int(min(h, ry1))
-        if surround:       # a piece lower than its neighbours carries some of the surround
+        if surround and not framed:       # a piece lower than its neighbours carries some of the surround
             bare = lambda v: (np.abs(v - corner) <= 3).mean() > 0.97
             while ry0 < min(c["y"] for c in inside) and bare(lum[ry0, l:r]):
                 ry0 += 1
@@ -437,12 +469,19 @@ def in_rect(i, r):
     return r[0] <= cx < r[0] + r[2] and r[1] <= cy < r[1] + r[3]
 
 
+def unprinted(art, r):
+    """Is the artwork under a section one flat colour (its controls are drawn by the skin, and nothing says what they belong to)?"""
+    a = np.asarray(art.crop((r[0], r[1], r[0] + r[2], r[1] + r[3])).convert("L"), dtype=np.int16)
+    return bool((np.abs(a - np.median(a)) <= 3).mean() > 0.97)
+
+
 def propose(skin, params_h, out, tabs=False):
     params = read_params(params_h)
     with tempfile.TemporaryDirectory() as tmp:
         w, h, pages = read_skin(skin, tmp)
         arts = [still(p, w, h, tmp) for p in pages]
         rails = find_rails([a for a, p in zip(arts, pages) if not p["repeat"]])
+        seen = dict(rails, header=header_of([a for a, p in zip(arts, pages) if not p["repeat"]], rails, pages))
         frames = layout_frames(params_h, len(pages)) or [None] * len(pages)
         sections, settings, hidden, order = {}, [], [], []
         screen = set().union(*[p["screen"] for p in pages])
@@ -450,27 +489,38 @@ def propose(skin, params_h, out, tabs=False):
             if p["repeat"]:
                 continue
             keys = [params[i]["key"] for i in dict.fromkeys(c["param"] for c in controls(p)) if i < len(params)]
+            always = {c["param"] for c in controls(p) if not c["cond"]}      # not a drawn keyboard that opens over the page
             if SETTINGS_TAB.search(p["name"]):
                 settings += ["# " + p["name"]] + [k for k in keys if k not in settings]
                 continue
-            if PRESET_TAB.search(p["name"]) and len(set(keys)) <= 12:
-                hidden += keys
+            if PRESET_TAB.search(p["name"]) and len(always) <= 12:
+                hidden += keys + [params[f]["key"] for f in sorted({f for i in p["items"] for f, _ in i["cond"]}) if f < len(params) and params[f]["key"] not in keys]
                 continue
-            found = sections_of(p, art, rails, w, h, frames[t]) if not tabs else [([rails["left"], rails["top"], w - rails["left"] - rails["right"], h - rails["top"] - rails["bottom"]], p["name"])]
+            found = sections_of(p, art, seen, w, h, frames[t]) if not tabs else [([rails["left"], rails["top"], w - rails["left"] - rails["right"], h - rails["top"] - rails["bottom"]], p["name"])]
             for n, (r, title) in enumerate(found):
                 name = slug(title) if title else slug(p["name"]) + ("-%d" % (n + 1) if len(found) > 1 else "")
                 while name in sections:
                     name += "b"
                 sections[name] = {"tab": t, "rect": r}
+                if len(found) == 1 and not tabs and unprinted(art, r):
+                    sections[name]["title"] = p["name"]
                 order.append(name)
         colors = pick_colors([arts[s["tab"]] for s in sections.values()] or arts, tmp, pages)
         plan = {"view": 1280, "gap": 0, "colors": colors, "plain": find_plain(pages, arts, np.array([int(colors["panel"][i:i + 2], 16) for i in (0, 2, 4)])), "rails": rails,
                 "sections": sections, "pages": [{"name": pages[sections[n]["tab"]]["name"], "rows": [[n]]} for n in order] if tabs else [{"name": "MAIN", "rows": pack(order, sections)}], "settings": settings,
                 "hidden": hidden + [params[i]["key"] for i in sorted(screen) if i < len(params)], "presets": True}
+        if any("title" in s for s in sections.values()):
+            plan["gap"] = 12
+            plan["pages"][0]["rows"] = pack(order, sections)
         if sections:          # open as large as a laptop screen shows whole
             pw, ph, _ = layout_page(plan["pages"][0], plan, 1.5)
             plan["view"] = int(max(960, min(1440, (OPEN_H - 40) * pw / ph)) // 20 * 20)
+        shown_on = {params[c["param"]]["key"] for s in sections.values() for c in controls(pages[s["tab"]]) if c["param"] < len(params) and in_rect(c, s["rect"])}
+        plan["settings"] = [k for k in settings if k not in shown_on]
         missing = coverage(plan, params, pages)[0]
+        spare = [k for k in missing if re.match(r"(reserved|unused|spare)", k, re.I)]
+        plan["hidden"] += spare
+        missing = [k for k in missing if k not in spare]
         if missing:       # on no tab at all, or only where no section reaches: offered as settings
             plan["settings"] += ["# MORE"] + missing
     text = json.dumps(plan, indent=1)
@@ -486,7 +536,7 @@ def pack(order, sections, gap=0):
     the artwork at nearly one scale, on a panel near 16:10."""
     if not order:
         return []
-    rect = {n: sections[n]["rect"] for n in order}
+    rect = {n: [0, 0] + list(natural(sections[n], 1.5)) for n in order}
 
     def columns(names):       # every way to group a row's sections into columns of up to three
         if not names:
@@ -617,6 +667,8 @@ def natural(sec, unit):
         cols = sec.get("cols") or min(n, 4)
         rows = -(-n // cols)
         return (cols * CELL_W + 2 * PAD) * unit, (rows * CELL_H + (TITLE_H if sec.get("title") else 0) + 2 * PAD) * unit
+    if sec.get("title"):
+        return sec["rect"][2] + 2 * CARD_PAD, sec["rect"][3] + CARD_TITLE + CARD_PAD
     return sec["rect"][2], sec["rect"][3]
 
 
@@ -689,6 +741,15 @@ def tiled(strip, size, axis):
     return out
 
 
+def card(bg, box, title, k, col):
+    """A thin frame with the title in it, printed on the panel."""
+    d = ImageDraw.Draw(bg)
+    mix = tuple((int(col["panel"][i:i + 2], 16) * 2 + int(col["dim"][i:i + 2], 16)) // 3 for i in (0, 2, 4))
+    d.rounded_rectangle([box[0] + 2, box[1] + 2, box[2] - 3, box[3] - 3], radius=10 * k, outline=mix, width=max(2, round(2 * k)))
+    font = ImageFont.truetype(os.path.join(TOOLS, "html_art", "fonts", "TitilliumWeb-Bold.ttf"), max(12, round(24 * k)))
+    d.text((box[0] + CARD_PAD * k, box[1] + 26 * k), title.upper(), font=font, fill="#" + col["ink"], anchor="lm")
+
+
 def compose(plan, params, w, h, pages, tmp, folder):
     idx = {p["key"]: i for i, p in enumerate(params)}
     out = Out(tmp, folder)
@@ -732,7 +793,10 @@ def compose(plan, params, w, h, pages, tmp, folder):
             t, r = sec["tab"], sec["rect"]
             if t not in arts:
                 arts[t] = still(pages[t], w, h, tmp).convert("RGB")
-            k = sw_ / r[2]
+            k = sw_ / natural(sec, unit)[0]
+            if sec.get("title"):
+                card(bg, (X, Y, X + sw_, Y + sh_), sec["title"], k, col)
+                X, Y = X + CARD_PAD * k, Y + CARD_TITLE * k
             crop = arts[t].crop((r[0], r[1], r[0] + r[2], r[1] + r[3]))
             box = (int(round(X)), int(round(Y)), int(round(X + r[2] * k)), int(round(Y + r[3] * k)))
             bg.paste(crop.resize((box[2] - box[0], box[3] - box[1]), Image.LANCZOS), box[:2])
@@ -762,7 +826,8 @@ def compose(plan, params, w, h, pages, tmp, folder):
             m0, m1 = (rails["left"] * 3 // 2 + 8, w - rails["right"] * 3 // 2 - 8) if rails["left"] or rails["right"] else (0, w)
             for side, top, y in (("top", 0, 0), ("bottom", h - rails["bottom"], PH - rails["bottom"])):       # between the side rails
                 if rails[side]:
-                    bg.paste(tiled(a.crop((m0, top, m1, top + rails[side])), (PW - rails["left"] - rails["right"], rails[side]), 0), (rails["left"], y))
+                    p0, p1 = plainest(a.crop((m0, top, m1, top + rails[side])))
+                    bg.paste(tiled(a.crop((m0 + p0, top, m0 + p1, top + rails[side])), (PW - rails["left"] - rails["right"], rails[side]), 0), (rails["left"], y))
         bg.save(os.path.join(folder, bgname))
     for im in sorted(out.images):
         src = os.path.join(tmp, im)
@@ -822,7 +887,9 @@ def sheet(skin, params_h, out, plan_path=None):
     font = ImageFont.truetype(os.path.join(TOOLS, "html_art", "fonts", "TitilliumWeb-Bold.ttf"), 26)
     with tempfile.TemporaryDirectory() as tmp:
         w, h, pages = read_skin(skin, tmp)
-        rails = find_rails([still(p, w, h, tmp) for p in pages if not p["repeat"]])
+        arts = [still(p, w, h, tmp) for p in pages if not p["repeat"]]
+        rails = find_rails(arts)
+        rails["header"] = header_of(arts, rails, pages)
         frames = layout_frames(params_h, len(pages)) or [None] * len(pages)
         cols = 2
         cell = (w // 2 + 8, h // 2 + 26)
