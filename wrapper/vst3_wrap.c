@@ -1,5 +1,5 @@
 /* =============================================================================
- * vst3_wrap.c — expose an engine (wrapper/engine.h) as a VST3 plugin for desktop DAWs (Linux, Windows), from the same
+ * vst3_wrap.c — expose an engine (wrapper/engine.h) as a VST3 plugin for desktop DAWs (Linux x86_64), from the same
  * generated params.h as vst2_wrap.c. For local use beside the MPC build: MPC OS itself loads only VST2 (docs/NOTES.md).
  * tools/build_vst3.sh builds the bundle.
  *
@@ -20,7 +20,7 @@
  * - A bypass parameter: an effect then outputs its input, delayed by the same latency; an instrument goes silent. The
  *   engine keeps running either way, so switching back is seamless.
  * - State: the engine's "state" text when it has one, else every parameter as key=value lines.
- * - Editor: with -DVST3_EDITOR, vst3_editor.c draws the port's desktop panel in the plugin window; without it, hosts show their
+ * - Editor: with -DVST3_EDITOR, vst3_editor.c draws the port's MPC skin in the plugin window; without it, hosts show their
  *   generic parameter view.
  *
  * The VST3 ABI is hand-written (wrapper/vst3_abi.h); no Steinberg SDK in this repository.
@@ -50,9 +50,6 @@
 #if DISPLAY_REV_MS < 10
 #error "DISPLAY_REV_MS below 10 ms"
 #endif
-#ifndef OPTION_ANSWER_INDEX
-#define OPTION_ANSWER_INDEX 0   /* the engine answers with an index even where option names are numbers (vst2_wrap.c) */
-#endif
 #ifndef SAMPLE_ACCURATE
 #define SAMPLE_ACCURATE 0
 #endif
@@ -74,20 +71,13 @@
 #include "resample.h"
 
 #define DSP_BLOCK 128
-#ifdef ENGINE_FLOAT          /* the engine's audio is float (engine.h mpc_engine_float) */
-typedef float smp_t;
-#define SMP_TO_FLOAT 1.0f
-#else
-typedef int16_t smp_t;
-#define SMP_TO_FLOAT (1.0f / 32768.0f)
-#endif
 #define ENGINE_RATE 44100.0
 #define MAX_EVENTS 512       /* MIDI messages per host block (notes and controller parameters); more are dropped */
 #if !defined(STATE_MAX) || STATE_MAX < 65536   /* a port's vst.json STATE_MAX (the VST2 chunk size) may raise this, never lower it */
 #undef STATE_MAX
 #define STATE_MAX 65536
 #endif
-#define STATE_SLACK 160      /* room for "mpc-vst3 state\n" (15) and "\n\x01program=..\nbypass=..\npreset=..\n" (< 128) around a full STATE_MAX engine state */
+#define STATE_SLACK 64       /* room for "mpc-vst3 state\n" (15) and "\n\x01program=..\nbypass=..\n" (< 48) around a full STATE_MAX engine state */
 #define PROG_ID 0x7FFF0000u  /* NPRESETS: the program-change parameter */
 #define BYPASS_ID 0x7FFF0001u
 #define MIDI_ID 0x40000000u  /* + channel * 130 + controller (0-127 CC, 128 channel pressure, 129 pitch bend) */
@@ -115,13 +105,12 @@ typedef struct {
     int active;
     uint32_t latency;                 /* effect: host frames of delay through the FIFOs and converters */
     rs_t *rs_in, *rs_out;             /* host -> engine (effect input), engine -> host */
-    smp_t inb[DSP_BLOCK * 2], outb[DSP_BLOCK * 2];
+    int16_t inb[DSP_BLOCK * 2], outb[DSP_BLOCK * 2];
     int inpos;                        /* effect: engine-rate input frames collected in inb */
     float fl[DSP_BLOCK], fr[DSP_BLOCK];
     float *ofifo[2];                  /* effect: host-rate output waiting to go out (latency-padded) */
     int olen, ocap;
     int prog;                         /* NPRESETS: the program last picked (-1: none yet, so picking 0 loads it) */
-    char preset[64];                  /* the user preset last loaded or saved, for the editor's bar ("": none, or a factory one) */
     int bypass;                       /* the host's bypass: an effect passes its input through, delayed like its output */
     float *dry[2];                    /* effect: the input, delayed by the latency (a ring of `latency` frames) */
     int drypos;
@@ -141,7 +130,6 @@ typedef struct {
     double open[NPARAMS > 0 ? NPARAMS : 1];      /* the editor's popup flags (screen-only, never the host's) */
     struct { int p; double v; } uiq[UIQ];        /* editor edits the host can't make, for process() to apply */
     unsigned uiq_head, uiq_tail;
-    unsigned blocks;                             /* process() calls so far: the editor sees whether the host is running us */
 #endif
 } v3_t;
 
@@ -210,13 +198,13 @@ static double str_to_norm(const param_t *p, const char *s, int text) {
         int idx = -1;
         /* An option's name first, then only a fully numeric answer as an index: atoi("1/16") == 1
          * read a digit-leading label as option 1 (same fix as vst2_wrap.c, PR #859). */
-        char *end = NULL;
-        const double v = strtod(s, &end);   /* "2" or "2.0000" (an engine that prints every value as a float) */
-        const int number = end != s && *end == 0 && v == floor(v) && fabs(v) < 1e6;
-        if (OPTION_ANSWER_INDEX && !text && number) idx = (int)v;
         for (int i = 0; i < p->nopts && idx < 0; i++)
             if (!strcasecmp(s, p->opts[i])) idx = i;
-        if (idx < 0 && number) idx = (int)v;
+        if (idx < 0) {
+            char *end = NULL;
+            const long v = strtol(s, &end, 10);
+            if (end != s && *end == 0) idx = (int)v;
+        }
         if (idx < 0 || idx >= p->nopts) idx = 0;
         return p->nopts > 1 ? (double)idx / (p->nopts - 1) : 0;
     }
@@ -241,20 +229,11 @@ static double get_norm(v3_t *w, int i) {
 #ifdef NPRESETS
 static void set_program(v3_t *w, int idx) {
     if (idx < 0 || idx >= NPRESETS) return;
-#ifdef ENGINE_PROGRAMS   /* the engine's own programs come first in the list; it may move any parameter */
-    if (idx < ENGINE_PROGRAMS) {
-        char n[16];
-        snprintf(n, sizeof n, "%d", idx);
-        eng_set(w, "program", n);
-        for (int i = 0; i < NPARAMS; i++) w->changed[i] = 1;
-    }
-#endif
     for (int i = 0; i < PRESETS[idx].n; i++) {
         eng_set(w, PARAMS[PRESETS[idx].values[i].param].key, PRESETS[idx].values[i].value);
         w->changed[PRESETS[idx].values[i].param] = 1;
     }
     w->prog = idx;
-    w->preset[0] = 0;
 }
 #endif
 
@@ -374,23 +353,7 @@ static void update_context(v3_t *w, const ProcessContext *c, int frames) {
 }
 
 /* ---- audio ---------------------------------------------------------------- */
-/* one engine block, inb -> outb (an instrument has no input) */
-static void eng_block(v3_t *w, int frames) {
-    pthread_mutex_lock(&w->lock);
-#if defined(ENGINE_FLOAT) && defined(PLUG_EFFECT)
-    mpc_engine_float(w->dsp, w->inb, w->outb, frames);
-#elif defined(ENGINE_FLOAT)
-    mpc_engine_float(w->dsp, NULL, w->outb, frames);
-#elif defined(PLUG_EFFECT)
-    g_api->process(w->dsp, w->inb, w->outb, frames);
-#else
-    g_api->render(w->dsp, w->outb, frames);
-#endif
-    pthread_mutex_unlock(&w->lock);
-}
-#if defined(PLUG_EFFECT) && defined(ENGINE_FLOAT)
-static float f2s(float f) { return f; }
-#elif defined(PLUG_EFFECT)
+#ifdef PLUG_EFFECT
 static int16_t f2s(float f) { f *= 32768.0f; return f >= 32767.0f ? 32767 : f <= -32768.0f ? -32768 : (int16_t)lrintf(f); }
 #endif
 
@@ -442,7 +405,7 @@ static int init_audio(v3_t *w) {   /* all or nothing: a failure leaves no buffer
 /* engine output (int16 block) -> output converter -> output FIFO */
 static void push_out(v3_t *w, int frames) {
     float l[DSP_BLOCK], r[DSP_BLOCK];
-    for (int j = 0; j < frames; j++) { l[j] = w->outb[2 * j] * SMP_TO_FLOAT; r[j] = w->outb[2 * j + 1] * SMP_TO_FLOAT; }
+    for (int j = 0; j < frames; j++) { l[j] = w->outb[2 * j] * (1.0f / 32768.0f); r[j] = w->outb[2 * j + 1] * (1.0f / 32768.0f); }
     rs_push(w->rs_out, l, r, frames);
     int room = w->ocap - w->olen;
     if (room > 0) w->olen += rs_pull(w->rs_out, w->ofifo[0] + w->olen, w->ofifo[1] + w->olen, room);
@@ -488,7 +451,9 @@ static void run_effect(v3_t *w, const float *il, const float *ir, int from, int 
             w->inpos += m;
             if (w->inpos < DSP_BLOCK) break;
             while (*evk < w->nev && w->ev[*evk].frame < from) send_midi(w, w->ev[(*evk)++].msg);
-            eng_block(w, DSP_BLOCK);
+            pthread_mutex_lock(&w->lock);
+            g_api->process(w->dsp, w->inb, w->outb, DSP_BLOCK);
+            pthread_mutex_unlock(&w->lock);
             w->inpos = 0;
             count_holds(w, DSP_BLOCK);
             push_out(w, DSP_BLOCK);
@@ -502,7 +467,9 @@ static void fill_out(v3_t *w, int need) {
         int eng = rs_need(w->rs_out, need - w->olen);
         if (eng <= 0) eng = 1;
         if (!SAMPLE_ACCURATE || eng > DSP_BLOCK) eng = DSP_BLOCK;
-        eng_block(w, eng);
+        pthread_mutex_lock(&w->lock);
+        g_api->render(w->dsp, w->outb, eng);
+        pthread_mutex_unlock(&w->lock);
         count_holds(w, eng);
         push_out(w, eng);
     }
@@ -576,9 +543,8 @@ static tresult save_state(v3_t *w, IBStream *s) {
         }
     }
     /* the wrapper's own settings, after a \x01 the engine's text never holds */
-    char line[160];
+    char line[64];
     int n = snprintf(line, sizeof line, "\n\x01program=%d\nbypass=%d\n", w->prog, w->bypass);
-    if (w->preset[0]) n += snprintf(line + n, sizeof line - (size_t)n, "preset=%s\n", w->preset);
     return stream_write(s, line, n) ? kResultOk : kResultFalse;
 }
 
@@ -609,11 +575,9 @@ static tresult load_state(v3_t *w, IBStream *s) {
     } else {
         return kResultFalse;
     }
-    w->preset[0] = 0;
     for (char *l = own; l && *l; l = strchr(l, '\n') ? strchr(l, '\n') + 1 : NULL) {
         if (!strncmp(l, "program=", 8)) w->prog = atoi(l + 8);
         if (!strncmp(l, "bypass=", 7)) w->bypass = atoi(l + 7) != 0;
-        if (!strncmp(l, "preset=", 7)) snprintf(w->preset, sizeof w->preset, "%.*s", (int)strcspn(l + 7, "\n"), l + 7);
     }
     for (int i = 0; i < NPARAMS; i++) { w->changed[i] = 1; w->reported[i] = -1; }
     return kResultOk;
@@ -631,10 +595,6 @@ static void make_cid(void) {
     memcpy(g_cid, "MPC3", 4);
     for (int i = 0; i < 4; i++) g_cid[4 + i] = (uint8_t)((uint32_t)PLUG_UID >> (24 - 8 * i));
     for (int i = 0; i < 8; i++) g_cid[8 + i] = (uint8_t)(h >> (56 - 8 * i));
-#ifdef _WIN32   /* GUID byte order (vst3_abi.h IID), so the ID reads the same as text on every system: projects and presets carry over */
-    const uint8_t c[8] = { g_cid[3], g_cid[2], g_cid[1], g_cid[0], g_cid[5], g_cid[4], g_cid[7], g_cid[6] };
-    memcpy(g_cid, c, 8);
-#endif
 }
 
 /* ---- FUnknown, shared by every interface of the instance ------------------------ */
@@ -780,7 +740,6 @@ static tresult proc_process(void *s, ProcessData *d) {
         }
     }
 #ifdef VST3_EDITOR
-    __atomic_add_fetch(&w->blocks, 1, __ATOMIC_RELAXED);
     for (unsigned t = w->uiq_tail; t != __atomic_load_n(&w->uiq_head, __ATOMIC_ACQUIRE); t++) {
         int p = w->uiq[t % UIQ].p;
         apply_param(w, p, w->uiq[t % UIQ].v);
@@ -923,7 +882,7 @@ static tresult ctrl_param_info(void *s, int32_t index, ParameterInfo *pi) {
     to_utf16(pi->units, p->unit, 128);
     pi->stepCount = step_count(p);
     pi->defaultNormalizedValue = clamp01(p->def);
-    pi->flags = p->string_display ? kIsReadOnly : p->automatable ? kCanAutomate : 0;   /* a readout: text the engine writes */
+    pi->flags = p->string_display ? kIsReadOnly : kCanAutomate;   /* a readout: text the engine writes */
     if (p->nopts > 1) pi->flags |= kIsList;
     return kResultOk;
 }
@@ -950,12 +909,6 @@ static void value_text(v3_t *w, uint32_t id, double v, char *buf, size_t len) {
         /* engine text: only for the current value (a readout, or a value the engine names itself) */
         if (eng_get(w, p->dynamic_display ? k2 : p->key, tmp, sizeof tmp) > 0) { snprintf(buf, len, "%s", tmp); return; }
     }
-#ifdef ENGINE_TEXT
-    if (p->dynamic_display) {
-        snprintf(k2, sizeof k2, "%s_display=%.9g", p->key, clamp01(v));
-        if (eng_get(w, k2, tmp, sizeof tmp) > 0) { snprintf(buf, len, "%s", tmp); return; }
-    }
-#endif
     if (p->nopts) { snprintf(buf, len, "%s", p->opts[lround(clamp01(v) * (p->nopts - 1))]); return; }
     if (p->momentary || p->step_target >= 0) { snprintf(buf, len, "%s", v > 0.5 ? "On" : "Off"); return; }
     double x = p->min + (p->max - p->min) * clamp01(v);
@@ -989,10 +942,6 @@ static tresult ctrl_value_by_string(void *s, uint32_t id, char16 *str, double *v
     if (!is_param(id)) return kInvalidArgument;
     const param_t *p = &PARAMS[id];
     if (p->string_display) { *v = get_norm(FROM(s, ctrl), (int)id); return kResultOk; }   /* a readout's text is its current value */
-#ifdef ENGINE_TEXT
-    char k2[256], tmp[64];
-    if (p->dynamic_display && (snprintf(k2, sizeof k2, "%s_norm=%s", p->key, buf), eng_get(FROM(s, ctrl), k2, tmp, sizeof tmp) > 0)) { *v = clamp01(atof(tmp)); return kResultOk; }
-#endif
     *v = str_to_norm(p, buf, 1);
     return kResultOk;
 }
@@ -1074,9 +1023,7 @@ static v3_t *create(void) {
     if (!g_api) g_api = mpc_engine();
     if (!g_api) return NULL;
 #ifdef PLUG_EFFECT
-#ifndef ENGINE_FLOAT
     if (!g_api->process) return NULL;
-#endif
 #endif
     v3_t *w = calloc(1, sizeof *w);
     if (!w) return NULL;

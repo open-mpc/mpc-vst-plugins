@@ -3389,13 +3389,11 @@ so it was not taken further.
 - Same build (offline): #1818's repair listed 18 versions of 11 plugins, not the 3 in the report: every plugin with an apostrophe in its
   folder name released since `html.escape()` was added had the problem.
 
-## 2026-12-23: desktop VST3: one panel, Windows window, SDK plugins (offline only, x86_64 Linux and Wine)
-- Interface IDs: VST3 on Windows is COM, so IDs are in GUID byte order and results are HRESULTs. `wrapper/vst3_abi.h` had the Linux layout
-  for both: no Windows bundle built before today can load in a DAW. Our Wine test passed because it shared the header. Fixed; the class ID
-  is swapped the same way, so its text is the same on every system.
-- An engine that answers an option parameter as a float ("2.0000", Maze Voice's Route) was read as option 0. Fixed in `vst3_wrap.c`.
-  `wrapper/vst2_wrap.c` `str_to_norm()` has the same flaw on devices; left as it is until it can be tried on one.
-- SDK plugins (framework/mpc_plugin.h) run unchanged behind `adapters/sdk`, driven through their VST2 entry; tested with Model-72
-  (Rust engine), Maze Voice 2 and the SDK's SimpleSynth, Orbit and StereoDelay.
-- SDK skins write Buttons and Labels straight on a page, and several Buttons in one component; `desktop_skin.py` dropped them before.
-- Docs: docs/DESKTOP_PANEL.md, docs/DESKTOP_VST3.md.
+## 2026-12-23: desktop VST3 work found two wrapper bugs (offline only)
+- `wrapper/vst3_abi.h` here has interface IDs and error codes in the Linux layout on Windows too, so a Windows bundle from this repo's
+  `tools/build_vst3.sh` cannot load in a DAW. Fixed in mpc-vst-desktop, where the desktop build lives. Left as it is here because
+  mpc-vst-desktop's `vst3host/` includes this header and swaps the IDs itself.
+- An engine that answers an option parameter as a float ("2.0000", Maze Voice's Route) is read as option 0. `wrapper/vst2_wrap.c`
+  `str_to_norm()` has this on devices; not changed, since it could not be tried on one. Fixed in mpc-vst-desktop's `vst3_wrap.c`.
+- For that repo's SDK adapter: `mpc_engine_float()` in `wrapper/engine.h`; in vst.json a preset's `"program"` and `build.libs_windows`
+  (`tools/gen_vst.py`), and `"adapter": "sdk"` beside `"params"` (`tools/params.py`). Device builds are the same as before.

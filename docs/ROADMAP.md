@@ -74,8 +74,8 @@ Building on parameter-driven visibility (`IndexedEnabling`, NOTES "Conditional v
       and whole numbers"), which is quick on a short range; the data wheel is right. Three prototypes of slowing it failed (NOTES). First
       thing to try: how the stock plugins (AIR, Akai) respond to the same Q-Link on a stepped param, by logging what MPC sends them
       and what they read back, then match that.
-- [ ] **Desktop VST3, next:** the new window in a DAW by hand, on Linux and real Windows (2026-12-23: offline and Wine only), ship engine data (DrumGizmo kits) inside the bundle for
-      `MODULE_SUBDIR` ports, latency an SDK plugin reports, MIDI output, macOS (docs/DESKTOP_VST3.md, "Windows").
+- [ ] **Desktop VST3, next:** use the editor's mouse input in a DAW by hand (it loads and draws in Reaper), ship engine data (DrumGizmo kits) inside the bundle for
+      `MODULE_SUBDIR` ports, keyboard input for text fields, a Windows editor, running the Windows build on a real host, macOS (docs/DESKTOP_VST3.md, "Windows").
 - [ ] **A reference port on `engine.h` + `params.json`** (e.g. `poc/synth.c` turned into a full example), so
       the repo shows a port that needs no adapter.
 
@@ -149,9 +149,6 @@ The catalog, its site and the installer app are live (see Done). Still open, in 
 ## Done
 - [x] **Catalog collections** (live 2026-11-02, PR #686): a set of plugins from one repo is one card with its own view (members by
       kind, install ticks, Pick all) and one feed entry per release; more than 5 entries by one author in one repo need one. docs/CATALOG.md.
-- [x] **Desktop panel** (2026-12-23, offline): the VST3's window shows an MPC skin's tabs as one panel, with a preset bar and a settings
-      sheet, on Linux and Windows; SDK plugins build too (`tools/desktop_vst.sh`, `tools/desktop_panel.py`, `tools/sdk_vst.py`, skill
-      `mpc-vst-desktop`). docs/DESKTOP_PANEL.md.
 - [x] **Desktop VST3 build** (2026-10-30, offline): `tools/build_vst3.sh` builds any generic-wrapper port as a Linux VST3
       (`wrapper/vst3_wrap.c`, resampling, latency, bypass, presets, MIDI CC mapping, state), `tools/test_vst3.sh` tests it. Its editor
       (`wrapper/vst3_editor.c`) draws the port's MPC skin in the plugin window on Linux/X11, with mouse input. docs/DESKTOP_VST3.md.

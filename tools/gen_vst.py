@@ -45,7 +45,7 @@ vst.json (paths are relative to the vst.json's folder):
       "build": {"root": "..", "sources": ["src/engine.c"], "cflags": ["-Isrc"], "libs": ["-lm"]}
                                                  #   "cflags_arm": [..] -- extra flags for the armhf device build only (not the x86 host test), e.g. ["-mfpu=neon"]
                                                  #   "cflags_aarch64": [..] -- the same for the Gen2 (aarch64) build
-                                                 #   "libs_windows": [..] -- instead of "libs" in a Windows VST3 build (tools/build_vst3.sh)
+                                                 #   "libs_windows": [..] -- instead of "libs" in a Windows VST3 build (mpc-vst-desktop)
       "sample_page": {"dial": "preset", "banks": [{"name": "AMP", "knobs": ["gain", "bass", "treble"]}],
                       "lines": [{"key": "status", "size": 2, "label": false, "color": "#22e6ff"}], "fps": 15},
                                                  # optional: a page on the MPC Sample's screen (wrapper/sample_page.h; sample_lines())
@@ -314,7 +314,7 @@ def program_lines(cfg, params, key_to_index):
         rows = []
         for n, pr in enumerate(presets):
             where = "%s: preset %r" % (cfg["presets"], pr.get("name", n))
-            if "program" in pr:   # an adapter's engine loads it itself: get "program" = its number (desktop builds, tools/sdk_vst.py)
+            if "program" in pr:   # an adapter's engine loads it itself: get "program" = its number (desktop builds, mpc-vst-desktop tools/sdk_vst.py)
                 if pr["program"] != n:
                     raise SystemExit("%s: the engine's own programs come first, in order" % where)
                 rows.append("{%s, 0, 0}" % c_str(str(pr["name"])[:24]))

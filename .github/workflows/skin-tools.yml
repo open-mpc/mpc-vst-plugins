@@ -3,11 +3,11 @@ name: Skin tools
 
 on:
   pull_request:
-    paths: ['tools/skin_check.py', 'tools/studio.py', 'tools/panel_import.py', 'tools/test_skin_tools.py', 'tools/desktop_*.py', 'tools/test_desktop_panel.py', 'tools/html_art/fonts/**',
+    paths: ['tools/skin_check.py', 'tools/studio.py', 'tools/panel_import.py', 'tools/test_skin_tools.py', 'tools/html_art/fonts/**',
             '.github/workflows/skin-tools.yml']
   push:
     branches: [main]
-    paths: ['tools/skin_check.py', 'tools/studio.py', 'tools/panel_import.py', 'tools/test_skin_tools.py', 'tools/desktop_*.py', 'tools/test_desktop_panel.py', 'tools/html_art/fonts/**',
+    paths: ['tools/skin_check.py', 'tools/studio.py', 'tools/panel_import.py', 'tools/test_skin_tools.py', 'tools/html_art/fonts/**',
             '.github/workflows/skin-tools.yml']
   workflow_dispatch:
 
@@ -22,6 +22,6 @@ jobs:
         with:
           persist-credentials: false
       - name: Install Pillow
-        run: python3 -m pip install --quiet pillow numpy
+        run: python3 -m pip install --quiet pillow
       - name: Skin tools tests
-        run: python3 tools/test_skin_tools.py && python3 tools/test_desktop_panel.py
+        run: python3 tools/test_skin_tools.py

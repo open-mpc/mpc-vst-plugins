@@ -45,7 +45,7 @@ const mpc_engine_t *mpc_engine(void);
  * it out. */
 int mpc_engine_changed(void *inst, char *key, int len) __attribute__((weak));
 
-/* Desktop builds with "defines": {"ENGINE_FLOAT": 1} (adapters/sdk): vst3_wrap.c calls this instead of render()/process(), with 32-bit
+/* Desktop builds with "defines": {"ENGINE_FLOAT": 1} (adapters/sdk in mpc-vst-desktop): its vst3_wrap.c calls this instead of render()/process(), with 32-bit
  * float audio (no clipping at full scale); in_lr is NULL for an instrument. With "ENGINE_TEXT": 1 the engine also answers
  * "<key>_display=<0..1>" (the text of a value it doesn't have now) and "<key>_norm=<text>" (the 0..1 value of typed text). */
 void mpc_engine_float(void *inst, const float *in_lr, float *out_lr, int frames);
