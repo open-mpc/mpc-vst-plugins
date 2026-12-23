@@ -595,6 +595,10 @@ static void make_cid(void) {
     memcpy(g_cid, "MPC3", 4);
     for (int i = 0; i < 4; i++) g_cid[4 + i] = (uint8_t)((uint32_t)PLUG_UID >> (24 - 8 * i));
     for (int i = 0; i < 8; i++) g_cid[8 + i] = (uint8_t)(h >> (56 - 8 * i));
+#ifdef _WIN32   /* GUID byte order (vst3_abi.h IID), so the ID reads the same as text on every system: projects and presets carry over */
+    const uint8_t c[8] = { g_cid[3], g_cid[2], g_cid[1], g_cid[0], g_cid[5], g_cid[4], g_cid[7], g_cid[6] };
+    memcpy(g_cid, c, 8);
+#endif
 }
 
 /* ---- FUnknown, shared by every interface of the instance ------------------------ */

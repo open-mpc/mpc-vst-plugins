@@ -560,6 +560,10 @@ int main(int argc, char **argv) {
         if (!strcmp(argv[i], "--passthrough")) passthrough = 1;
         else if (!strcmp(argv[i], "--shots") && i + 1 < argc) shots = argv[++i];
     }
+#ifdef _WIN32   /* the interface IDs in GUID order, as every Windows DAW has them: vst3_abi.h against the compiler's own GUID layout */
+    static const GUID icomponent = { 0xE831FF31, 0xF2D5, 0x4301, { 0x92, 0x8E, 0xBB, 0xEE, 0x25, 0x69, 0x78, 0x02 } };
+    CHECK(!memcmp(iid_IComponent, &icomponent, 16), "vst3_abi.h: interface IDs are not in Windows' byte order");
+#endif
 #ifdef _WIN32   /* Windows bundles export InitDll/ExitDll instead of ModuleEntry/ModuleExit */
     void *h = (void *)LoadLibraryA(argv[1]);
     if (!h) { printf("FAIL: LoadLibrary %s: error %lu\n", argv[1], GetLastError()); return 1; }
