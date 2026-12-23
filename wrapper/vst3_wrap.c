@@ -1,5 +1,5 @@
 /* =============================================================================
- * vst3_wrap.c — expose an engine (wrapper/engine.h) as a VST3 plugin for desktop DAWs (Linux x86_64), from the same
+ * vst3_wrap.c — expose an engine (wrapper/engine.h) as a VST3 plugin for desktop DAWs (Linux, Windows), from the same
  * generated params.h as vst2_wrap.c. For local use beside the MPC build: MPC OS itself loads only VST2 (docs/NOTES.md).
  * tools/build_vst3.sh builds the bundle.
  *
@@ -20,7 +20,7 @@
  * - A bypass parameter: an effect then outputs its input, delayed by the same latency; an instrument goes silent. The
  *   engine keeps running either way, so switching back is seamless.
  * - State: the engine's "state" text when it has one, else every parameter as key=value lines.
- * - Editor: with -DVST3_EDITOR, vst3_editor.c draws the port's MPC skin in the plugin window; without it, hosts show their
+ * - Editor: with -DVST3_EDITOR, vst3_editor.c draws the port's desktop panel in the plugin window; without it, hosts show their
  *   generic parameter view.
  *
  * The VST3 ABI is hand-written (wrapper/vst3_abi.h); no Steinberg SDK in this repository.
@@ -80,7 +80,7 @@
 #undef STATE_MAX
 #define STATE_MAX 65536
 #endif
-#define STATE_SLACK 64       /* room for "mpc-vst3 state\n" (15) and "\n\x01program=..\nbypass=..\n" (< 48) around a full STATE_MAX engine state */
+#define STATE_SLACK 160      /* room for "mpc-vst3 state\n" (15) and "\n\x01program=..\nbypass=..\npreset=..\n" (< 128) around a full STATE_MAX engine state */
 #define PROG_ID 0x7FFF0000u  /* NPRESETS: the program-change parameter */
 #define BYPASS_ID 0x7FFF0001u
 #define MIDI_ID 0x40000000u  /* + channel * 130 + controller (0-127 CC, 128 channel pressure, 129 pitch bend) */
@@ -114,6 +114,7 @@ typedef struct {
     float *ofifo[2];                  /* effect: host-rate output waiting to go out (latency-padded) */
     int olen, ocap;
     int prog;                         /* NPRESETS: the program last picked (-1: none yet, so picking 0 loads it) */
+    char preset[64];                  /* the user preset last loaded or saved, for the editor's bar ("": none, or a factory one) */
     int bypass;                       /* the host's bypass: an effect passes its input through, delayed like its output */
     float *dry[2];                    /* effect: the input, delayed by the latency (a ring of `latency` frames) */
     int drypos;
@@ -133,6 +134,7 @@ typedef struct {
     double open[NPARAMS > 0 ? NPARAMS : 1];      /* the editor's popup flags (screen-only, never the host's) */
     struct { int p; double v; } uiq[UIQ];        /* editor edits the host can't make, for process() to apply */
     unsigned uiq_head, uiq_tail;
+    unsigned blocks;                             /* process() calls so far: the editor sees whether the host is running us */
 #endif
 } v3_t;
 
@@ -237,6 +239,7 @@ static void set_program(v3_t *w, int idx) {
         w->changed[PRESETS[idx].values[i].param] = 1;
     }
     w->prog = idx;
+    w->preset[0] = 0;
 }
 #endif
 
@@ -546,8 +549,9 @@ static tresult save_state(v3_t *w, IBStream *s) {
         }
     }
     /* the wrapper's own settings, after a \x01 the engine's text never holds */
-    char line[64];
+    char line[160];
     int n = snprintf(line, sizeof line, "\n\x01program=%d\nbypass=%d\n", w->prog, w->bypass);
+    if (w->preset[0]) n += snprintf(line + n, sizeof line - (size_t)n, "preset=%s\n", w->preset);
     return stream_write(s, line, n) ? kResultOk : kResultFalse;
 }
 
@@ -578,9 +582,11 @@ static tresult load_state(v3_t *w, IBStream *s) {
     } else {
         return kResultFalse;
     }
+    w->preset[0] = 0;
     for (char *l = own; l && *l; l = strchr(l, '\n') ? strchr(l, '\n') + 1 : NULL) {
         if (!strncmp(l, "program=", 8)) w->prog = atoi(l + 8);
         if (!strncmp(l, "bypass=", 7)) w->bypass = atoi(l + 7) != 0;
+        if (!strncmp(l, "preset=", 7)) snprintf(w->preset, sizeof w->preset, "%.*s", (int)strcspn(l + 7, "\n"), l + 7);
     }
     for (int i = 0; i < NPARAMS; i++) { w->changed[i] = 1; w->reported[i] = -1; }
     return kResultOk;
@@ -747,6 +753,7 @@ static tresult proc_process(void *s, ProcessData *d) {
         }
     }
 #ifdef VST3_EDITOR
+    __atomic_add_fetch(&w->blocks, 1, __ATOMIC_RELAXED);
     for (unsigned t = w->uiq_tail; t != __atomic_load_n(&w->uiq_head, __ATOMIC_ACQUIRE); t++) {
         int p = w->uiq[t % UIQ].p;
         apply_param(w, p, w->uiq[t % UIQ].v);

@@ -1,4 +1,4 @@
-/* Offline test of a VST3 build (tools/build_vst3.sh), run by tools/test_vst3.sh under ASan/UBSan: loads the bundle's .so
+/* Offline test of a VST3 build (tools/build_vst3.sh), run by tools/test_vst3.sh (Linux: under ASan/UBSan): loads the bundle's .so
  * the way a DAW does and drives it through wrapper/vst3_abi.h.
  *
  *   vst3_host_test <plugin.so> [--passthrough] [--shots <dir>]
@@ -8,8 +8,8 @@
  * exactly getLatencySamples(); with --passthrough, an effect that passes audio unchanged must do so at that same delay, which
  * checks the resampling and the reported latency); whether an instrument sounds on a note (reported, not failed: a
  * MIDI tool makes no sound); a list parameter set through process()
- * survives getState/setState into a second instance; the editor, when built in: createView, X11 embedding, size and its
- * aspect-keeping constraint (the window itself is not opened). --shots <dir> renders every skin page as the editor would
+ * survives getState/setState into a second instance; the editor, when built in: createView, its platform type, size and
+ * aspect-keeping constraint, then the window itself (vst3_window_test.h). --shots <dir> renders every page as the editor would
  * draw it now (after the audio and MIDI tests, so readouts show something) to <dir>/page<N>.png. Exit status 0 = all passed. */
 #include "vst3_abi.h"
 #ifdef _WIN32
@@ -398,142 +398,24 @@ static void test_state_limit(void) {
 }
 #endif
 
-#ifdef HOST_X11
-/* The editor in a real X11 window, as a DAW embeds it, but hidden: the parent is never mapped, so nothing shows on the
- * desktop. A fake IPlugFrame offers an IRunLoop like Reaper's; the test pumps it, clicks the page tab and then the first
- * always-shown radio button whose option isn't already picked, and checks the parameter moves once process() runs. */
-#include <X11/Xlib.h>
-#include <poll.h>
-#include <time.h>
-typedef struct {
-    const PlugFrameVtbl *frame;
-    const RunLoopVtbl *loop;
-    void *fd_handler, *timer;
-    int fd, refs;
-} fake_frame_t;
-#define FF(ptr, m) ((fake_frame_t *)((char *)(ptr) - offsetof(fake_frame_t, m)))
-static tresult ff_query(fake_frame_t *f, const TUID iid, void **o) {
-    if (!memcmp(iid, iid_IRunLoop, 16)) { *o = &f->loop; f->refs++; return kResultOk; }
-    if (!memcmp(iid, iid_IPlugFrame, 16) || !memcmp(iid, iid_FUnknown, 16)) { *o = &f->frame; f->refs++; return kResultOk; }
-    *o = NULL;
-    return kNoInterface;
-}
-static tresult fr_q(void *s, const TUID iid, void **o) { return ff_query(FF(s, frame), iid, o); }
-static uint32_t fr_ref(void *s) { return ++FF(s, frame)->refs; }
-static uint32_t fr_rel(void *s) { return --FF(s, frame)->refs; }
-static tresult fr_resize(void *s, void *view, ViewRect *r) { (void)s; (void)view; (void)r; return kResultOk; }
-static tresult rl_q(void *s, const TUID iid, void **o) { return ff_query(FF(s, loop), iid, o); }
-static uint32_t rl_ref(void *s) { return ++FF(s, loop)->refs; }
-static uint32_t rl_rel(void *s) { return --FF(s, loop)->refs; }
-static tresult rl_reg_ev(void *s, void *h, int fd) { FF(s, loop)->fd_handler = h; FF(s, loop)->fd = fd; return kResultOk; }
-static tresult rl_unreg_ev(void *s, void *h) { if (FF(s, loop)->fd_handler == h) FF(s, loop)->fd_handler = NULL; return kResultOk; }
-static tresult rl_reg_tm(void *s, void *h, uint64_t ms) { (void)ms; FF(s, loop)->timer = h; return kResultOk; }
-static tresult rl_unreg_tm(void *s, void *h) { if (FF(s, loop)->timer == h) FF(s, loop)->timer = NULL; return kResultOk; }
-static const PlugFrameVtbl fr_vtbl = { fr_q, fr_ref, fr_rel, fr_resize };
-static const RunLoopVtbl rl_vtbl = { rl_q, rl_ref, rl_rel, rl_reg_ev, rl_unreg_ev, rl_reg_tm, rl_unreg_tm };
-
-/* a DAW's IComponentHandler: records the editor's last gesture */
-typedef struct { const IComponentHandlerVtbl *v; int begins, ends, edits; uint32_t id; double value; } fake_handler_t;
-static tresult fh_q(void *s, const TUID iid, void **o) { (void)s; (void)iid; *o = NULL; return kNoInterface; }
-static uint32_t fh_ref(void *s) { (void)s; return 1; }
-static tresult fh_begin(void *s, uint32_t id) { ((fake_handler_t *)s)->begins++; ((fake_handler_t *)s)->id = id; return kResultOk; }
-static tresult fh_perform(void *s, uint32_t id, double v) { fake_handler_t *h = s; h->edits += h->id == id; h->value = v; return kResultOk; }
-static tresult fh_end(void *s, uint32_t id) { ((fake_handler_t *)s)->ends += ((fake_handler_t *)s)->id == id; return kResultOk; }
-static tresult fh_restart(void *s, int32_t f) { (void)s; (void)f; return kResultOk; }
-static const IComponentHandlerVtbl fh_vtbl = { fh_q, fh_ref, fh_ref, fh_begin, fh_perform, fh_end, fh_restart };
-
-static void pump(fake_frame_t *f, int ms) {
-    for (int t = 0; t < ms; t += 10) {
-        struct pollfd pf = { f->fd, POLLIN, 0 };
-        if (f->fd_handler && poll(&pf, 1, 10) > 0) VT(EventHandlerVtbl, f->fd_handler)->onFDIsSet(f->fd_handler, f->fd);
-        else if (!f->fd_handler) { struct timespec ts = { 0, 10000000 }; nanosleep(&ts, NULL); }
-        if (f->timer) VT(TimerHandlerVtbl, f->timer)->onTimer(f->timer);
-    }
-}
-
-static void test_window(plug_t *pl, const char *so_path) {
-    Display *dpy = getenv("DISPLAY") ? XOpenDisplay(NULL) : NULL;
-    if (!dpy) { printf("editor window: not tried (no X display)\n"); return; }
-    /* the radio buttons, from the bundle's desktop.skin */
-    char path[1024], line[4096];
-    snprintf(path, sizeof path, "%s", so_path);
-    char *slash = strrchr(path, '/');
-    if (slash) *slash = 0;
-    strncat(path, "/../Resources/skin/desktop.skin", sizeof path - strlen(path) - 1);
-    FILE *sk = fopen(path, "r");
-    int tabs = 0, hx = 0, hy = 0, hp = -1, htab = 0;
-    double want = 0;
-    while (sk && fgets(line, sizeof line, sk)) {
-        if (!strncmp(line, "tab\t", 4)) tabs++;
-        if (hp >= 0 || strncmp(line, "hit\t", 4) || !strstr(line, "mode=radio") || strstr(line, "\tif=")) continue;
-        int x, y, w, h, p, id, n;
-        if (sscanf(line, "hit\tx=%d\ty=%d\tw=%d\th=%d\tparam=%d\tmode=radio\tid=%d\tn=%d", &x, &y, &w, &h, &p, &id, &n) != 7 || n < 2) continue;
-        double v = (double)id / (n - 1);
-        if (fabs(pl->e->getParamNormalized(pl->ctrl, (uint32_t)p) - v) < 1e-6) continue;
-        hx = x + w / 2; hy = y + h / 2; hp = p; want = v; htab = tabs - 1;
-    }
-    if (sk) fclose(sk);
-    Window parent = XCreateSimpleWindow(dpy, DefaultRootWindow(dpy), 0, 0, 1280, 700, 0, 0, 0);   /* never mapped */
-    XFlush(dpy);
-    fake_frame_t f = { &fr_vtbl, &rl_vtbl, NULL, NULL, -1, 1 };
-    void *view = pl->e->createView(pl->ctrl, "editor");
-    const PlugViewVtbl *v = VT(PlugViewVtbl, view);
-    CHECK(v->setFrame(view, &f.frame) == kResultOk, "editor: setFrame");
-    CHECK(v->attached(view, (void *)(uintptr_t)parent, "X11EmbedWindowID") == kResultOk, "editor: attached");
-    CHECK(f.fd_handler && f.timer, "editor: did not register with the host run loop");
-    pump(&f, 200);
-    Window root, par, *kids = NULL;
-    unsigned nk = 0;
-    XQueryTree(dpy, parent, &root, &par, &kids, &nk);
-    CHECK(nk == 1, "editor: %u child windows (want 1)", nk);
-    if (nk == 1 && hp >= 0) {
-        if (!setup(pl, 44100)) CHECK(0, "editor window: setup");
-        fake_handler_t fh = { &fh_vtbl, 0, 0, 0, 0xFFFFFFFFu, -1 };
-        pl->e->setComponentHandler(pl->ctrl, (IComponentHandler *)&fh);
-        for (int k = 0; k < 4; k++) {   /* press and release on the page's tab (above the page, 44 px), then on the button */
-            int type = k & 1 ? ButtonRelease : ButtonPress;
-            XEvent e;
-            memset(&e, 0, sizeof e);
-            e.xbutton.type = type; e.xbutton.display = dpy; e.xbutton.window = kids[0]; e.xbutton.root = root;
-            e.xbutton.x = k < 2 ? (int)((htab + 0.5) * 1280 / tabs) : hx;
-            e.xbutton.y = k < 2 ? 22 : hy + 44;
-            e.xbutton.button = Button1; e.xbutton.same_screen = True;
-            XSendEvent(dpy, kids[0], False, type == ButtonPress ? ButtonPressMask : ButtonReleaseMask, &e);
-        }
-        XFlush(dpy);
-        pump(&f, 200);
-        CHECK(fh.begins == 1 && fh.edits == 1 && fh.ends == 1 && fh.id == (uint32_t)hp && fabs(fh.value - want) < 1e-6,
-              "editor window: the click reached the host as %d begin / %d perform / %d end on %u = %g (want 1/1/1 on %d = %g)",
-              fh.begins, fh.edits, fh.ends, fh.id, fh.value, hp, want);
-        pl->e->setComponentHandler(pl->ctrl, NULL);
-        changes_t pc;   /* the host sends the edit back in process(), as a DAW does */
-        changes_init(&pc);
-        changes_set(&pc, (uint32_t)hp, fh.value);
-        float buf[4][128] = {{0}};
-        run(pl, buf[0], buf[1], buf[2], buf[3], 128, &pc, NULL, NULL);
-        double got = pl->e->getParamNormalized(pl->ctrl, (uint32_t)hp);
-        CHECK(fabs(got - want) < 1e-6, "editor window: a click on parameter %d's option left it at %g, not %g", hp, got, want);
-        printf("editor window: drawn, a click on page %d set parameter %d to %g\n", htab + 1, hp, got);
-        teardown(pl);
-    } else printf("editor window: drawn (no radio button to click)\n");
-    if (kids) XFree(kids);
-    CHECK(v->removed(view) == kResultOk, "editor: removed");
-    CHECK(!f.fd_handler && !f.timer, "editor: still registered with the run loop after removed()");
-    CHECK(v->release(view) == 0, "editor: view still referenced after release");
-    XQueryTree(dpy, parent, &root, &par, &kids, &nk);
-    CHECK(nk == 0, "editor: its window outlived removed()");
-    if (kids) XFree(kids);
-    XDestroyWindow(dpy, parent);
-    XCloseDisplay(dpy);
-}
+#if defined(HOST_X11) || defined(_WIN32)
+#include "vst3_window_test.h"
+#ifdef _WIN32
+#define PLATFORM_TYPE "HWND"
+#define OTHER_TYPE "X11EmbedWindowID"
+#endif
+#endif
+#ifndef PLATFORM_TYPE
+#define PLATFORM_TYPE "X11EmbedWindowID"
+#define OTHER_TYPE "HWND"
 #endif
 
 static void test_editor(plug_t *pl, void *so, const char *shots) {
     void *view = pl->e->createView(pl->ctrl, "editor");
     if (!view) { printf("editor: none\n"); return; }
     const PlugViewVtbl *v = VT(PlugViewVtbl, view);
-    CHECK(v->isPlatformTypeSupported(view, "X11EmbedWindowID") == kResultOk, "editor: X11EmbedWindowID not supported");
-    CHECK(v->isPlatformTypeSupported(view, "HWND") != kResultOk, "editor: claims HWND");
+    CHECK(v->isPlatformTypeSupported(view, PLATFORM_TYPE) == kResultOk, "editor: " PLATFORM_TYPE " not supported");
+    CHECK(v->isPlatformTypeSupported(view, OTHER_TYPE) != kResultOk, "editor: claims " OTHER_TYPE);
     ViewRect r = {0, 0, 0, 0};
     CHECK(v->getSize(view, &r) == kResultOk && r.right > 0 && r.bottom > 0, "editor: getSize");
     ViewRect half = {0, 0, r.right / 2, r.bottom};
@@ -605,9 +487,9 @@ int main(int argc, char **argv) {
     test_state_limit();
 #endif
     test_editor(&pl, h, shots);
-#ifdef HOST_X11
+#if defined(HOST_X11) || defined(_WIN32)
     void *probe = pl.e->createView(pl.ctrl, "editor");   /* is there an editor? */
-    if (probe) { VT(PlugViewVtbl, probe)->release(probe); test_window(&pl, argv[1]); }
+    if (probe) { VT(PlugViewVtbl, probe)->release(probe); test_window(&pl, argv[1], ci.vendor, ci.name); }
 #endif
     plug_free(&pl);
     CHECK(leave(), "ModuleExit");

@@ -13,9 +13,10 @@ eval "$(python3 "$MV/tools/gen_vst.py" "$CFG" --shell)"
 if [ "${VST3_TARGET:-}" = windows ]; then
   "$MV/tools/build_vst3.sh" "$CFG" | grep -v '^exported'
   D="$ROOT/$PORT/build/vst3"
-  x86_64-w64-mingw32-gcc -O1 -g -std=gnu11 -Wall -Wextra -I"$MV/wrapper" "$MV/tools/vst3_host_test.c" -lm -static -o "$D/vst3_host_test.exe"
+  x86_64-w64-mingw32-gcc -O1 -g -std=gnu11 -Wall -Wextra -I"$MV/wrapper" "$MV/tools/vst3_host_test.c" -lm -lgdi32 -luser32 -lshell32 -static -o "$D/vst3_host_test.exe"
   cd "$D"
-  WINEDEBUG=-all exec wine ./vst3_host_test.exe "Z:$D/$NAME.vst3/Contents/x86_64-win/$NAME.vst3" "${@:2}"
+  # a clean environment: some variables of a shell or CI crash Wine's loader
+  exec env -i HOME="$HOME" PATH="$PATH" ${DISPLAY:+DISPLAY="$DISPLAY"} ${XAUTHORITY:+XAUTHORITY="$XAUTHORITY"} ${WINEPREFIX:+WINEPREFIX="$WINEPREFIX"} WINEDEBUG=-all wine ./vst3_host_test.exe "Z:$D/$NAME.vst3/Contents/x86_64-win/$NAME.vst3" "${@:2}"
 fi
 VST3_SAN=1 "$MV/tools/build_vst3.sh" "$CFG" | grep -v '^exported'
 case "$(uname -m)" in x86_64) ARCH=x86_64-linux ;; *) ARCH=aarch64-linux ;; esac
