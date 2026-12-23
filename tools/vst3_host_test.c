@@ -19,6 +19,7 @@
 #include <dlfcn.h>
 #endif
 #include <math.h>
+#include <time.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -297,10 +298,19 @@ static void test_programs(plug_t *pl) {
     ascii(name, txt, sizeof name);
     CHECK(fabs(pl->e->getParamNormalized(pl->ctrl, prog.id) - 1.0) < 1e-9, "programs: the last program does not read back as picked");
     int moved = 0;
-    for (int i = 0; i < m; i++) {
-        ParameterInfo pi;
-        pl->e->getParameterInfo(pl->ctrl, i, &pi);
-        if (pi.id != prog.id && fabs(pl->e->getParamNormalized(pl->ctrl, pi.id) - before[i]) > 1e-9) moved++;
+    for (int tries = 0; tries < 200 && !moved; tries++) {   /* an engine may load a program on a thread of its own: give it real time */
+        for (int i = 0; i < m; i++) {
+            ParameterInfo pi;
+            pl->e->getParameterInfo(pl->ctrl, i, &pi);
+            if (pi.id != prog.id && fabs(pl->e->getParamNormalized(pl->ctrl, pi.id) - before[i]) > 1e-9) moved++;
+        }
+        if (moved) break;
+#ifdef _WIN32
+        Sleep(5);
+#else
+        nanosleep(&(struct timespec){ 0, 5000000 }, NULL);
+#endif
+        run(pl, l, r, ol, orr, 64, NULL, NULL, &out_pc);
     }
     CHECK(moved > 0, "programs: picking \"%s\" changed no parameter", name);
     printf("programs: %d, \"%s\" moved %d parameter(s), %d reported to the host\n", prog.stepCount + 1, name, moved, out_pc.n);

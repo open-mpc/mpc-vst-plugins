@@ -20,7 +20,12 @@ CFG="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
 eval "$(python3 "$MV/tools/gen_vst.py" "$CFG" --shell)"
 python3 "$MV/tools/gen_vst.py" "$CFG" --params-h
 ADAPTER_SRC=""
-[ -n "$ADAPTER" ] && ADAPTER_SRC="$MV/adapters/$ADAPTER/${ADAPTER}_engine.c"
+[ -n "$ADAPTER" ] && ADAPTER_SRC="$(ls "$MV/adapters/$ADAPTER/${ADAPTER}_engine".c*)"
+if [ "$ADAPTER" = sdk ]; then   # a plugin made with the MPC Plugin Builder SDK (tools/sdk_vst.py)
+  SDK="$(cd "${MPC_SDK:-$MV/vendor/mpc-plugin-builder-sdk}" && pwd)"
+  [ -f "$SDK/framework/mpc_plugin.h" ] || { echo "the SDK is needed: git submodule update --init vendor/mpc-plugin-builder-sdk, or set MPC_SDK" >&2; exit 1; }
+  CFLAGS="-std=c++17 -I$SDK/framework -DVSTPluginMain=mpc_sdk_plugin_main $CFLAGS"
+fi
 CC=gcc; CXX=g++; STRIP=strip; PIC="-fPIC -fvisibility=hidden"
 if [ "${VST3_TARGET:-}" = windows ]; then
   T=x86_64-w64-mingw32
@@ -76,10 +81,17 @@ for f in $SOURCES; do
 done
 for f in "$MV/wrapper/vst3_wrap.c" $ADAPTER_SRC; do
   o="$OBJ/$(basename "$f").o"
-  $CC $OPT -std=gnu11 $EDITOR_CF -I"$MV/wrapper" -I"$PORT/build" -c "$f" -o "$o"
+  case "$f" in
+    *.cpp) $CXX $OPT -std=gnu++17 $CFLAGS -I"$MV/wrapper" -I"$PORT/build" -c "$f" -o "$o" ;;
+    *) $CC $OPT -std=gnu11 $EDITOR_CF -I"$MV/wrapper" -I"$PORT/build" -c "$f" -o "$o" ;;
+  esac
   OBJS="$OBJS $o"
 done
+if [ "$ADAPTER" = sdk ]; then   # mpc_resources.h finds the plugin's own files beside plugin.json, above the library
+  for f in plugin.json Content; do [ ! -e "$f" ] || cp -r "$f" "$BUNDLE/Contents/"; done
+fi
 if [ "$ARCH" = x86_64-win ]; then
+  LIBS="${LIBS_WIN:-$LIBS}"
   SO="$BUNDLE/Contents/$ARCH/$NAME.vst3"
   $CXX -shared $LDSAN $OBJS $LIBS $EDITOR_LIBS -static -lpthread -Wl,--no-undefined -o "$SO"
 else
