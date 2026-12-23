@@ -50,6 +50,9 @@
 #if DISPLAY_REV_MS < 10
 #error "DISPLAY_REV_MS below 10 ms"
 #endif
+#ifndef OPTION_ANSWER_INDEX
+#define OPTION_ANSWER_INDEX 0   /* the engine answers with an index even where option names are numbers (vst2_wrap.c) */
+#endif
 #ifndef SAMPLE_ACCURATE
 #define SAMPLE_ACCURATE 0
 #endif
@@ -198,13 +201,13 @@ static double str_to_norm(const param_t *p, const char *s, int text) {
         int idx = -1;
         /* An option's name first, then only a fully numeric answer as an index: atoi("1/16") == 1
          * read a digit-leading label as option 1 (same fix as vst2_wrap.c, PR #859). */
+        char *end = NULL;
+        const double v = strtod(s, &end);   /* "2" or "2.0000" (an engine that prints every value as a float) */
+        const int number = end != s && *end == 0 && v == floor(v) && fabs(v) < 1e6;
+        if (OPTION_ANSWER_INDEX && !text && number) idx = (int)v;
         for (int i = 0; i < p->nopts && idx < 0; i++)
             if (!strcasecmp(s, p->opts[i])) idx = i;
-        if (idx < 0) {
-            char *end = NULL;
-            const long v = strtol(s, &end, 10);
-            if (end != s && *end == 0) idx = (int)v;
-        }
+        if (idx < 0 && number) idx = (int)v;
         if (idx < 0 || idx >= p->nopts) idx = 0;
         return p->nopts > 1 ? (double)idx / (p->nopts - 1) : 0;
     }
