@@ -3388,3 +3388,14 @@ so it was not taken further.
   refused (they cannot install, and a repair would need a new `install.sh`); the author rebuilds with a current `release.py`.
 - Same build (offline): #1818's repair listed 18 versions of 11 plugins, not the 3 in the report: every plugin with an apostrophe in its
   folder name released since `html.escape()` was added had the problem.
+
+## 2026-12-23: desktop VST3: one panel, Windows window, SDK plugins (offline only, x86_64 Linux and Wine)
+- Interface IDs: VST3 on Windows is COM, so IDs are in GUID byte order and results are HRESULTs. `wrapper/vst3_abi.h` had the Linux layout
+  for both: no Windows bundle built before today can load in a DAW. Our Wine test passed because it shared the header. Fixed; the class ID
+  is swapped the same way, so its text is the same on every system.
+- An engine that answers an option parameter as a float ("2.0000", Maze Voice's Route) was read as option 0. Fixed in `vst3_wrap.c`.
+  `wrapper/vst2_wrap.c` `str_to_norm()` has the same flaw on devices; left as it is until it can be tried on one.
+- SDK plugins (framework/mpc_plugin.h) run unchanged behind `adapters/sdk`, driven through their VST2 entry; tested with Model-72
+  (Rust engine), Maze Voice 2 and the SDK's SimpleSynth, Orbit and StereoDelay.
+- SDK skins write Buttons and Labels straight on a page, and several Buttons in one component; `desktop_skin.py` dropped them before.
+- Docs: docs/DESKTOP_PANEL.md, docs/DESKTOP_VST3.md.

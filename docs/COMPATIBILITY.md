@@ -33,7 +33,7 @@ MPC OS 2.x skin plan is in [OS2_SKINS.md](OS2_SKINS.md); Gen2 is in [GEN2.md](GE
   or add the folder to the list with MPC stopped and `MPC.settings` backed up, then start MPC. A trailing `/` is fine. Checked
   on a Live III (MPC 3.10.0), 2026-10-27; details in docs/NOTES.md.
 - **VST2 only.** MPC OS has no VST3 or LV2 support. (For a desktop DAW, a port can also be built as a VST3 on this machine:
-  [docs/DESKTOP_VST3.md](DESKTOP_VST3.md); its window shows the port's MPC skin.)
+  [docs/DESKTOP_VST3.md](DESKTOP_VST3.md); its window shows the port's MPC skin as one panel, [docs/DESKTOP_PANEL.md](DESKTOP_PANEL.md).)
 - **Setup depends on the firmware.** On MPC OS 3.10.1+ no root is needed: copy the plugin folder (with its `plugin.json`) into
   `<drive>/VST2 Plugins/` and turn on Enable Enhancements and External Plugin Support under Preferences, Enhancements (SDK docs/plugin-folder-format.md:46-58 and
   docs/faq-and-legal.md:39; the Developer-mode sshd is an option, NOTES.md 2026-10-31). On MPC OS 3.9.1, the Force and the MPC
@@ -140,8 +140,8 @@ screen shows. If you are comfortable in a terminal and on 2.x, the output of thi
   popups, MIDI→audio, legacy `process()`, chunks), PASSED/FAILED.
 - `tools/test_sample_page.sh` + `tools/sample_page_test.c`: the offline test of a port's MPC Sample page under
   ThreadSanitizer, with a stand-in draw handler.
-- `tools/build_vst3.sh` + `wrapper/vst3_wrap.c`: the same port as a VST3 for a desktop DAW (Linux), for local use, with
-  `wrapper/vst3_editor.c` drawing its MPC skin (flattened by `tools/desktop_skin.py`) in the plugin window;
+- `tools/build_vst3.sh` + `wrapper/vst3_wrap.c`: the same port as a VST3 for a desktop DAW (Linux, Windows), for local use, with
+  its MPC tabs merged into one window (`tools/desktop_panel.py`, `wrapper/panel_ui.h`, `wrapper/vst3_editor.c`);
   `tools/test_vst3.sh` + `tools/vst3_host_test.c` test it offline under ASan. See [docs/DESKTOP_VST3.md](DESKTOP_VST3.md).
 - `tools/bench.sh` + `tools/bench.c`: a CPU stress test run on the device, with a PASS/WARN/FAIL verdict for Gen1
   hardware. See [docs/BENCH.md](BENCH.md).
