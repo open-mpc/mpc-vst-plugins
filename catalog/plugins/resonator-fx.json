@@ -1,0 +1,5 @@
+{ "id": "resonator-fx", "name": "Resonator FX", "author": "Stampman3000", "repo": "stampman3000-jpg/mpc-resonator",
+  "kind": "effect", "style": "filter-eq", "tags": ["physical-modeling", "fm"], "license": "MIT",
+  "summary": "Resonator's six physical-modelling body models as a stereo insert effect: excite resonant bodies with incoming audio and bend them with FM. Verified on a Gen 1 MPC One (OS 3.11.0.12). Gen 2 packaged but untested.",
+  "screenshot": "https://raw.githubusercontent.com/stampman3000-jpg/mpc-resonator/v1.2.0/screenshots/resonator.png",
+  "asset_pattern": "Resonator-FX-*-mpc-armv7.zip" }
