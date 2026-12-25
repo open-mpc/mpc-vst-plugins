@@ -1,0 +1,21 @@
+{
+  "id": "electricz",
+  "name": "Electricz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Electricz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Electric guitar and amplifier played by chords: chord pads, a touch strip, strum and picking sequencers and a song lane. Physically modelled strings (no samples), six movable pickups, ten amps, twenty loudspeaker cabinets, ten of them very odd, and 40 programs.",
+  "style": "physical-modeling",
+  "tags": [
+    "guitar",
+    "amp-sim",
+    "cab-ir",
+    "strings",
+    "sequencer",
+    "chords",
+    "waveguide"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Electricz/v0.2.0/docs/screenshots/electricz.png"
+}
