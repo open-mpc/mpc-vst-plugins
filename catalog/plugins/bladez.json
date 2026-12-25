@@ -1,0 +1,13 @@
+{
+  "id": "bladez",
+  "name": "Bladez",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Bladez",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Dual-layer polysynth: two analog-style synths under every key, each with resonant high-pass and low-pass, five-stage filter envelope and touch controls. Per-note pressure for brightness and swell (poly or channel aftertouch, MPE), eight voice circuits, ring mod, sub oscillator, ribbon, chorus, echo and hall. 63 programs.",
+  "style": "polysynth",
+  "tags": ["analog-modeling", "layers", "brass", "strings", "mpe", "ring-mod", "ribbon"],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Bladez/v0.2.1/docs/screenshots/bladez.png"
+}
