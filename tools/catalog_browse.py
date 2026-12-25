@@ -148,12 +148,13 @@ def controller_scripts():
 
 def alternative_os():
     """The alternative OS entries (catalog/device_apps.json: apps that run on the device's own system and take the MPC app's place) for the
-    v2 Apps shelf: what the current site's card shows, so the reviewed flags and the checksum are in front of the person before the download."""
+    v2 Apps shelf: what the current site's card shows, so the reviewed flags, any MPC settings it changes and the checksum are in front of the
+    person before the download."""
     path = os.path.join(os.path.dirname(HERE), "catalog", "device_apps.json")
     if not os.path.isfile(path):
         return []
     keep = ("id", "device", "models", "title", "summary", "author", "license", "repo", "version", "release", "screenshot", "docs", "download",
-            "stock_firmware", "boot_skip", "flags", "flags_reviewed", "bundled_plugins", "kind", "install")
+            "stock_firmware", "boot_skip", "flags", "flags_reviewed", "mpc_settings_reviewed", "bundled_plugins", "kind", "install")
     out = []
     for s in json.load(open(path, encoding="utf-8")).get("systems", []):
         x = {k: s[k] for k in keep if s.get(k)}
@@ -161,6 +162,8 @@ def alternative_os():
         x["tested"] = t[-1] if t else None
         x["uninstall"] = (s.get("footprint") or {}).get("uninstall", "") or s.get("uninstall", "")
         x["writes_outside"] = (s.get("user_data") or {}).get("writes_outside") or []
+        if (s.get("user_data") or {}).get("changes_stock_data") and s["user_data"].get("mpc_settings"):   # the MPC settings it changes, reviewed
+            x["mpc_settings"] = s["user_data"]["mpc_settings"]
         if not str(x.get("screenshot", "")).startswith("https://"):
             x.pop("screenshot", None)
         out.append(x)

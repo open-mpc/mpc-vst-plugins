@@ -130,15 +130,17 @@ FLAG_NAMES = {"root": "Runs as root", "kernel_modules": "Loads kernel modules", 
 def device_apps_cards(doc):
     """Cards for catalog/device_apps.json (alternative OS for the MPC Sample or the standalone MPCs; data-device lets the page show the ones
     for the device switch). The site installs none of them (the Plugin Manager installs a launcher app, kind "tool"); each card
-    shows the device report, the stock firmware it starts on and every maintainer-reviewed flag before the download."""
+    shows the device report, the stock firmware it starts on, every maintainer-reviewed flag and any MPC settings it changes (also reviewed)
+    before the download."""
     e = lambda x: html_escape(str(x), quote=True)
     cards = []
     for s in doc["systems"]:
         f = s["flags"]
         warn = [FLAG_NAMES[k] for k in ("root", "kernel_modules", "usb_gadget") if f.get(k)] + \
                ["Network service on port %d (%s): %s" % (n["port"], "with auth" if n["auth"] else "no auth", n["purpose"]) for n in f.get("network", [])]
+        mset = s["user_data"].get("mpc_settings") or [] if s["user_data"].get("changes_stock_data") else []   # reviewed (device_apps_check)
         tags = ['<span class="tag">%s</span>' % ("MPC Sample OS" if s["device"] == "mpc-sample" else "Apps"), '<span class="tag">%s</span>' % e(s["license"])] + \
-               ['<span class="tag warn">%s</span>' % e(w) for w in warn]
+               ['<span class="tag warn">%s</span>' % e(w) for w in warn + (["Changes MPC settings"] if mset else [])]
         t = sorted(s["tested"], key=lambda r: r["date"])[-1]
         rows = [("Version", e(s["version"])),
                 ("Runs on", e(", ".join(s["models"]))) if s.get("models") else None,
@@ -147,6 +149,8 @@ def device_apps_cards(doc):
                 ("Skip at boot", e(s["boot_skip"])) if s.get("boot_skip") else None,
                 ("Uninstall", e((s.get("footprint") or {}).get("uninstall") or s.get("uninstall", ""))),
                 ("Writes outside its folder", e(", ".join(s["user_data"].get("writes_outside") or []) or "nothing")),
+                ("Changes MPC settings", "<br>".join("<code>%s</code>: %s" % (e(m["name"]), e(m["purpose"])) for m in mset)) if mset else None,
+                ("Settings reviewed", e("%s, %s" % (s["mpc_settings_reviewed"]["by"], s["mpc_settings_reviewed"]["date"]))) if mset else None,
                 ("Bundled plugins", e(", ".join("%s %s" % (b["id"], b["version"]) for b in s.get("bundled_plugins") or []))) if s.get("bundled_plugins") else None,
                 ("Flags reviewed", e("%s, %s" % (s["flags_reviewed"]["by"], s["flags_reviewed"]["date"]))) if warn else None,
                 ("Source", '<a href="https://github.com/%s">%s</a>' % (e(s["repo"]), e(s["repo"])))]

@@ -60,7 +60,10 @@ An app MPC OS 3.11 starts from the Launchers page of the Mode menu: a folder `La
    `normal-use` and `uninstall`, and `firmware` says the MPC OS version.
 4. **Entry:** `kind: "tool"`, the common fields, `install` (`{"type": "launcher", "folder", "min_os": "3.11"}`), `uninstall` (one line), `user_data.writes_outside`
    (everything it writes outside its folder; `[]` for none), `content`, and `flags` for risky behaviour (root, a network service). A maintainer sets
-   `flags_reviewed`; do not set it yourself.
+   `flags_reviewed`; do not set it yourself. `user_data.changes_stock_data` is `false` unless the app changes values in `MPC.settings` (MPC's own
+   preferences): then set it `true` and list each value in `user_data.mpc_settings` as `{"name": "TUI.Screensaver.Timeout", "purpose": "..."}`. Write only
+   those, only while MPC is stopped, after a backup, and say in the PR how it protects the file. A maintainer reviews the list and sets
+   `mpc_settings_reviewed`; do not set it yourself. Projects and samples stay untouched either way.
 5. **Check:** `python3 tools/device_apps_check.py`.
 
 ## An alternative OS

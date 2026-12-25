@@ -132,7 +132,8 @@ the MPC Sample switch (`"device": "mpc-sample"`), **Apps** under MPC / Force (`"
 Open a PR adding one object to `systems` (fields: docs/CATALOG_SPEC.md, "Alternative OS"). Before you do, you need: a device report
 on a real device for the version you list (first boot, normal use, returning to the stock app, uninstall), a check of the stock binary's
 hash before starting, nothing written to the root filesystem, the stock device back when booting without your card or drive, a way to skip
-it at boot, the stock app's data left alone, full source (kernel modules too) and no third-party content or manufacturer branding you lack
+it at boot, the stock app's projects and samples left alone (and its settings, unless the entry lists each `MPC.settings` value it changes
+in `user_data.mpc_settings`, which a maintainer reviews), full source (kernel modules too) and no third-party content or manufacturer branding you lack
 permission for. Root, kernel modules, USB gadget changes and network services are fine but must be declared in `flags`; a maintainer
 reviews them and adds `flags_reviewed`, and the card shows them. `python3 tools/device_apps_check.py` checks the file.
 

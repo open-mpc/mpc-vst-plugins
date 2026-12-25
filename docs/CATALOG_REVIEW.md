@@ -197,6 +197,11 @@ mention `@open-mpc/maintainers` with one line on why. Hand over when:
   `install` matches and is not taken, the Lua is readable source (not obfuscated), no manufacturer artwork, and the device report is real.
 - **Alternative OS entries** (`catalog/device_apps.json`): always. Check the zip against the entry (stock binary hash check, no rootfs
   writes, `boot_skip`, `content` claims, bundled plugins) and that the device report is real, then hand over; a maintainer sets `flags_reviewed`.
+  An entry with `user_data.changes_stock_data: true` lists the `MPC.settings` values it changes in `user_data.mpc_settings`. Read the code that writes
+  them: it writes only the names listed, only while MPC is stopped, after a backup and in one replace, refuses a file it does not recognise, and
+  offers values MPC itself accepts (for a preference, those in MPC's Preferences menu). The PR says what uninstall leaves behind. Not for
+  the plugin list (`pluginList-*`) or `SynthContentLocations`: those are the installers'. Then a maintainer adds `mpc_settings_reviewed`
+  with exactly those names (issue #2046).
 - **Closed-source entries** (`catalog/closed/`, `CATALOG.md` "Free closed-source plugins"): always. The source and the licence text
   are not reviewed, and there is no `flags_reviewed` step. An audit is separate from this review (`POLICY.md`, "Audits"). Check
   these, then hand over:

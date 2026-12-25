@@ -338,7 +338,9 @@ resolver, so a new release is a PR. `{"schema": 1, "systems": [...]}`, each syst
 | `tested` | required device reports `[{by, date, version, firmware, covered}]`; `firmware` is one of `stock_firmware`, `device` (required for `mpc`) one of `models`, and at least one report for the listed `version` must cover all of `first-boot`, `normal-use`, `return-to-stock`, `uninstall` |
 | `footprint` | required `{rootfs_writes: false, without_media: "stock", uninstall}`: runs from its card or drive and RAM, booting without it gives the stock device, `uninstall` says how (deleting one folder) |
 | `boot_skip` | required: how to skip it at boot without pulling the card (the stock autorun prompt, or a documented button hold) |
-| `user_data` | required `{changes_stock_data: false, writes_outside: [paths]}`: the stock app's projects, samples and settings are untouched; anything written outside its own folder is listed |
+| `user_data` | required `{changes_stock_data, writes_outside: [paths]}`: the stock app's projects and samples are untouched, and anything written outside its own folder is listed. `changes_stock_data` is `false` when it leaves MPC's settings alone too, or `true` when it changes named values in `MPC.settings`, each listed in `mpc_settings` (below) |
+| `user_data.mpc_settings` | required with `changes_stock_data: true`, not allowed with `false`: `[{name, purpose}]`, every `MPC.settings` value it changes, `name` as in the file (`<VALUE name="...">`, e.g. `TUI.Screensaver.Timeout`), each once, `purpose` one line on why. It changes these and no other stock data (2026-12-26, issue #2046, offline: unit tests) |
+| `mpc_settings_reviewed` | required with `mpc_settings`: `{by, date, settings}`, a maintainer's login and exactly the names listed. A new or changed name needs a new review. The card shows the list with a "Changes MPC settings" warning and who reviewed it |
 | `content` | required `{source_complete, third_party_cleared, no_manufacturer_branding}`, all `true`: source for everything it runs (kernel modules included), no third-party banks, samples, ROMs or firmware without permission, no manufacturer branding (principle 6). The reviewer checks these against the zip |
 | `bundled_plugins` | optional `[{id, version, sha256}]`: catalog plugins it ships, unchanged upstream release zips pinned by hash; `id` must exist in `catalog/plugins/` |
 | `flags` | required `{root, kernel_modules, usb_gadget}` (booleans) and `network` (`[{port, auth, purpose}]`, `[]` for none) |
@@ -356,7 +358,7 @@ differences, checked by `tools/device_apps_check.py`:
 | `uninstall` | required: how to remove it (deleting the folder from `Launchers/`, and anything else it installed) |
 | `stock_firmware`, `boot_skip`, `footprint` | not allowed: they describe taking the stock app's place |
 | `tested` | each report needs `by`, `date`, `version`, `firmware` (the MPC OS version tested, free text) and `device`; at least one for the listed `version` must cover `first-run`, `normal-use` and `uninstall` |
-| `user_data`, `content`, `flags`, `flags_reviewed` | as for an alternative OS. A tool that installs anything outside its own folder (a library into the preload, a patch) lists it in `user_data.writes_outside` and sets the matching flags, which a maintainer reviews |
+| `user_data`, `content`, `flags`, `flags_reviewed`, `mpc_settings_reviewed` | as for an alternative OS. A tool that installs anything outside its own folder (a library into the preload, a patch) lists it in `user_data.writes_outside` and sets the matching flags, which a maintainer reviews. A tool that changes MPC settings (an app that sets MPC's screen timeout, issue #2046) lists each in `user_data.mpc_settings`, which a maintainer reviews in `mpc_settings_reviewed` |
 
 The site draws a tool as a "Launcher app" card (needs MPC OS x or later, tested on MPC OS y). The catalog and the site install nothing; the
 Plugin Manager does, and only an entry with `install`.

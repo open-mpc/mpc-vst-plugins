@@ -315,7 +315,9 @@ so it is one list, `catalog/device_apps.json` (named "alternative OS", not firmw
 the MPC app's place) (`device` `mpc-sample` or `mpc`; fields: CATALOG_SPEC.md "Alternative OS"), checked by
 `tools/device_apps_check.py`, on one tab that follows the device switch (MPC Sample OS / Apps). The rules follow the requirements proposed in that issue, mapped onto what the catalog already checks:
 a device report (as `tested.json`), pinned stock firmware (as `mpc_md5` in `patches.json`), a pinned zip and sha256, no root filesystem
-writes and a stock Sample without the card, a way to skip it at boot, stock user data left alone, full source and cleared content
+writes and a stock Sample without the card, a way to skip it at boot, stock user data left alone (projects and samples always; settings
+unless the entry lists each `MPC.settings` value it changes and a maintainer reviews the list, `mpc_settings_reviewed`, agreed in issue
+#2046 on 2026-12-26 for an app that sets MPC's screen timeouts), full source and cleared content
 (principle 6), bundled catalog plugins pinned by hash, and root / kernel modules / USB gadget / network services declared and reviewed by a
 maintainer (`flags_reviewed`, as for plugins), all shown on the card. The catalog installs nothing from this tab; an entry of kind `tool` (a launcher app that replaces nothing, CATALOG_SPEC.md "Launcher apps") carries an `install` block and is installed by the Plugin Manager, after it checks the sha256 (2026-12-22). Open: whether entries need
 an Experimental tier, and whether bundled plugin hashes should be checked against the plugins' releases at build time (today only the id is).

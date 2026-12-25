@@ -5011,6 +5011,57 @@ class AltOsTest(unittest.TestCase):
         d = self.tool(); d["systems"][0]["flags"]["root"] = True
         self.assertTrue(any("flags_reviewed" in x for x in self.errs(d)))
 
+    BLACKOUT = [{"name": "TUI.Screensaver.Timeout", "purpose": "idle time before the screen turns off on wall power"},
+                {"name": "TUI.Screensaver.BatteryTimeout", "purpose": "idle time before the screen turns off on battery"}]
+
+    def changes_settings(self, kind="tool"):
+        """An entry that changes two MPC settings (issue #2046, Blackout), listed and reviewed."""
+        d = self.tool() if kind == "tool" else self.doc()
+        s = d["systems"][0]
+        s["user_data"].update(changes_stock_data=True, mpc_settings=[dict(m) for m in self.BLACKOUT])
+        s["mpc_settings_reviewed"] = {"by": "a-maintainer", "date": "2026-12-26", "settings": ["TUI.Screensaver.BatteryTimeout", "TUI.Screensaver.Timeout"]}
+        return d
+
+    def test_listed_and_reviewed_mpc_settings_may_change(self):
+        for kind in ("tool", "os"):
+            self.assertEqual(self.errs(self.changes_settings(kind)), [], kind)
+        # true without a list, or with an empty or malformed one
+        for bad in (None, [], [{"name": "TUI.Screensaver.Timeout"}], [{"name": "bad name", "purpose": "x"}], [{"name": "A.b", "purpose": " "}],
+                    [{"name": "A.b", "purpose": "x"}, {"name": "A.b", "purpose": "y"}], [{"name": "A.b", "purpose": "x", "value": 3}], ["A.b"], "A.b"):
+            d = self.changes_settings(); ud = d["systems"][0]["user_data"]
+            if bad is None:
+                del ud["mpc_settings"]
+            else:
+                ud["mpc_settings"] = bad
+            self.assertTrue(any("user_data.mpc_settings must list" in x for x in self.errs(d)), bad)
+        # the review must name exactly the settings listed, with a maintainer's login and a date
+        d = self.changes_settings(); del d["systems"][0]["mpc_settings_reviewed"]
+        self.assertTrue(any("mpc_settings_reviewed needs" in x and "TUI.Screensaver.Timeout" in x for x in self.errs(d)))
+        d = self.changes_settings(); d["systems"][0]["mpc_settings_reviewed"]["settings"].pop()
+        self.assertTrue(any("mpc_settings_reviewed needs" in x for x in self.errs(d)))
+        d = self.changes_settings(); d["systems"][0]["user_data"]["mpc_settings"].append({"name": "TUI.Brightness", "purpose": "x"})
+        self.assertTrue(any("mpc_settings_reviewed needs" in x and "TUI.Brightness" in x for x in self.errs(d)), "a new setting needs a new review")
+        for k, v in (("by", "not a login!"), ("date", "26/12/2026")):
+            d = self.changes_settings(); d["systems"][0]["mpc_settings_reviewed"][k] = v
+            self.assertTrue(any("mpc_settings_reviewed needs" in x for x in self.errs(d)), k)
+        # false keeps no list or review, and anything but true or false is refused
+        d = self.changes_settings(); d["systems"][0]["user_data"]["changes_stock_data"] = False
+        e = self.errs(d)
+        self.assertTrue(any("only for changes_stock_data true" in x for x in e) and any("mpc_settings_reviewed is only" in x for x in e))
+        for v in (None, "yes", 1):
+            d = self.tool(); d["systems"][0]["user_data"]["changes_stock_data"] = v
+            self.assertTrue(any("changes_stock_data must be false" in x for x in self.errs(d)), v)
+
+    def test_card_shows_the_mpc_settings_it_changes(self):
+        import catalog_site
+        html = catalog_site.device_apps_cards(self.changes_settings())
+        for needle in ('<span class="tag warn">Changes MPC settings</span>', "<code>TUI.Screensaver.Timeout</code>: idle time before the screen turns off on wall power",
+                       "<code>TUI.Screensaver.BatteryTimeout</code>", "<dt>Settings reviewed</dt><dd>a-maintainer, 2026-12-26</dd>"):
+            self.assertIn(needle, html)
+        html = catalog_site.device_apps_cards(self.tool())
+        self.assertNotIn("Changes MPC settings", html)
+        self.assertNotIn("Settings reviewed", html)
+
     def test_an_alternative_os_is_never_installed(self):
         d = self.doc(); d["systems"][0]["install"] = {"type": "launcher", "folder": "test-os", "min_os": "3.11"}
         self.assertTrue(any("never installed" in x for x in self.errs(d)))
