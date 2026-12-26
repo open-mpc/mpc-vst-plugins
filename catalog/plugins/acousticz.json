@@ -1,0 +1,20 @@
+{
+  "id": "acousticz",
+  "name": "Acousticz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Acousticz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Acoustic guitar played by chords: eight chord pads, a touch strip over the drawn strings, strum and picking sequencers and a song lane. Physically modelled strings (no samples), ten tunings, six or twelve strings, palm muting and slides, fourteen bodies and 40 programs.",
+  "style": "physical-modeling",
+  "tags": [
+    "guitar",
+    "strings",
+    "sequencer",
+    "chords",
+    "waveguide",
+    "polyphonic"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Acousticz/v0.2.0/docs/screenshots/acousticz.png"
+}
