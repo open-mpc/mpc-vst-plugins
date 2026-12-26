@@ -1,0 +1,13 @@
+{
+  "id": "geminiz",
+  "name": "Geminiz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Geminiz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "A double optical phaser on a desk console: two six-stage phasers and two sweep generators, in parallel, series or true stereo, with a pedal, envelope control, tempo sync, 18 programs and a circuit-bent BENT page.",
+  "style": "modulation",
+  "tags": ["phaser", "stereo", "envelope", "tempo-sync", "circuit-bent"],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Geminiz/v0.1.0/docs/screenshots/geminiz.png"
+}
