@@ -1,0 +1,13 @@
+{
+  "id": "mutantz",
+  "name": "Mutantz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Mutantz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Stereo analogue-style filter rack from the 1990s: two 24 dB low-pass filters that keep their low end, each with an envelope follower, an LFO in Hz or note values and a level stage. Link moves both sides together. Drive, chop, side chain from another track and live response curves. BENT page, 23 programs.",
+  "style": "filter-eq",
+  "tags": ["filter", "envelope-follower", "lfo", "sidechain", "analog-modeling", "self-oscillation", "90s", "circuit-bent"],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Mutantz/v0.1.0/docs/screenshots/mutantz.png"
+}
