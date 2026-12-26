@@ -1,0 +1,13 @@
+{
+  "id": "mementoz",
+  "name": "Mementoz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Mementoz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "A warm bucket-brigade delay with chorus and vibrato: sweet input stage, compander, repeats that darken each time round and self-oscillation. 53 ms to 1.1 s with tempo sync, ducking, spread, runaway, 17 programs and a circuit-bent BENT page.",
+  "style": "delay",
+  "tags": ["analog", "bbd", "chorus", "vibrato", "lo-fi", "circuit-bent"],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Mementoz/v0.1.0/docs/screenshots/mementoz.png"
+}
