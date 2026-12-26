@@ -1,0 +1,20 @@
+{
+  "id": "fogz",
+  "name": "Fogz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Fogz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Buffer effect that holds the last half minute of what you play: loop any stretch, walk it from four times backwards to four times forwards or stand still, and hear it as worn tape, grains or a frozen spectrum. CATCH grabs the last bar in time with the song, FREEZE holds it, and a BENT page breaks the memory. 25 programs.",
+  "style": "granular",
+  "tags": [
+    "looper",
+    "freeze",
+    "time-stretch",
+    "spectral",
+    "tape",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Fogz/v0.1.0/docs/screenshots/fogz.png"
+}
