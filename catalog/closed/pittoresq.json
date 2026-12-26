@@ -11,8 +11,8 @@
   ],
   "source": "closed",
   "homepage": "https://github.com/timomacquis/piTToresQ-MPC",
-  "summary": "Eight-voice drum machine and step sequencer for Akai Force and MPC. Each voice supports synthesis, wavetables or WAV samples. Includes a live mixer, Tidal Verb, Dub Station and 250 Patternarium kits. Free for noncommercial use under PolyForm Noncommercial 1.0.0.",
-  "screenshot": "https://raw.githubusercontent.com/timomacquis/piTToresQ-MPC/e10bb53275a7e7a0ecf1f996c4c52317129819cf/docs/images/1.1.1/pattern.png",
+  "summary": "Eight-voice drum synthesizer with pattern sequencer. Each voice combines a morphing oscillator or wavetable with filtered noise, drive and EQ. Twelve chainable patterns per kit, polyrhythms, probability and step conditions, plus a mixer with reverb and delay. Includes 250 Patternarium kits. Free for noncommercial use.",
+  "screenshot": "https://raw.githubusercontent.com/timomacquis/piTToresQ-MPC/2ae863b9f2f41f47eedb814acaf55deffee0e379/docs/images/1.2.0/catalog-cover.png",
   "repo": "timomacquis/piTToresQ-MPC",
   "license": "LicenseRef-PolyForm-Noncommercial-1.0.0",
   "min_os": "3.10.1"
