@@ -1,0 +1,17 @@
+{
+  "id": "drumz",
+  "name": "Drumz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Drumz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Four recorded acoustic drum kits (studio, big rock, jazz, brushes) with the whole kit on the screen to tap: rims, bell and hi-hat openings included. Close, overhead and room microphones each have their own level, every drum its own tuning and damping, plus tape, drive and reverb. 28 programs.",
+  "style": "sampler-rompler",
+  "tags": [
+    "drums",
+    "sampler",
+    "percussion"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Drumz/v0.1.0/docs/screenshots/drumz.png"
+}
