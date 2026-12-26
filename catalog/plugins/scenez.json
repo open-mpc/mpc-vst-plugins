@@ -1,0 +1,21 @@
+{
+  "id": "scenez",
+  "name": "Scenez",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Scenez",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Mood soundscape synth: pick one of 16 moods and a key and it writes the chord progression and plays five layers - pad, bass, air, place and shimmer. Hold a key to play a scene, loop it or let it evolve, find it again by its seed, and play a melody that always fits. 48 programs, no samples.",
+  "style": "polysynth",
+  "tags": [
+    "ambient",
+    "chords",
+    "generative",
+    "pads",
+    "drone",
+    "granular",
+    "polyphonic"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Scenez/v0.1.0/docs/screenshots/scenez.png"
+}
