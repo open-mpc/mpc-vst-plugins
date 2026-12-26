@@ -1,0 +1,21 @@
+{
+  "id": "wildz",
+  "name": "Wildz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Wildz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "A synth that grows outdoors: four layers of calculated nature sounds (wind, rain, surf, creeks, birds, bugs, frogs, fire) and warm synths, blended by dragging the sun or moon over a paper-cut landscape. Turn Tuned and the birds, drops and wind sing in your key. 48 programs, no samples.",
+  "style": "polysynth",
+  "tags": [
+    "ambient",
+    "texture",
+    "generative",
+    "pads",
+    "cinematic",
+    "drone",
+    "polyphonic"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Wildz/v0.1.0/docs/screenshots/wildz.png"
+}
