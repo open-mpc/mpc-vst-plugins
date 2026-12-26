@@ -1,0 +1,5 @@
+{ "id": "dog-hole", "name": "Dog Hole", "author": "Acid Island", "repo": "acidisland/Dog-Hole",
+  "kind": "instrument", "style": "sampler-rompler", "tags": ["rompler", "novelty", "sfx", "ping-pong", "envelope"],
+  "license": "MIT",
+  "summary": "Pitched dog-sample instrument: 14 breeds and 10 dog sounds (howl, bark, yip, growl and more) from CC0 recordings, played across the keyboard with one-shot, loop and ping-pong modes, an ADSR, a size control, 32 presets and a talking-dog touchscreen skin.",
+  "screenshot": "https://raw.githubusercontent.com/acidisland/Dog-Hole/16282b173a2f73e2d0b5d8a78dd467818aad982e/docs/screenshot.png" }

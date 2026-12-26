@@ -1,0 +1,22 @@
+{
+  "id": "meshz",
+  "name": "Meshz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Meshz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Polyphonic synth built from delay lines: each voice runs four tuned lines through a 4x4 cross-feedback matrix, fed by ten exciters, with a Morph control from pitched resonator to tempo-synced echoes, filters, envelopes, LFOs, chorus and reverb, a Weave button that spins new meshes, and 28 programs.",
+  "style": "polysynth",
+  "tags": [
+    "resonator",
+    "feedback",
+    "delay",
+    "physical-modeling",
+    "fdn",
+    "morphing",
+    "chords",
+    "polyphonic"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Meshz/v0.1.0/docs/screenshots/meshz.png"
+}

@@ -1,0 +1,25 @@
+{
+  "id": "elpako-fat",
+  "name": "FAT",
+  "author": "ELPAKO MUSIC",
+  "repo": "Elpakozaurus/elpako-mpc-plugins",
+  "kind": "effect",
+  "style": "distortion",
+  "tags": [
+    "saturation",
+    "tape",
+    "tube",
+    "multiband",
+    "loudness",
+    "punch",
+    "drums",
+    "bass"
+  ],
+  "source": "closed",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "homepage": "https://boosty.to/elpako/bundle/1724d49b-f413-4db1-8839-2b05cf47c12b?utm_source=openmpc&utm_medium=catalog&utm_campaign=fat",
+  "asset_pattern": "fat-*-mpc-sdk.zip",
+  "summary": "One-knob saturator and density processor for drums, bass, samples and full mixes. FATNESS sets the amount, PUNCH shapes transients, COLOR goes from dark to bright. Four characters, four engines, loudness compensation and 56 presets.",
+  "screenshot": "https://raw.githubusercontent.com/Elpakozaurus/elpako-mpc-plugins/fat-1.0.1/images/fat.png"
+}

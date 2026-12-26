@@ -4,7 +4,7 @@ Open-source MPC/Force VST plugins, with versions and download links discovered f
 Design: `docs/CATALOG.md`. Formats: `docs/CATALOG_SPEC.md`.
 
 ## Add your plugin
-Using an AI coding agent? The [workflow page](https://open-mpc.github.io/workflow.html#or-have-your-ai-agent-do-it) has a prompt that
+Using an AI coding agent? The [workflow page](https://open-mpc.github.io/workflow.html#with-an-ai-agent-recommended) has a prompt that
 runs the steps below for you and stops for your approval before it opens the PR.
 
 1. Make a release zip with `tools/release.py` (or the `vst-release.yml` workflow) with `--repo owner/name --license <SPDX>`,
@@ -127,19 +127,21 @@ entry. Package it with `tools/release_addin.py` instead of `release.py`: see `do
 another addin also replaces and either of you doesn't pass the call on (no `dlsym`/`dlvsym` lookup), both cards say so: docs/ADDINS.md.
 
 ## Alternative OS
-An app that replaces the stock MPC app at boot is listed from `catalog/alt_os.json` on the site's Alt OS tab: **MPC Sample OS** under
-the MPC Sample switch (`"device": "mpc-sample"`), **Alt OS** under MPC / Force (`"device": "mpc"` plus the `models` it runs on).
+An app that replaces the stock MPC app at boot is listed from `catalog/device_apps.json` on the site's Apps tab: **MPC Sample OS** under
+the MPC Sample switch (`"device": "mpc-sample"`), **Apps** under MPC / Force (`"device": "mpc"` plus the `models` it runs on).
 Open a PR adding one object to `systems` (fields: docs/CATALOG_SPEC.md, "Alternative OS"). Before you do, you need: a device report
 on a real device for the version you list (first boot, normal use, returning to the stock app, uninstall), a check of the stock binary's
 hash before starting, nothing written to the root filesystem, the stock device back when booting without your card or drive, a way to skip
-it at boot, the stock app's data left alone, full source (kernel modules too) and no third-party content or manufacturer branding you lack
+it at boot, the stock app's projects and samples left alone (and its settings, unless the entry lists each `MPC.settings` value it changes
+in `user_data.mpc_settings`, which a maintainer reviews), full source (kernel modules too) and no third-party content or manufacturer branding you lack
 permission for. Root, kernel modules, USB gadget changes and network services are fine but must be declared in `flags`; a maintainer
-reviews them and adds `flags_reviewed`, and the card shows them. `python3 tools/alt_os_check.py` checks the file.
+reviews them and adds `flags_reviewed`, and the card shows them. `python3 tools/device_apps_check.py` checks the file.
 
 ## Other sources (closed-source or paid plugins)
 A plugin whose source is closed, or that you sell, can be listed as a link on the site's **Other sources** section. The card links to
 your own site; the catalog hosts no file, shows no checksum and installs nothing, and Plugin Manager and the installers never offer it.
-Free closed-source plugins go here too. Open a PR adding `catalog/listings/<id>.json` (fields: docs/CATALOG_SPEC.md, "Other
+Free closed-source plugins go here too (or, to be installed by Plugin Manager, in `catalog/closed/`: docs/CATALOG.md,
+"Free closed-source plugins"). Open a PR adding `catalog/listings/<id>.json` (fields: docs/CATALOG_SPEC.md, "Other
 sources"); `python3 tools/catalog_listings.py` checks it. Add an optional `screenshot` (an `https://` link to an image, shown
 on the card as a thumbnail that links to your shop page; same 2:1 framing advice as above). A maintainer reviews every listing against `docs/POLICY.md`, "Other sources":
 no ROMs, firmware or unlicensed samples, no other company's branding, no closed binary built from GPL code; for a paid listing a support
@@ -147,9 +149,9 @@ contact answered within 14 days, a refund policy on your shop page, and licence 
 add your plugin to the catalog proper instead (above).
 
 ## Companion apps
-A desktop tool that works with a standalone MPC but is not a plugin (for example MPC Link) is listed on the site's **Companion apps**
+A desktop or phone app that works with a standalone MPC but is not a plugin (for example MPC Link) is listed on the site's **Companion apps**
 tab from `catalog/apps.json`, not from `catalog/plugins/`. Open a PR adding one object to `apps`: `id`, `title`, `summary`, `author`,
-`license` (open source), `repo` (`owner/name`), `release` (https link to the release page), `platforms` (`macos`, `windows`, `linux`),
+`license` (open source), `repo` (`owner/name`), `release` (https link to the release page), `platforms` (`macos`, `windows`, `linux`, `android`, `ios`),
 and `assets` (`{platform, label, pattern}` rules, for example `MyApp-*-macOS.zip`), plus optional `version`, `needs` (list) and `tested` (`{device, os}`).
 The nightly build reads your newest stable GitHub release and fills in the download links, version and sha256 (from the asset's digest, or a `SHA256SUMS`
 file in the release), so a new release needs no PR here; `tested` is the one thing you update by hand. Without `assets`, give `release` and pin `downloads`

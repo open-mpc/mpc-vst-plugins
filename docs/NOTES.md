@@ -1205,7 +1205,7 @@ meters) and the `when=` panels that hang on them. Rebased on that poll 2026-10-0
 - **Tapping the option already selected in a popup list sends nothing** (no setParameter), so the wrapper can't close the list then; tapping the field again closes it.
 - **Value text was cut at 23 characters** by the wrapper's own 24-byte copy in effGetParamDisplay, not by MPC. #130 adds `PARAM_TEXT_MAX` (48 in vst.json "defines" shows 47 characters) so a status readout can say a whole sentence; until it merges, text is cut at 23. MPC drew a 42-character readout whole (2026-10-01, Chordsmith).
 - **Seven tabs** show as five plus a ">" pager; page 2 shows "<" and the last five.
-- **Instruments-browser tiles** (verified 2026-10-01, Key 37, 3.9.1.2). Sounds > INSTRUMENTS draws a plugin as a 270x110 artwork tile when its plugin folder holds `Plugin Skins/browser_images/soundsmode.png` (`.jpg` is tried second); the page builder resolves every plugin in the plugin list to its folder (`<location>/Instruments/<folder>/Plugin Skins`, then `<location>/<folder>/Plugin Skins`) and looks there. The file is read when the page is drawn: no restart. Akai's own instruments map through a name table to firmware `soundsbrowser/sounds-<name>.png` instead (an earlier note here claimed no lookup happens for VSTs; wrong, the file was in the wrong place). Tapping the tile opens the plugin's preset page, which lists `<plugin folder>/Presets/*.xpl` (indexed at MPC startup: new files need a restart); with no presets the tap does nothing. An `.xpl` is `<pluginstate>` with the plugin's `<PLUGIN .../>` description, `<preset>Name</preset>` and a `<state>` holding a JUCE fxb chunk set (`CcnK`/`FBCh`, the uid, the wrapper's chunk) in JUCE's base64 variant (`<size>.` + 6-bit groups, low bits first); `tools/xpl.py` writes one with an empty chunk (the engine's defaults) and `gen_vst.py` ships it with the tile for a vst.json `"tile"`, `file=` using `%payload-path%` that install.sh fills in (whether MPC matches the preset by uid alone is untested). Stock DrumSynth folders also hold a 64x64 `browser_images/trackedit.png`; its use is unverified. Presets saved on the device go to `MPC Documents/Plugin Presets/Instruments/<folder>/`.
+- **Instruments-browser tiles** (verified 2026-10-01, Key 37, 3.9.1.2). Sounds > INSTRUMENTS draws a plugin as a 270x110 artwork tile when its plugin folder holds `Plugin Skins/browser_images/soundsmode.png` (`.jpg` is tried second); the page builder resolves every plugin in the plugin list to its folder (`<location>/Instruments/<folder>/Plugin Skins`, then `<location>/<folder>/Plugin Skins`) and looks there. The file is read when the page is drawn: no restart. Akai's own instruments map through a name table to firmware `soundsbrowser/sounds-<name>.png` instead (an earlier note here claimed no lookup happens for VSTs; wrong, the file was in the wrong place). Tapping the tile opens the plugin's preset page, which lists `<plugin folder>/Presets/*.xpl` (indexed at MPC startup: new files need a restart); with no presets the tap does nothing. An `.xpl` is `<pluginstate>` with the plugin's `<PLUGIN .../>` description, `<preset>Name</preset>` and a `<state>` holding a JUCE fxb chunk set (`CcnK`/`FBCh`, the uid, the wrapper's chunk) in JUCE's base64 variant (`<size>.` + 6-bit groups, low bits first); `tools/xpl.py` writes one with an empty chunk (the engine's defaults) and `gen_vst.py` ships it with the tile for a vst.json `"tile"`, `file=` using `%payload-path%` that install.sh fills in (whether MPC matches the preset by uid alone is untested). Stock DrumSynth folders also hold a 64x64 `browser_images/trackedit.png`: per the MPC Plugin SDK 1.2 (`docs/plugin-images.md`, read 2026-12-19, not yet device-checked here) it is the TRACK EDIT button's picture on the Main mode panel of a plugin track, drawn unscaled and centred in a 194x70 button; a vst.json `"browser_images"` folder ships it with the tile. Presets saved on the device go to `MPC Documents/Plugin Presets/Instruments/<folder>/`.
 - **Toggle and knob names** (MPC draws them from the param names) are a fixed 15-17 px and ignore `label_scale`, so a layout at 1.3 had small names under big values and a toggle's name overran its 120 px box. `scale_names=1` in layout.conf makes them 21 px × label_scale and grows the toggle box and its Q-Link bounds with them (checked on the device at 1.3); it is opt-in so no existing skin re-renders. (2026-10-24, offline only: `slider_v`/`slider_h` ignored it and kept 17/22 px names and values in a 130 px box; with `scale_names=1` they now follow `label_scale` like knobs, and are unchanged without it; `test_shadow_skin.py`.)
 
 ### 2026-10-04: a changed skin needs an MPC restart; skins are found by folder name (Key 37, MPC OS 3.9.1)
@@ -2133,6 +2133,8 @@ Fixes (offline-tested; not yet on a device): the manager's keys get the same 250
 - **Gotcha (device, our error):** a hand edit that removed only the first line of a four-line `<PLUGIN>` element from
   `KNOWNPLUGINS` made MPC crash at start (SEGV, restarts until systemd gave up). Edit the plugin list as whole elements, keep CRLF.
 - **Force:** no 3.10.1 image yet (board `ada2` is not in the Gen1 image's board list); the Force stays on the MPC.settings route.
+  *(Superseded 2026-12-11: the Force has had MPC OS 3.10.1 since November, with the same External Plugin Support switch; see
+  2026-11-11 and "2026-12-11: the Force runs MPC OS 3.10.1" below.)*
 
 ## 2026-11-02: MPC OS 3.10.1 draws the skin of an old Synths copy over the VST2 Plugins one (Live III, 3.10.1.6, device)
 
@@ -2319,6 +2321,7 @@ the Maschine engine does not compile (`dlfcn.h`). Details: docs/DESKTOP_VST3.md,
 The Gen1 3.10.1 image (`sme0`) bind-mounts `/sdcard` on `/media/az01-internal-sd` (the user's internal drive) and `/data` on
 `/media/az01-internal` (settings). So `VST2 Plugins` on a Gen1 internal drive is `/sdcard/VST2 Plugins/`; Gen2 is `/nvme/VST2 Plugins/`.
 Not yet seen on a Gen1 device running 3.10.1. The image's board list has no Force (`ada2`).
+*(Note 2026-12-11: the Force has its own 3.10.1 image, `Force-3.10.1-update.img`; see "2026-12-11: the Force runs MPC OS 3.10.1".)*
 
 ### 2026-11-03: Open: does Controller Mode show the internal drive on 3.10.1?
 - The Live III and Force manuals say Controller Mode (Computer Mode on the Force) gives the computer the SD card, USB and added SATA drives, not the internal drive; the Install page and the installer follow that. The owner will test on a Live III; if the internal drive shows and `VST2 Plugins` written there loads, make the card optional in both places.
@@ -3344,3 +3347,53 @@ so it was not taken further.
   no `VST2 Plugins` folder anywhere it warns instead of installing into a `Synths` folder silently.
 - Three releases installed that way had no `plugin.json` (DroneXXL 0.1.0, MPC Multihead Echo 1.0.3, Clif Tape 0.2.0); written with
   `vst2_migrate.sh --json`.
+
+## 2026-12-11: the Force runs MPC OS 3.10.1 (stale-claim correction; offline, from earlier entries and the code)
+- The 2026-10-31 line "Force: no 3.10.1 image yet" was true for the 3.10.1.6 beta only. The Force has its own 3.10.1 images
+  (3.10.1.8 pre-release and the final `Force-3.10.1-update.img`, `docs/MPC_MODES.md`), and its 3.10.1.12 `MPC` has the External
+  Plugin Support switch (2026-11-11, `Enhancements.VST2Support`). Forces running 3.10.1.12 are in the 2026-11-25 and 2026-11-27 entries (device).
+- **Not yet recorded:** a Force on 3.10.1 listing and loading a plugin from `<drive>/VST2 Plugins/`. Expected to work as on the MPCs
+  (same switch, same key); record it here once tried.
+- The desktop installer already treats a Force like an MPC (code read, not run on a Force): the Wi-Fi (SSH) install chooses
+  `VST2 Plugins` from the `Enhancements.VST2Support` key in `MPC.settings`, not from the model (`tools/desktop/job.go`), and the setup
+  guide gives a Force on 3.10.1 the same plan as an MPC (`tools/desktop/web/index.html`, `wzPlan`). Its README said the Force on
+  3.10.1 was not supported; that line was stale and is corrected.
+- So on 3.10.1 the Force can use the folder install too. The `MPC.settings` route (and the root installer) remains for MPC OS 2.x
+  to 3.10.0, MockbaMod, the MPC Sample, and any device with External Plugin Support off.
+
+## 2026-12-19: plugins from a vendor with an apostrophe failed to install (#1816; reported on an MPC Live Gen1, MPC OS 3.11.0; reproduced and fixed offline)
+- Reported (third party, MPC Live Gen1, MPC OS 3.11.0, Plugin Manager VST 2.5.3, target `VST2 Plugins`): DISTRUCTION 0.2.3,
+  FM1EXXL 0.1.13 and WEBSHRUB 0.1.8 (L'Cronx) stopped with `settings edit failed (entries: 0 by file, 1 by uid)` and rolled back.
+- Cause (reproduced offline with `InstallerTest`): `release.py` wrote the folder name into `plugin-meta.xml`'s `file=` with
+  `html.escape()`, so `L'Cronx` became `L&#x27;Cronx`. `install.sh` checks the edited `MPC.settings` with a plain-text
+  `grep -c "file=\"$FILE\""`, which never matches the escaped form. `catalog_check.py` unescaped `file=` before comparing it, so it
+  passed those zips.
+- Fix: `release.py` writes the folder name as it is (an apostrophe is legal inside a double-quoted XML attribute) and refuses `&`,
+  `<` and `"` in it (no catalog vendor has them); `catalog_check.py` compares the raw `file=`. Plugin Manager runs each zip's own
+  `install.sh`, so zips already published stay broken until rebuilt; the catalog check now fails them, which drops those versions
+  from the catalog (the builder reports a newest stable one as a problem).
+- Zips already published stay broken (Plugin Manager runs each zip's own `install.sh`), so `catalog_build.py` now lists a repaired
+  copy of them (offline): `catalog_check.repair_escaped_meta()` unescapes that one `file=` and its `SHA256SUMS` line, the workflow
+  hosts the copy in the `repaired-zips` release, and the version carries `repaired` and a warning (docs/CATALOG.md). The repaired zip
+  was installed offline with `InstallerTest`; not tried on a device.
+- Not checked on a device: that MPC loads an entry whose `file=` has a plain `'`. An older release written that way (DINXXL 1.0.0)
+  installs and is reported to work.
+
+## 2026-12-19: follow-up to #1816: a folder name with `&` (Found & Lost, GreasyCratez; offline)
+- After #1818 the first catalog build dropped Found & Lost v0.1.2 and v0.1.3 (#1831): their `file=` has `&amp;`, which my check
+  rejected, and the repair deliberately skips `&`. The error was mine: "no vendor uses & < \"" was checked on author names, not plugin or
+  folder names. Those zips could not install before either (`install.sh` grepped for a plain `&`; reproduced offline with `A&B`).
+- Fix: `install.sh` also accepts the path with `& < > "` escaped (`FILE_X`), `release.py` writes exactly that form (an apostrophe stays
+  plain), and `catalog_check.py` accepts it for a zip whose `install.sh` has `FILE_X`. Zips with `&amp;` and the older installer stay
+  refused (they cannot install, and a repair would need a new `install.sh`); the author rebuilds with a current `release.py`.
+- Same build (offline): #1818's repair listed 18 versions of 11 plugins, not the 3 in the report: every plugin with an apostrophe in its
+  folder name released since `html.escape()` was added had the problem.
+
+## 2026-12-23: desktop VST3 work found two wrapper bugs (offline only)
+- `wrapper/vst3_abi.h` here has interface IDs and error codes in the Linux layout on Windows too, so a Windows bundle from this repo's
+  `tools/build_vst3.sh` cannot load in a DAW. Fixed in mpc-vst-desktop, where the desktop build lives. Left as it is here because
+  mpc-vst-desktop's `vst3host/` includes this header and swaps the IDs itself.
+- An engine that answers an option parameter as a float ("2.0000", Maze Voice's Route) is read as option 0. `wrapper/vst2_wrap.c`
+  `str_to_norm()` has this on devices; not changed, since it could not be tried on one. Fixed in mpc-vst-desktop's `vst3_wrap.c`.
+- For that repo's SDK adapter: `mpc_engine_float()` in `wrapper/engine.h`; in vst.json a preset's `"program"` and `build.libs_windows`
+  (`tools/gen_vst.py`), and `"adapter": "sdk"` beside `"params"` (`tools/params.py`). Device builds are the same as before.

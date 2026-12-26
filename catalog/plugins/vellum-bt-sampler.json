@@ -1,0 +1,16 @@
+{
+  "id": "vellum-bt-sampler",
+  "name": "Vellum BlueTape",
+  "author": "Vellum",
+  "repo": "vellumfoundry/bluetape",
+  "kind": "instrument",
+  "license": "MIT",
+  "min_os": "3.10.1",
+  "summary": "Stream music from your phone to your MPC over Bluetooth. Grab samples, chop them to pads or slow down a loop to play along. Requires MPC OS 3.10.1+ and compatible Bluetooth hardware. Exports kits and WAVs to your drive.",
+  "style": "sampler-rompler",
+  "tags": ["streaming", "sampling", "chopping", "looper", "time-stretch", "recording"],
+  "screenshot": "https://raw.githubusercontent.com/vellumfoundry/bluetape/968cc7ccf48619cbf9aa6661864c2b0dc4f02db7/docs/img/speaker.png",
+  "homepage": "https://vellumfoundry.github.io/bluetape/",
+  "flags_reviewed": ["network"],
+  "asset_pattern": "*-mpc-armv7.zip"
+}

@@ -1,0 +1,22 @@
+{
+  "id": "mpc-remap-control-screen",
+  "name": "MPC Remap Control",
+  "author": "ABRACADABJA",
+  "repo": "benja0496-cmd/mpc-remap-control",
+  "kind": "instrument",
+  "style": "utility",
+  "tags": [
+    "controller",
+    "navigation",
+    "mixer",
+    "performance",
+    "live"
+  ],
+  "license": "MIT",
+  "summary": "Remap the MPC Live III front-panel buttons from its own screen: press LEARN and a button, then choose what a press, double press, long press or Shift + button does (views, mixer pages, tracks 1 to 64, effects, step modes, macros). English or French. No sound; needs MPC Remap Control Core. MPC Live III only.",
+  "depends": [
+    "mpc-remap-control>=1.6.0"
+  ],
+  "screenshot": "https://raw.githubusercontent.com/benja0496-cmd/mpc-remap-control/a2dd66f2bb896ebaad835a4f6b4307b5be6f4a13/images/mapping.png",
+  "asset_pattern": "MPC-Remap-Control-[0-9]*-mpc-aarch64.zip"
+}

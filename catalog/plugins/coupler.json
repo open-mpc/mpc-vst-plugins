@@ -1,0 +1,22 @@
+{
+  "id": "coupler",
+  "name": "Coupler",
+  "author": "deltaphoenix78",
+  "repo": "deltaphoenix78/Coupler",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Hosts two plugins on one track: a sequencer plugin plays a synth plugin through MIDI effects (chord, scale, arp, ratchet, delay), and its notes can be recorded as clips through Coupler's own MIDI port. Favorites show their own panels after an MPC restart. Writes one file outside its folder (VST2 Plugins/Coupler favorites.txt).",
+  "style": "utility",
+  "tags": [
+    "chain",
+    "sequencer",
+    "recording",
+    "clips",
+    "plugin-pages",
+    "favourites",
+    "q-links",
+    "presets"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/deltaphoenix78/Coupler/54bd1ab135e6de24c3ca3aefd346d7d62aeb0299/plugins/Coupler/screenshots/rack.png"
+}

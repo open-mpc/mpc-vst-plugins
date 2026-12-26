@@ -31,7 +31,8 @@ commit, the plugin's own repo, loads as an image, with a 320 px thumbnail of it 
 reads the image and a manufacturer name in its text (Roland, Korg, Akai, Moog, Novation, Boss, Yamaha and more, listed in
 `BRANDS`) is a `CHECK` row; without tesseract on the runner the row says OCR was skipped), the newest release's zips (SHA-256 against the PR text,
 `catalog_check.py --catalog` with the tools at current `main`, files that look like ROMs or samples, the licence text in the
-zip against `license`), a "Tested on" claim against `tested.json`, and the registry check on the PR's files. Read it first: a
+zip against `license`; since 2026-12-13 a newest release with no asset matching the pattern is a `FAIL` row, as `build` fails on it, and the
+zips checked are then those of the newest release that has them (#1577); a repo that answers under another name is a `CHECK` row), a "Tested on" claim against `tested.json`, and the registry check on the PR's files. Read it first: a
 `FAIL` or `CHECK` line is a point for the comment, a clean report still leaves the section at its end to you (names and
 branding, licence doubt, GPL source, trust fields, opening the screenshot: the thumbnail saves the click for a first look, but OCR
 reads text only, so a logo drawn as a picture and a name OCR misreads still need your eyes). It runs for a fork's PR without a maintainer
@@ -39,14 +40,17 @@ approving it (`pull_request_target`; it only reads the PR as data and never runs
 it never approves, and a release can change after it ran, so item 9's re-check before merging stays yours.
 
 The pre-check also raises the points that used to need a person's eye on the entry: a licence off the open list (with or without
-`source_available`), an `author` that is not the repo owner (item 8), ROM/EPROM/firmware-import wording (a maintainer call), and whether the
+`source_available`), ROM/EPROM/firmware-import wording (a maintainer call), and whether the
 README says bundled audio is original (item 13). When the releases API is not readable it falls back to the newest git tags and the public
 release page. A report with no findings, touching only plugin entries, labels the PR `precheck-clean`: a filter for the queue, not an approval.
 A report longer than a comment holds (a bulk edit of many entries) is cut, with a note; the whole report is in the precheck run's job
 summary (2026-12-07, after #1436's 466-entry report failed to post).
 Maintainer commands (write access, typed by a person; GitHub's filter rewrites them in a comment a bot or Claude writes): `/merge-check` (one
 PR) or `/merge-check all` (every `precheck-clean` PR) re-checks the current head; `/reply <key> [<key> ...]` posts canned text from
-`tools/catalog_reply.py` (`--list` shows the keys) and adds `waiting-on-author`.
+`tools/catalog_reply.py` (`--list` shows the keys) and adds `waiting-on-author`. A "changes requested" review adds the label too, and
+it comes off again once the author pushes or comments, or a later review approves: `catalog-pr-bot.yml` runs `catalog_pr_bot.py labels`
+hourly (not from a review event, whose token is read-only on a fork's PR; 2026-12-13). The queue filter `label:waiting-on-author` is therefore
+safe to use; `needs-maintainer` and `do-not-merge` PRs are never relabelled.
 
 ### A. Mechanics (tier 1 and 2)
 1. **CI is green.** The `build` check runs `tools/test_catalog.py` and the registry check. A red check is the author's to
@@ -97,8 +101,9 @@ PR) or `/merge-check all` (every `precheck-clean` PR) re-checks the current head
    when the licence is non-OSI or unclear (that goes to a maintainer: "Licence doubt"), or when the upstream author asks to
    be left out (a delisting request). The port's author still lists the upstream author in `author`, and the zip keeps
    their licence and notices (item 14).
-   `author` is the name the person wants shown on the card. It's a name, not a description of the port (#448). If it's a
-   real name or differs from the repo owner, confirm it with them, because it will be public (#74, #707, #893).
+   `author` is the name the person wants shown on the card. It's a name, not a description of the port (#448). It does not
+   have to match the repo owner (a developer or brand name differing from the GitHub account is normal), and the pre-check no
+   longer flags it. Ask only if it looks like another person's or company's name, or the PR author isn't tied to the repo.
 9. **A release exists:** the repo's latest release has an asset matching `asset_pattern` (for example
    `*-mpc-aarch64.zip`), built with `release.py` (it carries `mpc-plugin.json`). The scheduled catalog build validates it
    after merge; a release that fails shows as an issue on this repo, so a missing release just means the card stays empty.
@@ -158,6 +163,19 @@ PR) or `/merge-check all` (every `precheck-clean` PR) re-checks the current head
     entry and version. If the repo has several registry entries, each record needs `"id"`: a record without one counts
     for no entry (`catalog/README.md`, "Report what you tested on"). Check the file, not the PR text (#1041).
 
+## Quality bar and pace
+
+The catalog is open to anyone whose plugin fits the policy. These two rules keep it readable as it grows, and give every developer's work a chance to be seen. They apply to what is submitted, never to who submits it.
+
+**Quality bar (tier 2, with the checklist above).** Hold an entry, with a comment that names what is missing, when:
+- it is a variant of a sibling entry (a preset, a colour or a name apart) and would be better as a bank, a skin option or a collection;
+- it has no "tested on" note (list it as untested rather than refusing it), no pinned screenshot or no plain summary;
+- the same plugin is already listed under another name or developer, or it is a fork or port with the original not credited in the summary or README (item 14).
+
+**Pace.** At least 10 new plugins per developer are merged in any 7 days, oldest pull request first; merging more is fine when there is time to review them properly. It is a minimum, not a limit. The pre-check notes when a developer is already past 10 (counted by merge date; updates, moves of an existing entry and repo moves do not count).
+
+**Pre-check rows for the quality bar** (`tools/catalog_quality.py`, new entries only). It fails a new entry with no screenshot (addins excepted), or with the same name or screenshot URL as a listed one. It asks you to look at: a likely variant (same style and similar summary, or one name extending the same developer's other), a summary that reads as a helper for another plugin, and a missing `tested.json` record. It compares with `main`, not with other open pull requests, and does not compare binaries. Whether a plugin does something of its own is yours to decide.
+
 ## Hand it to a maintainer
 
 Don't approve, and don't reject either. Comment that you have asked a maintainer, add the `needs-maintainer` label, and
@@ -174,8 +192,31 @@ mention `@open-mpc/maintainers` with one line on why. Hand over when:
   The strings are exactly the keys of `RISKY_CALLS` in `tools/catalog_check.py` (spelled and cased as here, no others are accepted):
   `"network"`, `"runs programs"`, `"loads code at runtime"`, `"changes the system"`. List every category the pre-check names, e.g.
   `"flags_reviewed": ["network", "runs programs"]`. `tools/test_catalog.py` checks the pre-check's line against `catalog_check.py`.
-- **Alternative OS entries** (`catalog/alt_os.json`): always. Check the zip against the entry (stock binary hash check, no rootfs
+- **Controller script entries** (`catalog/controllers.json`): always a maintainer, one entry at a time. Download the zip and check it against the
+  entry: the sha256, one folder, a `.ini` with `device`, `script` and `scriptVersion` and no `checksum`, the `.lua` it names, the `script` name in
+  `install` matches and is not taken, the Lua is readable source (not obfuscated), no manufacturer artwork, and the device report is real.
+- **Alternative OS entries** (`catalog/device_apps.json`): always. Check the zip against the entry (stock binary hash check, no rootfs
   writes, `boot_skip`, `content` claims, bundled plugins) and that the device report is real, then hand over; a maintainer sets `flags_reviewed`.
+  An entry with `user_data.changes_stock_data: true` lists the `MPC.settings` values it changes in `user_data.mpc_settings`. Read the code that writes
+  them: it writes only the names listed, only while MPC is stopped, after a backup and in one replace, refuses a file it does not recognise, and
+  offers values MPC itself accepts (for a preference, those in MPC's Preferences menu). The PR says what uninstall leaves behind. Not for
+  the plugin list (`pluginList-*`) or `SynthContentLocations`: those are the installers'. Then a maintainer adds `mpc_settings_reviewed`
+  with exactly those names (issue #2046).
+- **Closed-source entries** (`catalog/closed/`, `CATALOG.md` "Free closed-source plugins"): always. The source and the licence text
+  are not reviewed, and there is no `flags_reviewed` step. An audit is separate from this review (`POLICY.md`, "Audits"). Check
+  these, then hand over:
+  - **Submitter:** the PR author owns the release repo or can write to it, or the owner has confirmed the entry there.
+  - **Track record** (`POLICY.md`, 2026-12-20): the developer has 2 or more entries in `catalog/plugins/`, or the PR links a plugin of
+    theirs released publicly 2 months or more ago, or a maintainer vouches in the PR. If none holds, count their entries in
+    `catalog/closed/`: none yet, the PR may add one; one or more, the oldest has been listed 30 days with no unresolved problem (open
+    bug issue, yank or security report), otherwise request changes. Entries listed before 2026-12-20 are not re-checked.
+  - **Contact:** issues are enabled on the release repo, or the entry's `homepage` gives one.
+  - **Branding:** no other company's names, logos or wordmarks in the plugin name, maker, skin or screenshot (the same rule as for any entry).
+    The pre-check does not read a closed entry: download the SDK zip and look at its skin.
+  - **It qualifies:** free to download and use; an instrument or effect (no addin, patch or OS); a public repo whose release carries
+    one `*-mpc-sdk.zip` (on a repo shared by several closed plugins, one per plugin, each matched only by its entry's `asset_pattern`)
+    and no installer of its own; no third-party firmware, ROMs or samples without the rights (OpenMPC hosts the
+    converted zip); CI green (it converts the release and runs `catalog_check.py`).
 - **Other sources listings** (`catalog/listings/`): always. Check that `tools/catalog_listings.py` passes, the shop page works and
   matches the listing (name, price, closed or source-available), the plugin is not built from GPL code without its source, there is no
   ROM, firmware or other company's branding, and for a paid listing the support contact and refund policy exist; then hand over

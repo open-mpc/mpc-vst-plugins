@@ -1,0 +1,21 @@
+{
+  "id": "vintage-games",
+  "name": "Vintage Games",
+  "author": "Nuxman",
+  "repo": "Nuxman2000/VintageGames",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Six arcade-style games to play between two beats: Scope Tennis, Break Beat Box alone or for two, Coast Run, Beat Belt and Pinball. Played with Q-Links, pads, touch strip or finger. Your hits trigger drums, a band and scratches, and the games run while your own sequence plays. Tested on the MPC Live III and One+.",
+  "style": "experimental",
+  "tags": [
+    "novelty",
+    "sfx",
+    "drums",
+    "scratch",
+    "q-links",
+    "touch",
+    "vintage"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/Nuxman2000/VintageGames/v3.9.1/images/start.png"
+}

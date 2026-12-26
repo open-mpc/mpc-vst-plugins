@@ -18,6 +18,7 @@ content folder and register it from a file inside it (Locrian's builds; verified
 <Vendor> - VST - <Name>/
   version.xml          identical to our skin's version.xml (<plugincontent>, identifier <vendor>.vst.<name>, version from vst.json `version`, e.g. 3.1.2.0)
   plugin-meta.xml      the plugin-list <PLUGIN .../> element, with file="%payload-path%/<Vendor> - VST - <Name>/<so>"
+                       (the folder name with only & < > " XML-escaped, an apostrophe plain: install.sh matches it as plain text or in that form)
   <name>.so            the plugin, inside the skin folder
   Plugin Skins/        the skin
   <extras>             any engine data, next to the .so (relative paths like `engine/` for MODULE_SUBDIR)
@@ -68,7 +69,7 @@ anywhere, engines must find their data next to it (`wrapper/plugin_dir.h`, `MODU
 Errors (exit 1): unsafe paths; missing required file; manifest missing a field or wrong schema; bad id/version;
 `param_compat` != major; arch neither armv7 nor aarch64; GLIBC above 2.36 (above 2.39 for aarch64; 2.33 to 2.36 on armv7 only warns, and the version is listed as MPC OS 3.x only); `.so` not ELF, or not the manifest's `arch`; a file missing from or wrong in `SHA256SUMS`;
 a plugin folder (`portable/<skin>/`) that is missing `version.xml`, `Plugin Skins/TUI.json`, `plugin-meta.xml`, the `.so` or
-an extra; a `plugin-meta.xml` whose `file=` is not `%payload-path%/<skin>/<so>` or whose `uid`/`name` disagree with the manifest;
+an extra; a `plugin-meta.xml` whose `file=` is not `%payload-path%/<skin>/<so>` as written (an XML-escaped folder name such as `L&#x27;Cronx` fails) or whose `uid`/`name` disagree with the manifest;
 an `os_compat` that is not `["2.x","3.x"]` or `["3.x"]`, or that claims 2.x when the check below does not confirm it;
 an unknown `layout`; with `--catalog`, no `source_repo` or `license`; with `--expect-id/--expect-repo`, a registry mismatch.
 Zips of the old layout (no `layout` field) are checked against their own rules (`payload/`, `plugin.xml`). `catalog_check.py` warns for each one ("old layout"); with `--require-portable` it is an error. The builder reports a problem (and `catalog_issues.py` opens an issue) when a plugin's **newest stable** release is of the old layout; older versions stay silent history. A PR that adds or changes a registry entry runs `catalog_build.py --require-portable <ids>`, so a new listing must already release the portable folder. The plugins those entries depend on are built
@@ -151,13 +152,28 @@ be fixed); only the newest tag missing it is reported. Builder checks and report
 no valid tag, script missing at the newest tag, and (loudly, `LICENCE RISK`) a GitHub release with a `*-mpc-armv7.zip` asset. A tag without a root
 `LICENSE`/`COPYING` file gets a version warning. There is no zip, so no `catalog_check.py`, sha256 or size.
 
+## Closed-source entry: `closed/<id>.json` and `catalog-closed.json` (2026-12-12, offline: unit tests)
+The entry is a registry entry with `"source": "closed"`, a `LicenseRef-...` licence, `"min_os": "3.10.1"` and `kind` `instrument`
+or `effect` (rules and how to submit: `CATALOG.md`, "Free closed-source plugins"). Its optional `asset_pattern` names its Akai SDK
+zip (it must end in `-mpc-sdk.zip`) and is required on every closed entry of a repo that several closed entries share (2026-12-16).
+`catalog-closed.json` sits beside `catalog.json`
+and has the same shape (`schema`, `generated`, `attribution`, `bar`, `plugins`; no `collections`). Differences:
+- every plugin has `"source": "closed"`, and so does the `mpc-plugin.json` inside each converted zip (`release.py --closed-source`),
+  which is how a client recognises one that is installed;
+- every version has `flags`: a list, possibly empty, of `"network"`, `"runs programs"`, `"loads code at runtime"` and
+  `"changes the system"` (in `catalog.json`, `flags` is only present when something was found, and is a per-file object).
+
+Clients that show no "Closed source" mark and no install warning must not read it. `catalog.json`, `catalog.tsv` and `feed.xml`
+never carry these plugins.
+
 ## `catalog.json` (generated)
 `{"schema": 1, "generated": <ISO time>, "attribution": {"source", "url", "license", "license_url", "text"}, "plugins": [ <registry fields> + "versions": [ <record>, ... ], "latest",
 "latest_beta", "downloads", "updated", "tier", "verified_on", "bar_missing", "featured", "maintenance"? ]}`, versions
 newest first. `attribution` (2026-11-23) is the credit line and licence of the compilation (`catalog/LICENSE-DATA.md`); readers ignore it, and
 installers and managers are unaffected. `feed.xml` and the per-plugin feeds carry the same text in `<rights>`. A record is what `catalog_check.py --json` prints (`version`, `size`, `sha256` of the zip,
 `param_compat`, `max_glibc`, `os_compat`, `os_compat_why`, `cpu`, `defer`, `requires`, `manifest`, and for an addin `hooks`) plus `url`, `date`, `channel` (`stable`|`beta`), `notes`, `yanked`
-and `tested` (`[{device, firmware, date}]`), added by the builder. `tier` is `verified`|`listed`|`experimental`; `verified_on`
+and `tested` (`[{device, firmware, date}]`), added by the builder; `repaired` (`{url, reason}`, optional, 2026-12-19) means `url`/`sha256` are the
+catalog's repaired copy of the author's zip at `repaired.url` (docs/CATALOG.md): clients treat it like any other version. `tier` is `verified`|`listed`|`experimental`; `verified_on`
 (`[]`, or `gen1`, `gen2` and/or `sample`) says which devices the newest stable release was tested on: a `tested` device naming the MPC
 Sample is `sample` and one naming Gen2 is `gen2` (both only on a version with an aarch64 build), any other is `gen1`. `devices` (optional,
 from the registry) lists the only devices the plugin is for (`"mpc-sample"`); clients must not offer it on others. `min_os` (optional,
@@ -266,15 +282,15 @@ zip uses `layout: "addin"`:
   The catalog page's popup, "Copy link" button and card links point at these pages. Not part of `catalog.json`, `catalog.tsv` or any installer.
 
 ## Companion apps (`catalog/apps.json`)
-Desktop tools that work with a standalone MPC but are not plugins. Not part of `catalog.json`, `catalog.tsv` or any installer: the site
-shows them on its Companion apps tab, and `apps.json` is published next to `catalog.json`. Checked by `tools/app_check.py` (the site build
+Desktop and phone apps that work with a standalone MPC but are not plugins. Not part of `catalog.json`, `catalog.tsv` or any installer: the site
+shows them on its Companion apps tab (named Desktop apps until 2026-12-19), and `apps.json` is published next to `catalog.json`. Checked by `tools/app_check.py` (the site build
 refuses an invalid file). `{"schema": 1, "apps": [...]}`, each app:
 
 | field | |
 |---|---|
 | `id`, `title`, `summary`, `author`, `license`, `repo` | required; `id` is lowercase words joined by hyphens, `repo` is `owner/name` |
 | `release` | required https URL of the release page |
-| `platforms` | required, from `macos`, `windows`, `linux` |
+| `platforms` | required, from `macos`, `windows`, `linux`, `android`, `ios` (`android` and `ios`: a phone or tablet app, 2026-12-19) |
 | `release` | https URL of the release page; optional when `assets` is given (then set from the release) |
 | `assets` | optional rules `{platform, label, pattern}` (`pattern` is an fnmatch over asset names); `tools/app_resolve.py` reads them against the newest stable release (no drafts or prereleases) and fills `downloads`, `version` and `release` |
 | `downloads` | optional list of `{platform, label, url, sha256}`, `platform` one of the app's, `url` https, `sha256` 64 lowercase hex. Written by `app_resolve.py`; when there are no `assets`, or the release can't be read, the pinned list in the file is used |
@@ -283,11 +299,32 @@ refuses an invalid file). `{"schema": 1, "apps": [...]}`, each app:
 
 `tools/app_resolve.py` runs in the Catalog build workflow (nightly, on pushes to `main` touching the catalog, and by hand) and writes `catalog/dist/apps.json`, which `catalog_site.py` prefers over `catalog/apps.json`. The sha256 is the asset's GitHub `digest`, else its line in a `SHA256SUMS` asset of the same release; an asset with neither is left out and reported. A failed read keeps the pinned `downloads`, so a bad night does not blank a card. A new release therefore appears on the next build, with no PR to this repo.
 
-## Alternative OS (`catalog/alt_os.json`) (2026-11-22, offline: unit tests and a headless-browser check of the tab)
+## Controller scripts (`catalog/controllers.json`) (2026-12-22, offline: unit tests; no site tab yet)
+MIDI controller scripts for the standalone MPCs and Force on MPC OS 3.11 and later (Akai's scripting interface: a `.ini` file and the sandboxed
+Lua script it names). A section of its own, not plugins and not the Apps shelf: `{"schema": 1, "controllers": [...]}`, published next to
+`catalog.json`, checked by `tools/controllers_check.py` (CI), pinned by hand like the Apps shelf (a new release is a PR, so a maintainer sees each).
+
+| field | |
+|---|---|
+| `id`, `title`, `summary`, `author`, `license`, `repo`, `release`, `version` | required, as for the Apps shelf |
+| `works_with` | required: the controllers it is for, named as its `.ini` `device` line names them (the Manager shows them and matches them to a connected port) |
+| `download` | required: `{url (https), sha256}` of the release zip, which holds one folder |
+| `install` | required: `{"type": "controller", "folder": <the one folder in the zip>, "script": <the .lua name without .lua>, "min_os": "3.11"}`. The Manager copies the folder to `Devices/<folder>/` in `MPC Documents` (`Force Documents` on a Force) on the internal drive. `script` is unique across the list because MPC loads only one script of a base name |
+| `tested` | required: a report from a real device for the listed version: `by`, `date`, `version`, `firmware` (the MPC OS), `device` (the MPC model), `controller` (the hardware used) and `covered` with `install`, `normal-use` and `uninstall` |
+| `content` | `source_complete` and `no_manufacturer_branding` true |
+| `screenshot`, `docs`, `models` | optional (`models`: the standalone models it was made for) |
+
+The zip must hold exactly one folder with a `.ini` whose `[info]` has `device`, `script` and `scriptVersion`, and the `.lua` it names, and no
+`checksum` line (that is for Akai's official scripts). The Manager checks the file names before it unpacks anything, as for launcher apps. A script
+runs in MPC's sandboxed Lua (`base`, `string`, `table`, `math`: no files, network or programs), so there are no risk flags. **What the person must know:**
+MPC skips a script without a valid checksum unless the **UNVERIFIED CONTROLLER SCRIPTS** enhancement is on, and rescans only at start or when
+that enhancement is turned off and on; the Manager says both after an install. Uninstall deletes the folder.
+
+## Alternative OS (`catalog/device_apps.json`) (2026-11-22, offline: unit tests and a headless-browser check of the tab)
 Standalone apps that replace the stock MPC app at boot, for the MPC Sample (issue #958) or for the standalone MPCs and Force. Not plugins,
-not part of `catalog.json`, `catalog.tsv` or any installer. The site shows them on one tab that follows the device switch: **Alt OS**
-(entries with `device` `mpc`) under MPC / Force, **MPC Sample OS** (`device` `mpc-sample`) under MPC Sample. `alt_os.json` is published
-next to `catalog.json`. Checked by `tools/alt_os_check.py` (CI, and the site build refuses an invalid file). Pinned by hand: there is no
+not part of `catalog.json`, `catalog.tsv` or any installer. The site shows them on one tab that follows the device switch: **Apps**
+(entries with `device` `mpc`) under MPC / Force, **MPC Sample OS** (`device` `mpc-sample`) under MPC Sample. `device_apps.json` is published
+next to `catalog.json`. Checked by `tools/device_apps_check.py` (CI, and the site build refuses an invalid file). Pinned by hand: there is no
 resolver, so a new release is a PR. `{"schema": 1, "systems": [...]}`, each system:
 
 | field | |
@@ -301,11 +338,30 @@ resolver, so a new release is a PR. `{"schema": 1, "systems": [...]}`, each syst
 | `tested` | required device reports `[{by, date, version, firmware, covered}]`; `firmware` is one of `stock_firmware`, `device` (required for `mpc`) one of `models`, and at least one report for the listed `version` must cover all of `first-boot`, `normal-use`, `return-to-stock`, `uninstall` |
 | `footprint` | required `{rootfs_writes: false, without_media: "stock", uninstall}`: runs from its card or drive and RAM, booting without it gives the stock device, `uninstall` says how (deleting one folder) |
 | `boot_skip` | required: how to skip it at boot without pulling the card (the stock autorun prompt, or a documented button hold) |
-| `user_data` | required `{changes_stock_data: false, writes_outside: [paths]}`: the stock app's projects, samples and settings are untouched; anything written outside its own folder is listed |
+| `user_data` | required `{changes_stock_data, writes_outside: [paths]}`: the stock app's projects and samples are untouched, and anything written outside its own folder is listed. `changes_stock_data` is `false` when it leaves MPC's settings alone too, or `true` when it changes named values in `MPC.settings`, each listed in `mpc_settings` (below) |
+| `user_data.mpc_settings` | required with `changes_stock_data: true`, not allowed with `false`: `[{name, purpose}]`, every `MPC.settings` value it changes, `name` as in the file (`<VALUE name="...">`, e.g. `TUI.Screensaver.Timeout`), each once, `purpose` one line on why. It changes these and no other stock data (2026-12-26, issue #2046, offline: unit tests) |
+| `mpc_settings_reviewed` | required with `mpc_settings`: `{by, date, settings}`, a maintainer's login and exactly the names listed. A new or changed name needs a new review. The card shows the list with a "Changes MPC settings" warning and who reviewed it |
 | `content` | required `{source_complete, third_party_cleared, no_manufacturer_branding}`, all `true`: source for everything it runs (kernel modules included), no third-party banks, samples, ROMs or firmware without permission, no manufacturer branding (principle 6). The reviewer checks these against the zip |
 | `bundled_plugins` | optional `[{id, version, sha256}]`: catalog plugins it ships, unchanged upstream release zips pinned by hash; `id` must exist in `catalog/plugins/` |
 | `flags` | required `{root, kernel_modules, usb_gadget}` (booleans) and `network` (`[{port, auth, purpose}]`, `[]` for none) |
 | `flags_reviewed` | required when any flag is set: `{by, date, flags}`, a maintainer's login and exactly the flags set. Shown on the card with the flags |
+
+### Launcher apps: `"kind": "tool"` (2026-12-22, offline: unit tests of the checker, the build and the card)
+An entry that runs beside the stock app instead of taking its place (the first is the Plugin Manager's own launcher app, MPC OS 3.11 and later),
+set apart from an alternative OS (`"kind": "os"`, the default) because it replaces nothing. Same file, same tab, same pinned release and reviewed flags. The
+differences, checked by `tools/device_apps_check.py`:
+
+| field | |
+|---|---|
+| `kind` | `"tool"` |
+| `install` | required: `{"type": "launcher", "folder": "<id>", "min_os": "3.11"}`. `download` is a zip holding exactly that one folder (with its `launcher.json`); the Plugin Manager checks the sha256, then copies the folder into `Launchers/` on the internal drive. `install.conflicts` (optional) lists add-in ids that must be removed first: the Plugin Manager refuses to install while `/data/mpc-addins/<id>` exists (an app that replaces an add-in, such as the Plugin Manager's own, would otherwise load two libraries). Only a tool has `install`: an alternative OS is listed and never installed |
+| `uninstall` | required: how to remove it (deleting the folder from `Launchers/`, and anything else it installed) |
+| `stock_firmware`, `boot_skip`, `footprint` | not allowed: they describe taking the stock app's place |
+| `tested` | each report needs `by`, `date`, `version`, `firmware` (the MPC OS version tested, free text) and `device`; at least one for the listed `version` must cover `first-run`, `normal-use` and `uninstall` |
+| `user_data`, `content`, `flags`, `flags_reviewed`, `mpc_settings_reviewed` | as for an alternative OS. A tool that installs anything outside its own folder (a library into the preload, a patch) lists it in `user_data.writes_outside` and sets the matching flags, which a maintainer reviews. A tool that changes MPC settings (an app that sets MPC's screen timeout, issue #2046) lists each in `user_data.mpc_settings`, which a maintainer reviews in `mpc_settings_reviewed` |
+
+The site draws a tool as a "Launcher app" card (needs MPC OS x or later, tested on MPC OS y). The catalog and the site install nothing; the
+Plugin Manager does, and only an entry with `install`.
 
 ## Other sources (`catalog/listings/<id>.json`) (2026-11-23, offline: unit tests and a headless-browser check)
 Closed-source or paid plugins that their developers host and sell themselves: link-only cards on the site's Other sources section

@@ -10,6 +10,7 @@ used to do by hand for each added or changed entry in catalog/plugins/:
   - the screenshot: a raw.githubusercontent.com URL pinned to a tag or commit, in the plugin's own repo, that loads as an image;
   - the newest release's zips: SHA-256, `catalog_check.py --catalog` (errors and warnings, run with these tools), files that
     look like ROMs or samples, the licence text in the zip against `license`;
+    a newest release with no asset matching the pattern is a FAIL (the build judges it), and the repo's new name after a rename a CHECK;
   - a thumbnail of the screenshot (the pinned raw URL as an <img>, GitHub's image proxy fetches it) and an OCR pass over it
     (tesseract when installed, else skipped with a note): manufacturer names in the image text are a CHECK row. Logos drawn as
     pictures are not read by OCR, so the "open it" point for a person stays;
@@ -39,6 +40,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import catalog_build  # noqa: E402
 import catalog_check  # noqa: E402
+import catalog_quality as quality  # noqa: E402
 import tag_map  # noqa: E402
 
 MARK = "<!-- catalog-precheck -->"
@@ -360,8 +362,8 @@ ORIGINAL_SAMPLES = re.compile(r"synthesi[sz]ed|made from code|generated (by|from
 
 
 def judgement_rows(e):
-    """What used to need a person's eye on the entry itself: a licence outside the open list, an author that is not the repo
-    owner, and hardware-emulation or ROM-import wording (docs/CATALOG_REVIEW.md items 8, 12 and "Hand it to a maintainer")."""
+    """What used to need a person's eye on the entry itself: a licence outside the open list, and hardware-emulation or
+    ROM-import wording (docs/CATALOG_REVIEW.md item 12 and "Hand it to a maintainer")."""
     rows = []
     lic = e.get("license", "")
     if lic and not catalog_build.is_open_license(lic):
@@ -370,11 +372,6 @@ def judgement_rows(e):
                          "confirms (docs/POLICY.md)" % lic))
         else:
             rows.append((CHECK, "licence `%s` is not on the open list and the entry is not `source_available`: a maintainer decides" % lic))
-    owner = e["repo"].split("/")[0].lower()
-    norm = lambda t: re.sub(r"[^a-z0-9]", "", t.lower())
-    author = (e.get("author") or "").strip()
-    if author and norm(author) and norm(owner) and norm(author) not in norm(owner) and norm(owner) not in norm(author):
-        rows.append((CHECK, "`author` is \"%s\" but the repo owner is `%s`: confirm the name with them, it is shown publicly (item 8)" % (author, owner)))
     text = " ".join([e.get("summary", ""), " ".join(t for t in e.get("tags", []) if isinstance(t, str))])
     m = HW_HINTS.search(text)
     if m:
@@ -453,13 +450,48 @@ def newest_release(gh, e):
     return None, []
 
 
-def release_rows(e, gh, work, body_hashes):
+def unmatched_newest(e, releases, rel, shared=False):
+    """The newest published release when `catalog_build.py --require-portable` fails on it for having no asset that matches the
+    entry's pattern, else None. `rel` is the release newest_release() picked: an older one, when the newest has no such asset.
+    The same rule as catalog_build.build(): a repo with several entries, and a tag with another prefix than the releases that do
+    carry the asset ("desktop-v0.5.2" next to "v1.0.0"), are another product's release and not a failure (#1577: FAKE5 passed
+    here on v1.8.0 while the build failed on v1.10.5, which had only desktop zips)."""
+    pat = e.get("asset_pattern", catalog_build.ZIP_PATTERN)
+    live = [r for r in releases if not r.get("draft")]
+    newest = max(live, key=lambda r: r.get("published_at") or "", default=None)
+    if newest is None or rel is None or newest is rel or newest.get("tag_name") == rel.get("tag_name"):
+        return None
+    names = [a.get("name", "") for a in newest.get("assets", [])]
+    if any(fnmatch.fnmatch(n, pat) for n in names):
+        return None
+    if "asset_pattern" not in e:
+        return None if any(n.endswith("-mpc-sdk.zip") for n in names) else newest   # an SDK zip is converted by the catalog
+    own = {catalog_build.tag_prefix(r.get("tag_name")) for r in live
+           if any(fnmatch.fnmatch(a.get("name", ""), pat) for a in r.get("assets", []))}
+    return None if shared or catalog_build.tag_prefix(newest.get("tag_name")) not in own else newest
+
+
+def renamed_repo(e, rel):
+    """The name the API answered under when it is not the entry's "repo" (a renamed repo is redirected), else None."""
+    m = re.search(r"/repos/([^/]+/[^/]+)/releases/", (rel or {}).get("url") or "")
+    return m.group(1) if m and m.group(1).lower() != e["repo"].lower() else None
+
+
+def release_rows(e, gh, work, body_hashes, shared=False):
     rows = []
     if e.get("distribution", "release") != "release":
         return [(NOTE, "distribution `%s`: no release zip to download (build steps are checked by a person)" % e["distribution"])]
     via_page = False
     try:
         rel, assets = newest_release(gh, e)
+        skipped = unmatched_newest(e, gh.list_releases(e["repo"]), rel, shared)
+        if skipped:
+            rows.append((FAIL, "the newest release `%s` has no asset matching `%s`%s: the catalog build judges the newest release, so "
+                               "`build` fails until it carries the MPC zips. `%s` below is the newest release that has them"
+                         % (skipped.get("tag_name"), e.get("asset_pattern", catalog_build.ZIP_PATTERN),
+                            catalog_build.asset_hint(e, skipped), rel.get("tag_name"))))
+        elif renamed_repo(e, rel):
+            rows.append((CHECK, 'the repo now answers as `%s`: update "repo" (a release built there names it as `source_repo`)' % renamed_repo(e, rel)))
     except Exception as ex:
         try:
             rel, assets = fallback_release(e)
@@ -597,7 +629,35 @@ def vocab_change(old_text, new_text):
     return ("; ".join(bits) or "no tag change") + " (check a new tag isn't a spelling of one already there)"
 
 
-def precheck_entry(e, old, gh, work, probe, head, body_hashes=None, release_checks=True, fetch=None, ocr=None):
+def quality_rows(e, others, recent):
+    """A new entry against the quality bar. others: main's entries; recent: those added in the last 7 days.
+    -> (rows, thumbnails of the look-alikes)."""
+    rows, thumbs = [], []
+    if not e.get("screenshot") and e.get("kind") != "addin":
+        rows.append((FAIL, "a new entry needs a pinned `screenshot` (Quality bar)"))
+    dup = quality.duplicates(e, others)
+    for o, what in dup:
+        rows.append((FAIL, "the same %s as `%s` (%s), which is already listed" % (what, o.get("id"), o.get("author", "?"))))
+    seen = {o.get("id") for o, _ in dup}
+    for o, why in quality.lookalikes(e, others):
+        if o.get("id") in seen:
+            continue
+        rows.append((CHECK, "may be a variant of `%s` (%s): %s. Does it do something of its own? Compare the screenshots"
+                     % (o.get("id"), o.get("author", "?"), why)))
+        md = thumbnail_md(o.get("screenshot"))
+        if md:
+            thumbs.append("`%s`, already listed:\n\n%s" % (o.get("id"), md))
+    if quality.is_helper(e):
+        rows.append((CHECK, "the summary reads as a helper for another plugin: can it go in that plugin's entry, or a collection?"))
+    n = quality.pace_count(e.get("author"), recent)
+    if n >= quality.WEEKLY_FLOOR:
+        rows.append((NOTE, "%d new plugins by %s were merged in the last 7 days. %d a week is the minimum, not a limit: merge this one "
+                     "when there is time to review it" % (n, e.get("author", "?"), quality.WEEKLY_FLOOR)))
+    return rows, thumbs
+
+
+def precheck_entry(e, old, gh, work, probe, head, body_hashes=None, release_checks=True, fetch=None, ocr=None,
+                   others=(), recent=()):
     """{id, name, tier, why, rows} for one added or changed registry entry."""
     tier, why = tier_of_change(old, e)
     rows = removed_trust_rows(old, e)
@@ -618,6 +678,13 @@ def precheck_entry(e, old, gh, work, probe, head, body_hashes=None, release_chec
         except Exception:
             tags = None
     shot_rows = screenshot_rows(e, tags, probe, own)
+    if old is None:
+        q_rows, q_thumbs = quality_rows(e, others, recent)
+        rows += q_rows
+        if any(l == FAIL and t.startswith("a new entry needs") for l, t in q_rows):
+            shot_rows = []
+    else:
+        q_thumbs = []
     rows += shot_rows
     thumb = ""
     if any(l == PASS and t.startswith("screenshot loads") for l, t in shot_rows):
@@ -627,15 +694,26 @@ def precheck_entry(e, old, gh, work, probe, head, body_hashes=None, release_chec
     if old is not None and tier == 1:
         rows.append((NOTE, "tier 1 update: the release is not re-checked"))
     elif release_checks:
-        rows += release_rows(e, gh, work, body_hashes)
+        try:
+            shared = repo_entry_count(head, e["repo"]) > 1
+        except Exception:
+            shared = False
+        rows += release_rows(e, gh, work, body_hashes, shared)
     else:
         rows.append((CHECK, "release not downloaded here (limit of %d entries per run): check it by hand" % MAX_RELEASE_CHECKS))
     try:
         records = gh.tested(e["repo"])
     except Exception:
         records = []
-    rows += tested_rows(e, records, repo_entry_count(head, e["repo"]))
-    return {"id": e["id"], "name": e.get("name", e["id"]), "tier": tier, "why": why, "rows": rows, "thumb": thumb,
+    t_rows = tested_rows(e, records, repo_entry_count(head, e["repo"]))
+    mine = [r for r in records if isinstance(r, dict) and r.get("id", e["id"]) == e["id"]]
+    if old is None and not mine and not any(l == CHECK for l, _ in t_rows):
+        t_rows.append((CHECK, "no `tested.json` record: which device and MPC OS was it tried on? It lists as untested without one"))
+    elif old is None and mine:
+        t_rows.append((NOTE, "test record(s): %s" % "; ".join(
+            "%s, MPC OS %s, %s" % (str(r.get("device", "?"))[:40], str(r.get("firmware", "?"))[:20], str(r.get("date", "?"))[:10]) for r in mine[:3])))
+    rows += t_rows
+    return {"id": e["id"], "name": e.get("name", e["id"]), "tier": tier, "why": why, "rows": rows, "thumb": "\n\n".join([t for t in [thumb] + q_thumbs if t]),
             "license": e.get("license", ""), "author": e.get("author", "")}
 
 
@@ -649,6 +727,19 @@ def load_entry(ref, path):
     except ValueError:
         return None
     return v if isinstance(v, dict) else None
+
+
+def main_entries(ref, paths=None):
+    """The entries under catalog/plugins and catalog/closed at ref (or just those in paths that still exist there)."""
+    if paths is None:
+        paths = (git("ls-tree", "-r", "--name-only", ref, "--", "catalog/plugins", "catalog/closed") or "").splitlines()
+    out = []
+    for path in paths:
+        if quality.ENTRY.fullmatch(path):
+            e = load_entry(ref, path)
+            if e is not None:
+                out.append(e)
+    return out
 
 
 def render(results, registry_log, nonplugin):
@@ -700,6 +791,7 @@ def main():
     ap.add_argument("--head", required=True)
     ap.add_argument("--out", default="-")
     ap.add_argument("--full", default=None, help="also write the whole, uncut report here (the comment in --out is cut to fit)")
+    ap.add_argument("--main", default=None, help="the ref new entries are compared with and the weekly limit counted on (default: BASE)")
     ap.add_argument("--body", help="the PR description (SHA-256s in it are compared with the zips)")
     ap.add_argument("--registry-check", action="store_true", help="also run catalog_build.py --check-registry on the PR's catalog/ files")
     a = ap.parse_args()
@@ -710,6 +802,13 @@ def main():
             body_hashes = set(SHA.findall(f.read().lower()))
     results, nonplugin, work = [], [], tempfile.mkdtemp(prefix="precheck-")
     checks = 0
+    now = a.main or a.base
+    others = main_entries(now)
+    try:
+        recent = main_entries(now, quality.recently_added(now))
+    except (OSError, subprocess.CalledProcessError) as ex:
+        recent = []
+        nonplugin.append("the developer's merges this week were not counted (%s)" % type(ex).__name__)
     for status, path in diff_files(a.base, a.head):
         if status == "D":
             nonplugin.append("deletes `%s`" % path)
@@ -724,11 +823,14 @@ def main():
             allowed = needs and checks < MAX_RELEASE_CHECKS
             checks += 1 if needs else 0
             results.append(precheck_entry(e, old, gh, work, http_probe, a.head, body_hashes, release_checks=allowed,
-                                             fetch=http_fetch, ocr=tesseract_ocr))
+                                             fetch=http_fetch, ocr=tesseract_ocr,
+                                             others=others, recent=recent))
+        elif path.startswith("catalog/closed/"):
+            nonplugin.append("`%s`: a closed-source entry. A maintainer checks its branding and that it qualifies (docs/CATALOG_REVIEW.md)" % path)
         elif path.startswith("catalog/collections/"):
             nonplugin.append("collection `%s` (a new or changed collection is a maintainer decision)" % os.path.basename(path))
-        elif path.startswith("catalog/listings/") or path == "catalog/alt_os.json":
-            nonplugin.append("`%s` (Other sources and Alt OS entries always go to a maintainer)" % path)
+        elif path.startswith("catalog/listings/") or path in ("catalog/device_apps.json", "catalog/controllers.json"):
+            nonplugin.append("`%s` (Other sources, Apps and Controllers entries always go to a maintainer)" % path)
         elif path == "catalog/tags.json":
             nonplugin.append("`catalog/tags.json`: %s" % vocab_change(read_blob(a.base, path), read_blob(a.head, path)))
         elif os.path.basename(path) in TRUST_FILES and path.startswith("catalog/"):
@@ -740,13 +842,13 @@ def main():
     log = registry_check(a.head) if a.registry_check else ""
     report = render(results, log, nonplugin)
     if a.full:   # the whole report, for the run's job summary (a comment has a size limit)
-        with open(a.full, "w") as f:
+        with open(a.full, "w", encoding="utf-8") as f:
             f.write(report)
     report = fit_comment(report)
     if a.out == "-":
         sys.stdout.write(report)
     else:
-        with open(a.out, "w") as f:
+        with open(a.out, "w", encoding="utf-8") as f:
             f.write(report)
 
 

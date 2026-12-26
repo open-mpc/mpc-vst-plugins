@@ -168,6 +168,132 @@
           "pattern": "Live-Remote-*.dmg"
         }
       ]
+    },
+    {
+      "id": "mpc-virtual-controller",
+      "title": "MPC Virtual Controller",
+      "summary": "Windows desktop remote for an MPC on your network: embeds the MPC's live touchscreen, lets you click the hardware buttons and drag the Q-Link knobs and data dial, and mirrors pads and button LEDs while the MPC keeps running standalone. 5 panel skins and a widescreen Expander layout; standalone exe (no Python). Requires root SSH and the mpc-addin-remote add-in on the MPC.",
+      "author": "Leirrhea",
+      "screenshot": "https://raw.githubusercontent.com/leirrhea/mpc-virtual-controller/v1.0.0/screenshots/controller-square.png",
+      "license": "MIT",
+      "repo": "leirrhea/mpc-virtual-controller",
+      "release": "https://github.com/leirrhea/mpc-virtual-controller/releases/tag/v1.0.0",
+      "version": "1.0.0",
+      "platforms": [
+        "windows"
+      ],
+      "needs": [
+        "Windows 10/11 x64 with OpenSSH ssh.exe and scp.exe in PATH",
+        "Root SSH on the MPC (passwordless key auth recommended)",
+        "The mpc-addin-remote add-in running on the MPC (127.0.0.1:6720)"
+      ],
+      "tested": {
+        "device": "MPC One+ (Gen1)",
+        "os": "MPC OS 3.11.0.12"
+      },
+      "assets": [
+        {
+          "platform": "windows",
+          "label": "Windows (x64, zip)",
+          "pattern": "MPC-Virtual-Controller-*-win64.zip"
+        }
+      ]
+    },
+    {
+      "id": "force-virtual-controller",
+      "title": "Force Virtual Controller",
+      "summary": "Windows desktop remote for an Akai Force or Force 2 on your network: the Force's whole top panel with its live screen in the middle. Click or touch every button, pad, Q-Link, the data dial and the crossfader (multitouch, pads held while the finger is down); lights, pad colours and Q-Link displays come back from the Force. Full machine, Expander, Big screen and All buttons views; plays the Force's sound on the PC and records an MP4 with it (ffmpeg included). Works on a stock Force with no other add-in: it asks first, installs its own add-in once with the Open MPC add-in installer (MPC restarts one time) and can remove it from Settings. Force version of Leirrhea's MPC Virtual Controller, using a modified copy of jacob-sabella's mpc-addin-remote.",
+      "author": "L'Cronx",
+      "screenshot": "https://raw.githubusercontent.com/sunskiefer/mpc-virtual-controller/force-v1.0.4/screenshots/force-full-machine.png",
+      "license": "MIT",
+      "repo": "sunskiefer/mpc-virtual-controller",
+      "release": "https://github.com/sunskiefer/mpc-virtual-controller/releases/tag/force-v1.0.4",
+      "version": "1.0.4",
+      "platforms": [
+        "windows"
+      ],
+      "needs": [
+        "Windows 10/11 x64 with OpenSSH ssh.exe and scp.exe in PATH",
+        "Root SSH on the Force with key login",
+        "For the fast screen picture and sound: Akai's Remote Screen on the Force (with Share Audio) and its password"
+      ],
+      "tested": {
+        "device": "Akai Force and Force 2",
+        "os": "MPC OS 3.11 (stock Force, 1.0.4), MPC OS 3.9.1 with MockbaMod (0.1.4) and MPC OS 3.11 Gen2 (0.1.24)"
+      },
+      "assets": [
+        {
+          "platform": "windows",
+          "label": "Windows (x64, zip)",
+          "pattern": "Force-Virtual-Controller-*-win64.zip"
+        }
+      ]
+    },
+    {
+      "id": "axis",
+      "title": "AXiS",
+      "summary": "Android app that turns the phone's movement (tilt, twist, shake, compass) into MIDI for the MPC or Force, with on-screen faders, knobs and pads. Connects over Bluetooth MIDI with nothing installed on the MPC. An optional Wi-Fi receiver for the MPC is on the GitHub release. Closed source.",
+      "author": "L'Cronx",
+      "screenshot": "https://raw.githubusercontent.com/sunskiefer/AXiS/v0.1.15/img/catalog.png",
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "repo": "sunskiefer/AXiS",
+      "release": "https://github.com/sunskiefer/AXiS/releases/tag/v0.1.15",
+      "version": "0.1.15",
+      "platforms": [
+        "android"
+      ],
+      "needs": [
+        "An Android phone (the apk is installed by hand, not from a store)",
+        "Bluetooth on the MPC or Force: pair the phone from Preferences > Bluetooth with AXiS open"
+      ],
+      "tested": {
+        "device": "Akai Force",
+        "os": "MPC OS 3.9.1"
+      },
+      "assets": [
+        {
+          "platform": "android",
+          "label": "Android (apk)",
+          "pattern": "AXiS-*-android.apk"
+        }
+      ]
+    },
+    {
+      "id": "pimpcmanager",
+      "title": "πMPC Manager 2",
+      "summary": "Portable Windows app to install, update, back up, restore and uninstall VST2 plugins on standalone MPC and Force over root SSH. Checks ZIP packages and file SHA-256 checksums, displays progress and rolls back failed operations. Installation changes restart MPC; save your project first. Gen2 support is implemented but not hardware-tested.",
+      "author": "Timo",
+      "screenshot": "https://raw.githubusercontent.com/timomacquis/piMPCManager/v2.1.0/docs/screenshot.jpg",
+      "license": "MIT",
+      "repo": "timomacquis/piMPCManager",
+      "release": "https://github.com/timomacquis/piMPCManager/releases/tag/v2.1.0",
+      "version": "2.1.0",
+      "platforms": [
+        "windows"
+      ],
+      "needs": [
+        "Windows 10 or 11 with OpenSSH Client and .NET Framework 4",
+        "Root SSH access to the MPC or Force"
+      ],
+      "tested": {
+        "device": "Akai Force Gen1",
+        "os": "MPC OS 3.10"
+      },
+      "downloads": [
+        {
+          "platform": "windows",
+          "label": "Windows (portable exe)",
+          "url": "https://github.com/timomacquis/piMPCManager/releases/download/v2.1.0/MPCManager2.exe",
+          "sha256": "9490f91018e5401df9637bdded6ea2ec92495026d3c23654f68ba3ce11279792"
+        }
+      ],
+      "assets": [
+        {
+          "platform": "windows",
+          "label": "Windows (portable exe)",
+          "pattern": "MPCManager2.exe"
+        }
+      ]
     }
   ]
 }

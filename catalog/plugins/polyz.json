@@ -1,0 +1,22 @@
+{
+  "id": "polyz",
+  "name": "Polyz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Polyz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Polyphonic synthesizer with three oscillator models, a converter and tape colour stage, five filter types, two envelopes, two LFOs, an 8-slot mod matrix, chorus, phaser, delay and plate reverb. 100 factory programs. 6 voices on 32-bit and 64-bit MPCs.",
+  "style": "polysynth",
+  "tags": [
+    "analog-modeling",
+    "polyphonic",
+    "ladder-filter",
+    "mod-matrix",
+    "lo-fi",
+    "chorus",
+    "phaser",
+    "pads"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Polyz/v1.6.2/docs/screenshots/polyz.png"
+}

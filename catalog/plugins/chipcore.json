@@ -5,9 +5,14 @@
   "repo": "GreasyCratez/ChipCore",
   "kind": "instrument",
   "license": "MIT",
-  "summary": "Chiptune instrument with register-driven sound-chip models: NES-style 2A03/2A07, Game Boy-style DMG/CGB, AY-3-8910, SN76489, plus an original four-channel keygen-style tracker synth. Real channel limits per chip, a note-triggered 4-step tracker table, vibrato, glide, mono, DIP switches and a circuit-bent page. No ROMs or samples.",
+  "summary": "Chiptune instrument with register-driven sound-chip models: 8-bit console, handheld, three-voice PSG, 16-bit FM and home-computer chips, a 1-bit beeper, note-block plucks and an original keygen tracker synth. Chord arpeggiator, tracker table, effects bus, DIP switches and a circuit-bent page. No ROMs or samples.",
   "style": "macro-hybrid",
-  "tags": ["chiptune", "tracker", "lo-fi", "circuit-bent"],
+  "tags": [
+    "chiptune",
+    "tracker",
+    "lo-fi",
+    "circuit-bent"
+  ],
   "min_os": "3.10.1",
-  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/ChipCore/v0.2.0/docs/screenshots/chipcore.png"
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/ChipCore/v0.5.0/docs/screenshots/chipcore.png"
 }

@@ -35,6 +35,12 @@ An addin (a library MPC preloads) is released with `tools/release_addin.py`, or 
    `gh release create maze-voice-vst-v1.2.0 dist/Maze-Voice-1.2.0-mpc-armv7.zip [dist/Maze-Voice-1.2.0-mpc-aarch64.zip] --notes-file ...`
    Paste the zip's INSTALL.md "Requirements" and "Install" sections into the notes.
 
+**Refusing old firmware (`--min-os VER`, CI: `min_os`).** The generated `install.sh` stops with "needs MPC OS VER or later" before it
+changes anything, and the manifest carries `min_os`. The catalog's own `min_os` only hides a package that is not installed yet, so
+it cannot stop an update; this can: an install that fails makes the Plugin Manager roll the plugin folder and `MPC.settings` back.
+The OS is read from `/tmp/com.akaipro.mpc.version` (MPC running), else from `/usr/bin/MPC`; if neither gives a version it does not
+refuse. Used for the Plugin Manager's own package: 2.3.1 is the last version for MPC OS 3.9.1.
+
 **Catalog rule:** always pass `--repo` and `--license` (CI: `plugin_id`, `license`, `requires`) and run the `--catalog` check; see PORTING.md section 5.
 
 ## Releasing from CI
@@ -148,7 +154,13 @@ Run on the device as root (`sh install.sh [-y] [-n] [-t <synths-dir>]`):
 4. Backs up `MPC.settings` to `MPC.settings.bak-<so>-<date>`. `plugin_list.awk` (BusyBox awk) drops any entry with
    the same `file=` or `uid` (an older install at another path) and inserts the folder's `plugin-meta.xml`, with
    `%payload-path%` replaced by the Synths folder, into `pluginList-arm`, creating the list if needed. The result is
-   checked (exactly one entry, valid XML when python3 exists) before it replaces the original.
+   checked (exactly one entry, valid XML when python3 exists) before it replaces the original. That check greps for the plain
+   `file="<path>"` or the path with `& < > "` XML-escaped (`FILE_X`), so `release.py` writes the folder name into
+   `plugin-meta.xml`'s `file=` with exactly those four escaped and an apostrophe left as it is (`L'Cronx - VST - X`,
+   `Found &amp; Lost`). `catalog_check.py` flags any other escape, and `&amp;` etc. in a zip whose `install.sh` has no
+   `FILE_X`. Releases built before 2026-12-19 could have `L&#x27;Cronx` there (the catalog lists a repaired copy, docs/CATALOG.md)
+   or `&amp;` for an installer that can't match it (no repair is possible: rebuild); their installs roll back (#1816).
+   The `install.sh` before `FILE_X` is kept in `tools/release/previous/2026-12-19/`.
 5. If the plugin was installed the old way (`.so` in `/sdcard/vst`): removes that `.so` and the data the package ships
    there, and moves the user's own files (`user_data`) from `/sdcard/vst/<path>` into the plugin folder. Done only after
    the settings edit succeeded; nothing else in `/sdcard/vst` is touched.
@@ -176,8 +188,8 @@ Audience: root access is needed to edit `MPC.settings`, so releases are for modd
 follow the plugin folders in `/sdcard/Synths` and every `/media/*/Synths` (or the `-t` folders): it registers a folder that has no entry,
 replaces an entry with the same uid whose `.so` is gone, removes an entry that points into a Synths folder whose `.so` is gone, and
 leaves every other entry alone. Nothing to do means no restart; otherwise it backs up `MPC.settings`, checks the result and stops and
-starts MPC once (`-n`: the caller does, as for `install.sh -n`). `--dry-run` prints the plan only. It uses the same folder rule as
-MockbaMod's `vstscanner.sh` (`/media/*/Synths/*/plugin-meta.xml`) but not its whole-list rebuild, so entries from other tools survive.
+starts MPC once (`-n`: the caller does, as for `install.sh -n`). `--dry-run` prints the plan only. It uses the usual folder rule
+(`/media/*/Synths/*/plugin-meta.xml`) but does not rebuild the whole list, so entries from other tools survive.
 It is not shipped in the release zips yet; the device-side store script (docs/CATALOG.md, Phase 4) will call it after a batch of
 `install.sh -y -n`. Only the first `<PLUGIN>` in a `plugin-meta.xml` is read (the packages `release.py` builds have one).
 
@@ -234,3 +246,8 @@ After "Run workflow" on the Plugin Manager's workflow (open-mpc/plugin-manager, 
 stick and makes its draft. Check on a device, then `--publish` publishes both (neither becomes "Latest"), and `--pins` opens the PR
 that moves catalog/downloads.json, tools/desktop/g2stick-pin.json, the Install page and the site guide to the new version (the pinned
 URLs must answer 200 first). A person merges the pins PR: installers read the stick pin live from main. Test: tools/test_pm_release.py.
+
+**MPC OS 3.9.1 is frozen at Manager 2.3.1 (2026-12-17).** From 2.5.2 the Manager's package is built with `min_os: 3.10.0`, so its `install.sh`
+refuses 3.9.1 and an older Manager rolls the update back. 2.4.0 and later misdraw the Manager's list on 3.9.1 and 2.5.0 crashed MPC on a Gen1
+3.9.1 emulator (emulator only, no 3.9.1 device). `tools/desktop/g2stick-pin.json` points at the 2.3.1 stick (installers read it live from main); keep it there: do not build a new stick,
+and move only the downloads, Install page and site guide pins by hand (`pm_release.py --pins` would move the stick pin too).

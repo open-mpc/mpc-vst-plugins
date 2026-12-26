@@ -1,0 +1,19 @@
+{
+  "id": "mpc-remap-control",
+  "name": "MPC Remap Control Core",
+  "author": "ABRACADABJA",
+  "repo": "benja0496-cmd/mpc-remap-control",
+  "kind": "addin",
+  "style": "control",
+  "tags": [
+    "controller",
+    "navigation",
+    "mixer",
+    "preload",
+    "live"
+  ],
+  "license": "MIT",
+  "min_os": "3.10.1",
+  "summary": "The engine of MPC Remap Control: an addin and controller script that give the MPC Live III front-panel buttons new functions per press, double press, long press and Shift. Set it up with the MPC Remap Control plugin. MPC Live III only (MPC OS 3.11); needs Unverified Controller Scripts on and a restart after install.",
+  "asset_pattern": "MPC-Remap-Control-Core-*-mpc-aarch64.zip"
+}

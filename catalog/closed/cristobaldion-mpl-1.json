@@ -1,0 +1,20 @@
+{
+  "id": "cristobaldion-mpl-1",
+  "name": "MPL-1",
+  "author": "Chris (Cristobal) Dion",
+  "kind": "effect",
+  "style": "mixing",
+  "tags": [
+    "limiter",
+    "mastering",
+    "loudness",
+    "true-peak"
+  ],
+  "source": "closed",
+  "homepage": "https://www.cristobaldion.com/mpl-1-a-clean-loud-precision-limiter-for-the-mpc-free/",
+  "summary": "A stereo limiter with fully linked gain and adaptive release, input trim, 4× peak shaping and optional True Peak control. Use Matched to compare the kick and bass at similar loudness, or Maximize to bring the whole mix forward. The sample ceiling is fixed at −0.5 dBFS.",
+  "screenshot": "https://raw.githubusercontent.com/cristobaldion/openmpc-media/721ac39ea5da96eeac93ebf5e7be36dbd38129fd/cristobaldion-mpl-1.png",
+  "repo": "cristobaldion/mpl-1-mpc",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1"
+}

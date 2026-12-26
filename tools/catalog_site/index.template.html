@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>if(/[?&]v2=1\b/.test(location.search))location.replace("v2/"+location.hash)</script><!-- the v2 site, built by tools/catalog_browse.py -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Open MPC - Plugin Catalog</title>
@@ -45,7 +46,7 @@
   <div class="tabs" role="tablist" aria-label="Catalog sections">
     <button type="button" role="tab" id="tab-plugins" aria-controls="panel-plugins" aria-selected="true" data-sec="plugins">Plugins</button>
     <button type="button" role="tab" id="tab-addin" aria-controls="panel-plugins" aria-selected="false" data-tab="addin" tabindex="-1">Addins</button>
-    <button type="button" role="tab" id="tab-altos" aria-controls="panel-altos" aria-selected="false" data-tab="altos" tabindex="-1">Alt OS</button>
+    <button type="button" role="tab" id="tab-devapps" aria-controls="panel-devapps" aria-selected="false" data-tab="devapps" tabindex="-1">Apps</button>
     <button type="button" role="tab" id="tab-patches" aria-controls="panel-patches" aria-selected="false" data-tab="patches" tabindex="-1">Device patches</button>
     <button type="button" role="tab" id="tab-apps" aria-controls="panel-apps" aria-selected="false" data-tab="apps" tabindex="-1">Companion apps</button>
     <!--OTHER_TAB-->
@@ -65,6 +66,12 @@
     <button type="button" role="tab" id="tab-instrument" aria-controls="panel-plugins" aria-selected="false" data-tab="instrument" tabindex="-1">Instruments <span class="n" id="n-instrument"></span></button>
     <button type="button" role="tab" id="tab-midi" aria-controls="panel-plugins" aria-selected="false" data-tab="midi" tabindex="-1">MIDI <span class="n" id="n-midi"></span></button>
     <button type="button" role="tab" id="tab-effect" aria-controls="panel-plugins" aria-selected="false" data-tab="effect" tabindex="-1">Effects <span class="n" id="n-effect"></span></button>
+  </div>
+  <div class="kinds srcs" role="group" aria-label="Source" id="srcs" hidden>
+    <span class="plat-l" aria-hidden="true">Source</span>
+    <button type="button" data-src="" aria-pressed="true">All</button>
+    <button type="button" data-src="open" aria-pressed="false">Open</button>
+    <button type="button" data-src="closed" aria-pressed="false">Closed</button>
   </div>
   </div>
   <div class="chips" id="stylechips" role="group" aria-label="Style" hidden></div>
@@ -139,18 +146,18 @@
   </div>
 
   <div role="tabpanel" id="panel-apps" aria-labelledby="tab-apps" hidden>
-    <p class="tabintro">Desktop tools for use alongside a standalone MPC. Not plugins, and the catalog installs none of them: each links to its own release page.</p>
+    <p class="tabintro">Desktop and phone apps for use alongside a standalone MPC. Not plugins, and the catalog installs none of them: each links to its own release page.</p>
     <div class="tools">
       <label class="search">Search<input id="a-q" type="search" placeholder="Name, developer or description"></label>
-      <label>Platform<select id="a-plat"><option value="">All platforms</option><option value="macos">macOS</option><option value="windows">Windows</option><option value="linux">Linux</option></select></label>
+      <label>Platform<select id="a-plat"><option value="">All platforms</option><option value="macos">macOS</option><option value="windows">Windows</option><option value="linux">Linux</option><option value="android">Android</option><option value="ios">iOS</option></select></label>
     </div>
     <div class="grid" id="apps">/*APPS_HTML*/</div>
     <p class="empty" id="a-empty" hidden>No companion apps match.</p>
   </div>
 
-  <div role="tabpanel" id="panel-altos" aria-labelledby="tab-altos" hidden>
+  <div role="tabpanel" id="panel-devapps" aria-labelledby="tab-devapps" hidden>
     <div class="secbar"><p class="tabintro"><span id="os-title">Alternative OS</span>: standalone apps that run on the device's own system and take the place of the stock <span id="os-dev">MPC</span> app while they run. They don't replace the firmware. Not plugins, and the catalog installs none of them. Each one listed has a device report, starts only on the stock firmware it lists, writes nothing to the system, and gives you the stock device back when you boot without its card or drive. Read its flags before you install.</p></div>
-    <div class="grid" id="altos">/*ALT_OS_HTML*/</div>
+    <div class="grid" id="devapps">/*DEVICE_APPS_HTML*/</div>
     <p class="empty" id="os-empty" hidden></p>
   </div>
 
@@ -158,7 +165,7 @@
 
   <footer>Community-provided software. Installing runs a script as root on your device: check the source and the checksum first. Not affiliated with or endorsed by Akai Professional. Use at your own risk, with no warranty: a plugin or patch can crash MPC, lose unsaved work or, at worst, leave the device needing a reinstall of its OS. Back up first.<br>
     Questions, testing and release news: <a href="https://discord.gg/sRRysZSgu3">Open MPC on Discord</a>.<br>
-    Catalog generated <span id="gen"></span>. <a href="catalog.json">catalog.json</a>. <a href="privacy.html">Privacy</a>. Plugin list data from <a href="https://open-mpc.github.io">OpenMPC</a>, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>: <a href="https://github.com/open-mpc/mpc-vst-plugins/blob/main/catalog/README.md#reusing-the-catalog-terms">reuse terms</a>.</footer>
+    Catalog generated <span id="gen"></span>. <a href="catalog.json">catalog.json</a>. <a href="support.html">Support</a>. <a href="workflow.html">Release workflow</a>. <a href="privacy.html">Privacy</a>. Plugin list data from <a href="https://open-mpc.github.io">OpenMPC</a>, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>: <a href="https://github.com/open-mpc/mpc-vst-plugins/blob/main/catalog/README.md#reusing-the-catalog-terms">reuse terms</a>.</footer>
 </main>
 
 <script id="data" type="application/json">/*CATALOG_JSON*/</script>
@@ -175,11 +182,17 @@ var REPORT = (function (h) {
   if (g("report") === null || !g("p")) return null;
   try { return { plugin: decodeURIComponent(g("p")), version: decodeURIComponent(g("report")), device: decodeURIComponent(g("rdev") || "") }; } catch (e) { return null; }
 })(location.hash);
-var state = { tab: "all", plat: "", q: "", style: "", dev: "", tags: [], os: "", gen: "", tier: "", sort: "recommended", rev: false, beta: false, sel: [], open: "", coll: "" };
+var state = { tab: "all", plat: "", q: "", style: "", dev: "", tags: [], os: "", gen: "", tier: "", sort: "recommended", rev: false, beta: false, src: "", sel: [], open: "", coll: "" };
 var STORE = JSON.parse(document.getElementById("store").textContent);
 var BY_WARNING = "The result contains firmware-derived data: build it yourself, install it on your own devices only, never share it.";
 var ID_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 function isBY(p) { return p.distribution === "build-yourself"; }
+/* Free closed-source plugins (catalog-closed.json, merged into the page by catalog_site.py; docs/CLOSED_SOURCE.md): badged on every card,
+   warned about above the install steps, and left out of the install command, which reads catalog.json only. */
+function isClosed(p) { return p.source === "closed"; }
+var CLOSED_WARNING = "The code of these plugins is private: nobody outside the developer can read or rebuild it. OpenMPC checks the file\u2019s checksum and the plugin\u2019s branding, and lists the risky system calls it finds, but has not reviewed what the plugin does. A plugin runs inside MPC with full access to the device and your projects. Only install plugins from developers you trust.";
+var FLAG_LABELS = { "network": "Uses the network", "runs programs": "Runs programs", "changes the system": "Changes the system", "loads code at runtime": "Loads code at runtime" };
+function closedBadge() { return '<span class="tag closed" title="The code is private: nobody outside the developer can read or rebuild it">Closed source</span>'; }
 var BYID = {}; P.forEach(function (p) { BYID[p.id] = p; });
 /* Collections (catalog.json collections[], docs/CATALOG.md): several plugins from one repo shown as one card. A member keeps its own
    release, tier and install checkbox; it is not a card of its own while its collection is listed. Catalogs built before the field have none. */
@@ -312,6 +325,8 @@ function uniq(f) { var o = {}; P.forEach(function (p) { var v = f(p); if (v) o[v
 function fillSelect(id, all, values, label) {
   $(id).innerHTML = '<option value="">' + all + '</option>' + values.map(function (v) { return '<option value="' + esc(v) + '">' + esc(label ? label(v) : v) + '</option>'; }).join("");
 }
+var HAS_CLOSED = P.some(isClosed);   /* the source filter appears once a closed-source plugin is listed */
+if (HAS_CLOSED) document.querySelector(".mast p").textContent = "VST2 instruments and effects for standalone MPC and Force, open source unless marked Closed source, plus addins that extend MPC OS.";
 var PLUGIN_TABS = ["all", "instrument", "midi", "effect", "addin"];
 var KINDS = { instrument: "Instruments", midi: "MIDI", effect: "Effects", addin: "Addins", all: "Plugins" };
 var PLUGIN_KINDS = ["all", "instrument", "midi", "effect"];   /* the kind row inside the Plugins section; "addin" is its own section on the same grid */
@@ -384,11 +399,12 @@ function genTag(v) {
   return '<span class="tag gen" title="' + esc("Also built for Gen2 (aarch64) MPC devices. " + (tested2(v) ? "Tested on a Gen2 unit." : "Not yet tested on a Gen2 unit.")) + '">Gen2 build</span>';
 }
 /* Compatibility badges (not on a device-limited entry, whose tags say "MPC Sample only" instead: docs/CATALOG.md), always the same three in the same order: lit (blue) when the newest release ships a build for it, faded when not. */
-function compatRow(v, addin) {
+function compatRow(v, addin, closed) {
   var has = { g1: !v.gen2_only, g2: !!(v.gen2 || v.gen2_only), n: !!(v.vst2 && v.assets && v.assets.sdk) };
+  var os = closed ? "3.10.1 or later" : "3.10 or earlier";
   function b(on, label, yes, no) { return '<span class="tag compat' + (on ? " on" : "") + '" title="' + esc(on ? yes : no) + '">' + label + '</span>'; }
-  return '<div class="compatrow">' + b(has.g1, "Gen1", "Has a build for Gen1 MPCs (Live, Live II, One, X, Key 61/37) and the Force, MPC OS 3.10 or earlier.", "No Gen1 build.") +
-    b(has.g2, "Gen2", "Has a build for Gen2 MPCs (Live III, One G2, Key G2, XL), MPC OS 3.10 or earlier.", "No Gen2 build.") +
+  return '<div class="compatrow">' + b(has.g1, "Gen1", "Has a build for Gen1 MPCs (Live, Live II, One, X, Key 61/37) and the Force, MPC OS " + os + ".", "No Gen1 build.") +
+    b(has.g2, "Gen2", "Has a build for Gen2 MPCs (Live III, One G2, Key G2, XL), MPC OS " + os + ".", "No Gen2 build.") +
     (addin ? "" : b(has.n, "OS 3.10.1+", "Has the MPC OS 3.10.1 folder format: copy it straight into VST2 Plugins.", "No MPC OS 3.10.1 folder download yet (the Plugin Manager still installs it).")) + '</div>';
 }
 function genRow(v) {
@@ -400,6 +416,7 @@ function romRow(v) {
   return '<dt>Your files</dt><dd>Needs your own ' + f.map(function (x) { return esc(x.label); }).join(", ") + '. Add them in the Plugin Manager (Your files) or the installer app; none are included.</dd>';
 }
 function installRow(p) {
+  if (isClosed(p)) return '<dt>Install</dt><dd>With a <a href="install.html">Plugin Manager</a> that lists closed-source plugins: MPC OS 3.10.1 or later with External Plugin Support on.</dd>';
   return p.kind === "addin" ? "" : '<dt>Install</dt><dd>With the <a href="install.html">OpenMPC Plugin Manager</a> on your MPC (MPC OS 3.10.1 or later: into VST2 Plugins), or the installer app.</dd>';
 }
 function sampleFwRow(p) {
@@ -422,6 +439,7 @@ function match(p, anyText) {   /* anyText: the search already matched (a collect
   var s = state;
   if (s.q && !anyText) { var hay = hayOf(p).all; if (!words(s.q).every(function (w) { return wordIn(hay, w); })) return false; }
   if (PLUGIN_TABS.indexOf(s.tab) >= 0 && !inTabKind(p, s.tab)) return false;
+  if (s.src && (s.src === "closed") !== isClosed(p)) return false;
   if (s.tier === "all") {} else if (/^verified-/.test(s.tier)) { if (verifiedOn(p).indexOf(s.tier.slice(9)) < 0) return false; }
   else if (s.tier) { if (tierOf(p) !== s.tier) return false; } else if (tierOf(p) === "experimental") return false;
   if (s.style && p.style !== s.style) return false;
@@ -445,7 +463,7 @@ function barLine(p) {
   if (!m.length) return "";
   return '<details class="how fold"><summary>To improve this listing (' + m.length + ')</summary><ul>' + m.map(function (k) { return '<li>' + esc(CAT.bar[k]) + '</li>'; }).join("") + '</ul></details>';
 }
-function canPick(p) { return !isBY(p) && !!shown(p) && ID_RE.test(p.id); }
+function canPick(p) { return !isBY(p) && !isClosed(p) && !!shown(p) && ID_RE.test(p.id); }
 function tierTags(p) {
   var t = [];
   if (tierOf(p) === "verified") verifiedOn(p).forEach(function (g) { t.push('<span class="tag tier-verified" data-gen="' + g + '" title="' + esc(GENS[g].tip) + '">' + GENS[g].label + '</span>'); });
@@ -504,14 +522,16 @@ function collCard(it) {
 function groupsOf(c) { return KIND_ORDER.map(function (k) { return { k: k, ps: c.mem.filter(function (p) { return tabKindOf(p) === k; }) }; }).filter(function (g) { return g.ps.length; }); }
 /* The download choices for a plugin's newest release: one plain button when there is one file, otherwise one "Download" button that opens a
    small menu (MPC OS 3.10.1 or later first, then the older-OS builds by generation). */
-function dlButtons(p, v) {
+function dlButtons(p, v, only310) {
   if (!v) return "";
   var devs = deviceNames(p), opts = [];
-  if (v.vst2 && v.assets && v.assets.sdk) opts.push({ url: v.assets.sdk.url, main: "MPC OS 3.10.1 or later", sub: v.gen2_only ? "Gen2 MPCs only (Live III, One G2, Key G2, XL)" : "All MPCs",
-    short: (v.gen2_only ? "Gen2" : "All MPCs") + " · 3.10.1 or later",
+  var gen1Only = isClosed(p) && !v.gen2 && !v.gen2_only;   /* a closed entry may ship the 32-bit build alone */
+  if (v.vst2 && v.assets && v.assets.sdk) opts.push({ url: v.assets.sdk.url, main: "MPC OS 3.10.1 or later", sub: v.gen2_only ? "Gen2 MPCs only (Live III, One G2, Key G2, XL)" : gen1Only ? "Gen1 MPCs and the Force only" : "All MPCs",
+    short: (v.gen2_only ? "Gen2" : gen1Only ? "Gen1" : "All MPCs") + " · 3.10.1 or later",
     tip: "Unzip and copy the folder into VST2 Plugins on a drive, then restart MPC. Not needed with the Plugin Manager." });
-  if (!v.gen2_only && !devs.length) opts.push({ url: v.url, main: "Gen1, MPC OS 3.10 or earlier", sub: "Live, Live II, One, X, Key 61/37, Force", short: "Gen1 · 3.10 or earlier", tip: "MPC Live/One/X/Key and Force (32-bit ARM)" });
-  if (v.gen2 && v.assets && v.assets.aarch64) opts.push({ url: v.assets.aarch64.url, main: (devs.length ? devs.join(", ") : "Gen2") + ", MPC OS 3.10 or earlier", short: "Gen2 · 3.10 or earlier", sub: devs.length ? "" : "Live III, One G2, Key G2, XL",
+  if (only310) {}
+  else if (!v.gen2_only && !devs.length) opts.push({ url: v.url, main: "Gen1, MPC OS 3.10 or earlier", sub: "Live, Live II, One, X, Key 61/37, Force", short: "Gen1 · 3.10 or earlier", tip: "MPC Live/One/X/Key and Force (32-bit ARM)" });
+  if (!only310 && v.gen2 && v.assets && v.assets.aarch64) opts.push({ url: v.assets.aarch64.url, main: (devs.length ? devs.join(", ") : "Gen2") + ", MPC OS 3.10 or earlier", short: "Gen2 · 3.10 or earlier", sub: devs.length ? "" : "Live III, One G2, Key G2, XL",
     tip: devs.length ? "For the " + devs.join(" and ") + " (aarch64)" : "Gen2 MPC devices (aarch64, MPC OS 3.x)" });
   if (!opts.length) return "";
   function item(o) { return '<a href="' + esc(o.url) + '"' + (o.tip ? ' title="' + esc(o.tip) + '"' : '') + '><b>' + esc(o.main) + '</b>' + (o.sub ? '<small>' + esc(o.sub) + '</small>' : '') + '</a>'; }
@@ -604,12 +624,17 @@ function hooksLine(p) {
     '</ul><p class="also">In MPC the first addin to replace a function gets the call; the other sees it only if the first hands it on. Installed together, one of them may stop working: install one at a time if it does.</p></details>';
 }
 function card(p, big) {
-  var by = isBY(p), v = shown(p), tags = [], col = big && collOf(p);
+  var by = isBY(p), closed = isClosed(p), v = shown(p), tags = [], col = big && collOf(p);
+  if (closed) {
+    tags.push(closedBadge());
+    var shownFlags = v && Array.isArray(v.flags) ? v.flags : [];
+    shownFlags.forEach(function (f) { tags.push('<span class="tag warn" title="Found in the binary by the release check; not reviewed">' + esc(FLAG_LABELS[f] || f) + '</span>'); });
+  }
   if (by) tags.push('<span class="tag build" title="No download: you build it from your own files">Build it yourself</span>');
   tags = tags.concat(tierTags(p));
   tags.push(p.kind === "addin" ? '<span class="tag" title="Loaded into MPC when it starts (LD_PRELOAD), not a plugin on a track">addin</span>' : '<span class="tag">' + esc(p.kind) + '</span>');
   if (p.style) tags.push('<span class="tag">' + esc(styleLabel(p.style)) + '</span>');
-  tags.push('<span class="tag">' + esc(p.license) + '</span>');
+  tags.push('<span class="tag">' + esc(closed ? p.license.replace(/^LicenseRef-/, "") : p.license) + '</span>');
   if (p.source_available) tags.push('<span class="tag warn" title="Source is public but the license limits how it may be used">Restricted use</span>');
   if (!by && p.kind !== "addin" && osTag(v)) tags.push(osTag(v));
   if (deviceTag(p)) tags.push(deviceTag(p));
@@ -626,7 +651,7 @@ function card(p, big) {
   var crumb = col ? '<nav class="crumb" aria-label="Breadcrumb">Part of <a href="p/c/' + encodeURIComponent(col.id) + '.html" data-coll="' + esc(col.id) + '">' + esc(col.title) + '</a></nav>' : '';
   var head = '<article class="card' + (by ? " by" : "") + (big ? " big" : "") + '" data-tier="' + tierOf(p) + '">' + shot + crumb + '<header><div><h2' + (big ? ' id="modal-title">' + esc(p.name)
     : '><a class="open" href="p/' + encodeURIComponent(p.id) + '.html" data-open="' + esc(p.id) + '">' + esc(p.name) + '</a>') + '</h2><div class="by">by ' + devLink(p.author) + '</div></div></header>' +
-    '<div class="metarow">' + (!by && v && !deviceTag(p) ? compatRow(v, p.kind === "addin") : "") + (v ? '<span class="ver" title="Latest ' + (by ? "tag" : esc(v.channel) + " release") + '">v' + esc(v.version) + (v.channel === "beta" ? " beta" : "") + '</span>' : '<span class="ver">' + (by ? "no tag" : "no release") + '</span>') + '</div>' +
+    '<div class="metarow">' + (!by && v && !deviceTag(p) ? compatRow(v, p.kind === "addin", closed) : "") + (v ? '<span class="ver" title="Latest ' + (by ? "tag" : esc(v.channel) + " release") + '">v' + esc(v.version) + (v.channel === "beta" ? " beta" : "") + '</span>' : '<span class="ver">' + (by ? "no tag" : "no release") + '</span>') + '</div>' +
     plugBar(p, big) +
     '<div class="tags">' + tags.join("") + '</div><p>' + esc(p.summary) + '</p>' + hooksLine(p) + (big && window.signalsDetail ? signalsDetail(p) : '');
   if (by) {
@@ -647,14 +672,20 @@ function card(p, big) {
       '<div class="actions"><a class="btn-l primary" href="' + esc(docs) + '">How to build</a>' +
       '<a class="btn-l" href="https://github.com/' + esc(p.repo) + '">Source</a></div><div class="folds">' + barLine(p) + hist + '</div></article>';
   }
-  return head +
-    '<div class="actions">' + dlButtons(p, v) +
-    '<a class="btn-l" href="https://github.com/' + esc(p.repo) + '">Source</a>' +
-    (v && ID_RE.test(p.id) ? '<label class="pick"><input type="checkbox" data-pick="' + esc(p.id) + '"' + (state.sel.indexOf(p.id) >= 0 ? " checked" : "") + '> Add to install list</label>' : '') +
+  var closedSteps = "";
+  if (closed) closedSteps = big ? '<div class="closedwarn" role="note"><strong>Closed-source plugins.</strong> ' + esc(CLOSED_WARNING) + '</div>' +
+    '<p class="line">To install it you need a <a href="install.html">Plugin Manager</a> that lists closed-source plugins, MPC OS 3.10.1 or later and External Plugin Support on.</p>' : "";
+  /* a closed plugin's card offers no download: the popup does, under the warning */
+  var get = !closed ? dlButtons(p, v) : big ? dlButtons(p, v, true)
+    : '<a class="btn-l primary" href="p/' + encodeURIComponent(p.id) + '.html" data-open="' + esc(p.id) + '">How to install</a>';
+  return head + closedSteps +
+    '<div class="actions">' + get +
+    (closed ? '<a class="btn-l" href="https://github.com/' + esc(p.repo) + '/releases">Releases</a>' : '<a class="btn-l" href="https://github.com/' + esc(p.repo) + '">Source</a>') +
+    (v && ID_RE.test(p.id) && !closed ? '<label class="pick"><input type="checkbox" data-pick="' + esc(p.id) + '"' + (state.sel.indexOf(p.id) >= 0 ? " checked" : "") + '> Add to install list</label>' : '') +
     '</div>' + '<div class="folds">' +
     '<details class="more fold"' + (big ? " open" : "") + '><summary>Details<span class="hint">' + esc(detailsHint(v)) + '</span></summary>' +
     '<dl class="meta"><dt>Updated</dt><dd>' + esc(p.updated || "n/a") + '</dd><dt>Downloads</dt><dd>' + p.downloads.toLocaleString() + '</dd>' + maintRow(p) + testedRow(v) + needsRow(v) + depsRow(v) + (deviceTag(p) ? '<dt>Devices</dt><dd>' + esc(p.devices.map(function (x) { return DEVICES[x] || x; }).join(", ")) + ' only</dd>' + sampleFwRow(p) : p.kind !== "addin" ? osRow(v, p) + genRow(v) : "") + romRow(v) + installRow(p) +
-    (v && p.kind !== "addin" ? '<dt>Projects</dt><dd>Compat ' + v.param_compat + ' (saved projects break only when this changes)</dd>' : '') + '<dt>Source</dt><dd>' + esc(p.repo) + '</dd></dl></details>' + barLine(p) + hist + '</div></article>';
+    (v && p.kind !== "addin" ? '<dt>Projects</dt><dd>Compat ' + v.param_compat + ' (saved projects break only when this changes)</dd>' : '') + '<dt>' + (closed ? "Releases" : "Source") + '</dt><dd>' + esc(p.repo) + '</dd></dl></details>' + barLine(p) + hist + '</div></article>';
 }
 var GRID_PAGE = 60, gridShown = GRID_PAGE, gridSig = "";
 /* Developer view (2026-12-07): the "by" line is a link that filters to that developer (#dev=, the Developer filter); while it is set a
@@ -688,7 +719,7 @@ function ago(d) {
 }
 function newRow() {
   var box = $("newrow"), s = state, sec = secOf(s.tab);
-  var plain = (sec === "plugins" || sec === "addin") && !s.q && !s.style && !s.dev && !s.tags.length && !s.os && !s.gen && !s.tier && s.sort === "recommended" && !s.rev;
+  var plain = (sec === "plugins" || sec === "addin") && !s.src && !s.q && !s.style && !s.dev && !s.tags.length && !s.os && !s.gen && !s.tier && s.sort === "recommended" && !s.rev;
   var last = P.reduce(function (m, p) { return (p.added || "") > m ? p.added : m; }, "");
   if (!plain || !last) { box.hidden = true; return; }
   var from = new Date(Date.parse(last + "T00:00:00Z") - NEW_DAYS * 864e5).toISOString().slice(0, 10);
@@ -697,7 +728,7 @@ function newRow() {
   var mini = function (p) {
     var shot = p.screenshot && safeUrl(p.screenshot) !== "#" ? '<img src="' + esc(p.screenshot) + '" alt="" loading="lazy" onerror="this.remove()">' : "";
     return '<a class="newcard" href="p/' + encodeURIComponent(p.id) + '.html" data-open="' + esc(p.id) + '"><span class="nshot">' + shot + '</span>' +
-      '<b>' + esc(p.name) + '</b><small>' + esc(p.author) + (p.style ? " · " + esc(styleLabel(p.style)) : "") + '</small><small class="when">Added ' + esc(ago(p.added)) + '</small></a>';
+      '<b>' + esc(p.name) + '</b>' + (isClosed(p) ? closedBadge() : "") + '<small>' + esc(p.author) + (p.style ? " · " + esc(styleLabel(p.style)) : "") + '</small><small class="when">Added ' + esc(ago(p.added)) + '</small></a>';
   };
   box.innerHTML = '<details' + (newOpen() ? " open" : "") + '><summary><span class="chips-l">New in the catalog</span><span class="ncount">' + fresh.length +
     ' in the last ' + NEW_DAYS + ' days</span></summary><div class="newstrip">' + fresh.slice(0, NEW_MAX).map(mini).join("") +
@@ -726,7 +757,7 @@ function bigCard(p) {   /* the popup: the big card with Similar plugins as its l
 function similarHtml(p) {
   var s = similar(p);
   return s.length ? '<section class="similar"><h3>Similar plugins</h3><div class="chips">' + s.map(function (q) {
-    return '<a class="chip" href="p/' + encodeURIComponent(q.id) + '.html" data-open="' + esc(q.id) + '" title="' + esc(q.summary) + '">' + esc(q.name) + ' <span class="n">' + esc(q.author) + '</span></a>';
+    return '<a class="chip" href="p/' + encodeURIComponent(q.id) + '.html" data-open="' + esc(q.id) + '" title="' + esc(q.summary) + '">' + esc(q.name) + ' <span class="n">' + esc(q.author) + (isClosed(q) ? " \u00b7 closed source" : "") + '</span></a>';
   }).join("") + '</div></section>' : "";
 }
 function render() {
@@ -738,7 +769,7 @@ function render() {
   if (state.plat === "sample") out = out.filter(function (p) { return !p.coll && deviceNames(p).length; }).concat(out.filter(function (p) { return p.coll || !deviceNames(p).length; }));   /* made for it first */
   /* Load more (2026-12-07): the first GRID_PAGE cards, then a button for the next page; any change of search, filter or sort starts
      again from the first page (picking plugins for the install list does not) */
-  var sig = JSON.stringify([state.tab, state.plat, state.q, state.style, state.dev, state.tags, state.os, state.gen, state.tier, state.sort, state.rev, state.beta]);
+  var sig = JSON.stringify([state.tab, state.src, state.plat, state.q, state.style, state.dev, state.tags, state.os, state.gen, state.tier, state.sort, state.rev, state.beta]);
   if (sig !== gridSig) { gridSig = sig; gridShown = GRID_PAGE; }
   var page = out.slice(0, gridShown);
   $("grid").innerHTML = page.map(function (p) { return p.coll ? collCard(p) : card(p); }).join("");
@@ -753,15 +784,15 @@ function render() {
   var hid = !state.tier ? P.filter(function (p) { return tierOf(p) === "experimental" && (PLUGIN_TABS.indexOf(state.tab) < 0 || inTabKind(p, state.tab)); }).length : 0;
   $("exp").hidden = !hid; $("exp-n").textContent = hid;
   var sec = secOf(state.tab), inSec = function (p) { return sec === "addin" ? p.kind === "addin" : p.kind !== "addin"; };
-  var osOn = function (d) { return document.querySelectorAll('#altos [data-device="' + d + '"]').length; };
+  var osOn = function (d) { return document.querySelectorAll('#devapps [data-device="' + d + '"]').length; };
   /* the switch's counts are for the open section: plugins, addins or alternative OS */
-  $("n-plat").textContent = sec === "altos" ? osOn("mpc") : P.filter(function (p) { return inSec(p) && platOk(p, ""); }).length;
-  $("n-plat-sample").textContent = sec === "altos" ? osOn("mpc-sample") : P.filter(function (p) { return inSec(p) && platOk(p, "sample"); }).length;
+  $("n-plat").textContent = sec === "devapps" ? osOn("mpc") : P.filter(function (p) { return inSec(p) && platOk(p, ""); }).length;
+  $("n-plat-sample").textContent = sec === "devapps" ? osOn("mpc-sample") : P.filter(function (p) { return inSec(p) && platOk(p, "sample"); }).length;
   document.querySelectorAll("[data-plat]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-plat") === state.plat)); });
   $("l-gen").hidden = state.plat === "sample";
-  /* the Alt OS tab follows the device switch: MPC Sample OS under MPC Sample, Alt OS (standalone MPCs and Force) otherwise */
+  /* the Apps tab follows the device switch: MPC Sample OS under MPC Sample, Apps (standalone MPCs and Force) otherwise */
   var fwDev = state.plat === "sample" ? "mpc-sample" : "mpc", fwN = 0;
-  document.querySelectorAll("#altos [data-device]").forEach(function (c) { var on = c.getAttribute("data-device") === fwDev; c.hidden = !on; fwN += on ? 1 : 0; });
+  document.querySelectorAll("#devapps [data-device]").forEach(function (c) { var on = c.getAttribute("data-device") === fwDev; c.hidden = !on; fwN += on ? 1 : 0; });
   $("os-title").textContent = state.plat === "sample" ? "MPC Sample OS" : "Alternative OS";
   $("os-dev").textContent = state.plat === "sample" ? "MPC Sample" : "MPC";
   $("os-empty").hidden = fwN > 0;
@@ -769,6 +800,7 @@ function render() {
   PLUGIN_KINDS.forEach(function (k) { $("n-" + k).textContent = P.filter(function (p) { return inTabKind(p, k) && platOk(p); }).length; });   /* tab counts follow the device switch */
   var inTab = P.filter(function (p) { return (PLUGIN_TABS.indexOf(state.tab) < 0 || inTabKind(p, state.tab)) && platOk(p); }).length;
   $("count").textContent = nOut + " of " + inTab + " " + (state.tab === "midi" ? "MIDI plugins" : state.tab === "all" ? "plugins" : (KINDS[state.tab] || "plugins").toLowerCase());
+  document.querySelectorAll("[data-src]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-src") === state.src)); });
   styleChips(); fillTags(); elsewhere(); renderOther();
   var osOther = $("panel-other") && secOf(state.tab) === "other";
   if (osOther) { $("n-plat").textContent = LISTINGS.filter(function (l) { return listingDevOk(l, ""); }).length; $("n-plat-sample").textContent = LISTINGS.filter(function (l) { return listingDevOk(l, "sample"); }).length; }
@@ -780,7 +812,7 @@ function render() {
   save();
 }
 function url() {
-  var d = { tab: state.tab === "all" ? "" : state.tab, plat: state.plat, q: state.q, style: state.style, dev: state.dev, tags: state.tags.join(","), os: state.os, gen: state.gen, tier: state.tier, sort: state.sort === "recommended" ? "" : state.sort, rev: state.rev ? "1" : "", beta: state.beta ? "1" : "", sel: state.sel.join(","), c: state.coll || "", p: state.open || "" }, q = [];
+  var d = { tab: state.tab === "all" ? "" : state.tab, plat: state.plat, q: state.q, style: state.style, dev: state.dev, tags: state.tags.join(","), os: state.os, gen: state.gen, tier: state.tier, sort: state.sort === "recommended" ? "" : state.sort, rev: state.rev ? "1" : "", beta: state.beta ? "1" : "", src: state.src, sel: state.sel.join(","), c: state.coll || "", p: state.open || "" }, q = [];
   Object.keys(d).forEach(function (k) { if (d[k]) q.push(k + "=" + encodeURIComponent(d[k])); });
   return q.length ? "#" + q.join("&") : location.pathname + location.search;
 }
@@ -797,10 +829,11 @@ function load() {
     else if (k === "tags") state.tags = v.split(",").filter(function (t, i, a) { return TAGN[t] && a.indexOf(t) === i; });
     else if (k === "c") state.coll = ID_RE.test(v) && COLL[v] ? v : "";
     else if (k === "p") state.open = ID_RE.test(v) && P.some(function (p) { return p.id === v; }) ? v : "";
-    else if (k === "sel") state.sel = v.split(",").filter(function (id) { return ID_RE.test(id) && P.some(function (p) { return p.id === id && !isBY(p); }); });
+    else if (k === "sel") state.sel = v.split(",").filter(function (id) { return ID_RE.test(id) && P.some(function (p) { return p.id === id && !isBY(p) && !isClosed(p); }); });
     else if (k in state) state[k] = v;
   });
   if (!SORTS[state.sort]) state.sort = "recommended";
+  if (!HAS_CLOSED || (state.src !== "open" && state.src !== "closed")) state.src = "";
   if (state.tier && TIER_FILTERS.indexOf(state.tier) < 0) state.tier = "";
   if (state.tab === "plugins") state.tab = "instrument";   // links from before the split
   if (TABS.indexOf(state.tab) < 0) state.tab = "all";
@@ -891,14 +924,14 @@ $("stylechips").addEventListener("click", function (e) {
 });
 $("more-btn").addEventListener("click", function () { var open = $("morebox").hidden; $("morebox").hidden = !open; $("more-btn").setAttribute("aria-expanded", String(open)); });
 
-/* Sections (Plugins, Addins, Alt OS, Device patches, Companion apps) on top; inside Plugins, a row of kinds (All, Instruments, MIDI,
+/* Sections (Plugins, Addins, Apps, Device patches, Companion apps) on top; inside Plugins, a row of kinds (All, Instruments, MIDI,
    Effects). Plugins and Addins share the filter bar and grid. state.tab is one value (a kind, or a section) and is part of the URL hash. */
-var TABS = ["all", "instrument", "midi", "effect", "addin", "patches", "apps", "altos", "other"];
-var SECS = ["plugins", "addin", "altos", "patches", "apps", "other"], lastKind = "all";
-var PLAT_IN = { plugins: "panel-plugins", addin: "panel-plugins", altos: "panel-altos", other: "panel-other" };   /* sections where the device matters: the switch sits at the right of the section's first row */
+var TABS = ["all", "instrument", "midi", "effect", "addin", "patches", "apps", "devapps", "other"];
+var SECS = ["plugins", "addin", "devapps", "patches", "apps", "other"], lastKind = "all";
+var PLAT_IN = { plugins: "panel-plugins", addin: "panel-plugins", devapps: "panel-devapps", other: "panel-other" };   /* sections where the device matters: the switch sits at the right of the section's first row */
 /* A section is shown when it has something for either device, so tabs do not come and go with the switch. */
 function secShown(n) {
-  if (n === "altos") return document.querySelectorAll("#altos [data-device]").length > 0;
+  if (n === "devapps") return document.querySelectorAll("#devapps [data-device]").length > 0;
   if (n === "patches") return !!document.querySelector("#panel-patches .card, #panel-patches article, #panel-patches tr");
   if (n === "apps") return document.querySelectorAll("#apps .card").length > 0;
   if (n === "addin") return P.some(function (p) { return p.kind === "addin"; });
@@ -917,7 +950,7 @@ function showTab(t, focus) {
     b.hidden = !secShown(n);
     b.setAttribute("aria-selected", on ? "true" : "false"); b.tabIndex = on ? 0 : -1;
     if (on && focus && sec !== "plugins") b.focus();
-    if (n === "patches" || n === "apps" || n === "altos" || n === "other") $("panel-" + n).hidden = !on;
+    if (n === "patches" || n === "apps" || n === "devapps" || n === "other") $("panel-" + n).hidden = !on;
   });
   PLUGIN_KINDS.forEach(function (n) {
     var b = $("tab-" + n), on = n === t;
@@ -925,6 +958,7 @@ function showTab(t, focus) {
     if (on && focus) b.focus();
   });
   $("kinds").hidden = sec !== "plugins";
+  $("srcs").hidden = sec !== "plugins" || !HAS_CLOSED;
   $("addin-intro").hidden = sec !== "addin";
   $("panel-plugins").hidden = sec !== "plugins" && sec !== "addin";
   $("panel-plugins").setAttribute("aria-labelledby", "tab-" + sec);
@@ -938,6 +972,7 @@ document.querySelector(".tabs").addEventListener("click", function (e) {
   var b = e.target.closest("[data-tab],[data-sec]"); if (!b) return;
   showTab(b.getAttribute("data-sec") === "plugins" ? lastKind : b.getAttribute("data-tab"));
 });
+$("srcs").addEventListener("click", function (e) { var b = e.target.closest("[data-src]"); if (b) { state.src = b.getAttribute("data-src"); render(); } });
 $("kinds").addEventListener("click", function (e) { var b = e.target.closest("[data-tab]"); if (b) showTab(b.getAttribute("data-tab")); });
 function arrows(list, cur, go) {
   return function (e) {
@@ -1070,7 +1105,7 @@ function platStore(v) { try { if (v === undefined) return localStorage.getItem(P
 document.querySelectorAll("[data-plat]").forEach(function (b) { b.addEventListener("click", function () { state.plat = b.getAttribute("data-plat"); platStore(state.plat || "mpc"); if (state.plat) state.gen = ""; sync(); render(); }); });
 $("beta").addEventListener("change", function () { state.beta = $("beta").checked; render(); });
 $("dir").addEventListener("click", function () { state.rev = !state.rev; render(); });
-$("clear").addEventListener("click", function () { state = { tab: state.tab, plat: state.plat, q: "", style: "", dev: "", tags: [], os: "", gen: "", tier: "", sort: "recommended", rev: false, beta: false, sel: state.sel, open: "", coll: "" }; sync(); render(); });
+$("clear").addEventListener("click", function () { state = { tab: state.tab, plat: state.plat, q: "", style: "", dev: "", tags: [], os: "", gen: "", tier: "", sort: "recommended", rev: false, beta: false, src: "", sel: state.sel, open: "", coll: "" }; sync(); render(); });
 function sync() { Object.keys(map).forEach(function (id) { $(id).value = state[map[id]]; }); $("beta").checked = state.beta; fillTags(); }
 load();
 if (!/(^#|&)plat=/.test(location.hash) && platStore() === "sample") state.plat = "sample";   /* remembered from an earlier visit */
@@ -1314,19 +1349,22 @@ put("pads", h);
   }
 
   /* the Recommended sort adds this to the verification points: people reporting the newest release working (1 each), people who only reported
-     older releases (a quarter), likes (a fifth), and people who reported it working in the last 7 days (2.5 each, at most 6 people) */
+     older releases (a quarter), likes (a fifth), people who reported it working in the last 7 days (2.5 each, at most 6 people) and likes given
+     in the last 7 days (1 each, at most 6) */
   /* people who reported a plugin working on an MPC Sample (the service's "sample" count): evidence for the MPC Sample view */
   window.sampleReports = function (p) { return counts && counts[p.id] && counts[p.id].sample || 0; };
   /* Trending (2026-12-01): "recent" is the service's count of distinct people who reported the plugin working in the last 7 days. Each adds
      TREND_WEIGHT on top of the all-time points, capped at TREND_CAP people, so a plugin with a few fresh reports can pass a long-established one
-     and one burst cannot pin a plugin at the top. A service that does not send "recent" adds nothing. */
-  var TREND_WEIGHT = 2.5, TREND_CAP = 6, LIKE_WEIGHT = 0.2;   /* raised 2026-12-01 from 1.5, 4 and 0.1 */
+     and one burst cannot pin a plugin at the top. A service that does not send "recent" adds nothing. "recent_likes" (2026-12-19) is the likes
+     given in the last 7 days: each adds TREND_LIKE_WEIGHT, capped the same way, so a report (someone ran it) still counts more than a like. */
+  var TREND_WEIGHT = 2.5, TREND_CAP = 6, LIKE_WEIGHT = 0.2, TREND_LIKE_WEIGHT = 1;   /* raised 2026-12-01 from 1.5, 4 and 0.1 */
   window.communityScore = function (p) {
     if (!counts) return 0;
     var one = function (q) {
       var c = counts[q.id]; if (!c) return 0;
-      var nv = newest(q), nw = (nv && c.versions[nv]) || 0, tr = Math.min(Math.max(+c.recent || 0, 0), TREND_CAP);
-      return nw + 0.25 * Math.max(0, c.working - nw) + LIKE_WEIGHT * c.likes + TREND_WEIGHT * tr;
+      var nv = newest(q), nw = (nv && c.versions[nv]) || 0, tr = Math.min(Math.max(+c.recent || 0, 0), TREND_CAP),
+        tl = Math.min(Math.max(+c.recent_likes || 0, 0), TREND_CAP);
+      return nw + 0.25 * Math.max(0, c.working - nw) + LIKE_WEIGHT * c.likes + TREND_WEIGHT * tr + TREND_LIKE_WEIGHT * tl;
     };
     return p.coll ? p.hit.reduce(function (m, q) { return Math.max(m, one(q)); }, 0) : one(p);   /* a collection counts as its best matching plugin */
   };
@@ -1438,7 +1476,7 @@ put("pads", h);
   dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
   function open(html) { dlg.innerHTML = html; if (!dlg.open) dlg.showModal(); }
   function signInDialog() {
-    open('<h2>Sign in</h2><ul class="sig-points"><li>Report that a plugin works, like it, follow updates.</li><li>We keep your provider, its id and your email.</li><li>Browsing needs no account. <a href="privacy.html">Privacy</a>.</li></ul>' +
+    open('<h2>Sign in</h2><ul class="sig-points"><li>Report that a plugin works, like it, follow updates.</li><li>We keep your provider, its id and your email.</li><li>Browsing needs no account. <a href="support.html">Support</a>. <a href="workflow.html">Release workflow</a>. <a href="privacy.html">Privacy</a>.</li></ul>' +
       '<div class="actions"><button type="button" class="btn-l primary" data-sig-provider="discord">Discord</button><button type="button" class="btn-l primary" data-sig-provider="google">Google</button><button type="button" class="btn-l primary" data-sig-provider="github">GitHub</button><button type="button" class="btn-l" data-sig-close>Cancel</button></div>');
   }
   /* A normal navigation to the service, not a fetch: the OAuth "state" cookie has to be set while the browser is on the service's own site

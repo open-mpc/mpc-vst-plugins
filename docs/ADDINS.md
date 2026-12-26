@@ -53,18 +53,22 @@ object, since anything else in `LD_PRELOAD` stops MPC from starting. The folder 
 `/data/mpc-addins/<id>`) must be an absolute path named after the addin (`.../<id>`), with no `.` or `..` segments.
 `uninstall.sh` deletes only the files the installer put there: the `.so`, the files in `ADDIN_FILES`, **the settings
 file** (so the user's edits to it are lost; copy it first to keep them) and the installer's own three files. It then
-removes the folder if it is empty, and otherwise keeps it and says so.
+removes the folder if it is empty, and otherwise keeps it and says so. When that was the last addin and nothing else is in
+`/data/mpc-addins`, that folder goes too. An addin that makes files while it runs (a cache in its folder, a folder in
+`/run`) or starts a unit of its own names a script in `ADDIN_REMOVE`. `uninstall.sh` runs it with `sh`, given the folder,
+before the files go. A backup the installer kept of a unit or launcher it edited (`.bak-mpc-addins`) is deleted once
+the last addin is out of that file and it is the same as the backup again.
 
 An addin runs inside MPC before MPC sets itself up, so it must not take anything MPC needs first. The DRM card is
 the known case: whatever opens `/dev/dri/card*` first, while the card has no master, becomes the
 master, and MPC then fails with "Failed to initialise display". An addin (or a helper tool) that opens the card must
 call `DRM_IOCTL_DROP_MASTER` right after opening it (NOTES.md, 2026-10-03).
 
-### MockbaMod and other launchers that set LD_PRELOAD themselves
+### Launchers that set LD_PRELOAD themselves
 
-MockbaMod's `boot.sh` starts MPC with `export LD_PRELOAD="$(cat /dev/shm/.LD_PRELOAD)"`, a list the `AddOns/run_*.sh`
+Some firmware mods start MPC from their own `boot.sh` with `export LD_PRELOAD="$(cat /dev/shm/.LD_PRELOAD)"`, a list the `AddOns/run_*.sh`
 scripts fill in. The systemd line or drop-in above never reaches MPC there, so an addin installed only that way is
-silently not loaded. When a card with `MockbaMod/env.sh` and an `AddOns` folder is found (via `/dev/shm/.mmPath`, else
+silently not loaded. When such a mod's card (its `env.sh` marker and an `AddOns` folder) is found (via `/dev/shm/.mmPath`, else
 `/media/*`), `install.sh` also writes `AddOns/run_<id>.sh` and adds the `.so` to that file straight away, so the restart
 that follows loads it; `uninstall.sh` removes both. The hook adds the `.so` only if it is missing, under the same
 `/dev/shm/.LD_PRELOAD.lock` the mod's own scripts use, does it before anything else (boot.sh starts every hook in the
@@ -257,6 +261,7 @@ ADDIN_LOGIN=1                         # its network service asks for a password:
 ADDIN_WEB_PORT=6720                   # it serves a web page on 127.0.0.1:<port> (1-65535; "" none): see "Declaring a web page"
 ADDIN_WEB_PORT_SETTING=port           # optional: the key in ADDIN_CONF that changes that port (letters, digits, _ . -)
 ADDIN_WEB_PATH=/files/                # optional: its pages work under this path (all links relative or under it)
+ADDIN_REMOVE=""                       # optional: one of ADDIN_FILES, run by uninstall.sh to take away what it made while running
 ```
 
 `ADDIN_VERSION` is added by `tools/release_addin.py`. File names are plain names (no `/`, no leading `.`) and may not
@@ -321,7 +326,7 @@ the three installer files next to the build output) and run its `install.sh`.
   form, the shared drop-in, the winning drop-in, `inmusic-mpc`, a read-only unit and a firmware update changing its
   list, the folder's own uninstaller, refusals of odd folders (`/`, `/etc`, `..`, a folder not named after the addin)
   and bad manifests, a library that is not a 32-bit ARM shared object, a drop-in from a newer format, an
-  uninstall that keeps a file the user added, MockbaMod hooks, Hakai's launcher (its quoted and inline lists, the stock
+  uninstall that keeps a file the user added, mod launcher hooks, Hakai's launcher (its quoted and inline lists, the stock
   launcher left alone, a read-only root, a shape it can't parse), and the reload unit for an `/etc` overlay (written once,
   removed with the last addin, never over someone else's file, nothing without an overlay). `BUSYBOX=/path/to/busybox` runs it
   in the device's shell (the default when `busybox` is on the PATH).

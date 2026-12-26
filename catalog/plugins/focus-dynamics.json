@@ -1,0 +1,23 @@
+{
+  "id": "focus-dynamics",
+  "name": "Focus DX",
+  "author": "FreqHeads",
+  "repo": "freqheads/focus-dx-mpc",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Requires MPC OS 3.10.1 or later. Spectral dynamics for tighter low end, smoother harsh peaks and clearer detail. Reacts to the music to add punch and presence to drums, vocals, instruments and mixes, with no added plugin buffering latency.",
+  "style": "dynamics",
+  "tags": [
+    "spectral",
+    "compressor",
+    "metering",
+    "spectrum",
+    "drums",
+    "vocal",
+    "punch"
+  ],
+  "homepage": "https://github.com/freqheads/focus-dx-mpc",
+  "min_os": "3.10.1",
+  "asset_pattern": "FOCUS-Dynamics-*-mpc-armv7.zip",
+  "screenshot": "https://raw.githubusercontent.com/freqheads/focus-dx-mpc/v1.2.0/docs/images/focus-dx.png"
+}

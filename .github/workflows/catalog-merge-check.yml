@@ -47,7 +47,7 @@ jobs:
           BASE_SHA: ${{ steps.pr.outputs.base }}
           HEAD_SHA: ${{ steps.pr.outputs.head }}
         run: |
-          python3 tools/catalog_precheck.py --base "$BASE_SHA" --head refs/precheck/head \
+          python3 tools/catalog_precheck.py --main origin/main --base "$BASE_SHA" --head refs/precheck/head \
             --body "$RUNNER_TEMP/pr-body.txt" --registry-check --out "$RUNNER_TEMP/precheck.md"
           { if grep -q "has failures" "$RUNNER_TEMP/precheck.md"; then v="❌ not ready: a check fails";
             else v="✅ the release and entry still check out (read any ⚠️ rows below)"; fi
@@ -87,7 +87,7 @@ jobs:
             jq -r '.body // ""' "$RUNNER_TEMP/pr.json" > "$RUNNER_TEMP/pr-body.txt"
             git fetch --no-tags origin "+refs/pull/${pr}/head:refs/precheck/head" || continue
             base=$(git merge-base origin/main refs/precheck/head)
-            python3 tools/catalog_precheck.py --base "$base" --head refs/precheck/head \
+            python3 tools/catalog_precheck.py --main origin/main --base "$base" --head refs/precheck/head \
               --body "$RUNNER_TEMP/pr-body.txt" --registry-check --out "$RUNNER_TEMP/precheck.md" || continue
             { if grep -q "has failures" "$RUNNER_TEMP/precheck.md"; then v="❌ not ready: a check fails";
               else v="✅ the release and entry still check out (read any ⚠️ rows below)"; fi

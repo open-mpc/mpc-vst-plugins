@@ -1,0 +1,6 @@
+{ "id": "m0rph3", "name": "M0RPH3", "author": "CLVRKE",
+  "repo": "CLVRK3/m0rph3-mpc", "kind": "effect", "license": "MIT",
+  "summary": "10-module tempo-synced multiband multi-FX for standalone MPC: Time (halftime, reverse, stutter, tape stop), Drive, Noise, Dual-SVF Filter, Liquid (flanger/phaser), Bitcrush, Volume pump/gate, Auto-Pan, Stereo Width, Bus Comp and Audio Trigger. 12 rhythmic curves with 1-tap curve tiles, 3-band crossover and 28 .xpl presets.",
+  "tip": "https://ko-fi.com/clvrke", "style": "multi-fx",
+  "tags": ["multiband", "sidechain", "stutter", "flanger", "phaser", "bitcrusher", "saturation", "tempo-sync"],
+  "screenshot": "https://raw.githubusercontent.com/CLVRK3/m0rph3-mpc/v1.1.0/docs/screenshots/m0rph3.png" }

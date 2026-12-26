@@ -1,0 +1,14 @@
+{
+ "id": "ctrl-giant",
+ "name": "CTRL Giant",
+ "author": "tonyalonsotech",
+ "repo": "tonyalonsotech/CTRL-Giant",
+ "kind": "instrument",
+ "style": "wavetable",
+ "tags": ["polyphonic", "lfo", "multi-fx", "macro", "multiband", "maximizer", "bass", "pads"],
+ "license": "AGPL-3.0-only",
+ "summary": "A polyphonic wavetable synthesizer with three wavetable oscillators, sub and noise, two filters and two insert effects per note, up to six FX slots, LFOs with drawable shapes, wavesteppers, eight macros and 112 built-in presets. Gen 1 gets a lighter version.",
+ "homepage": "https://tonyalonso.tech/wiki/plugins/CTRL-Giant.html",
+ "asset_pattern": "CTRL-Giant-[0-9]*-mpc-armv7.zip",
+ "screenshot": "https://raw.githubusercontent.com/tonyalonsotech/CTRL-Giant/v2.2.0/docs/preview.png"
+}

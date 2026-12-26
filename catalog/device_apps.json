@@ -1,0 +1,400 @@
+{
+  "schema": 1,
+  "systems": [
+    {
+      "id": "live-os",
+      "device": "mpc",
+      "models": [
+        "MPC Key G2"
+      ],
+      "title": "Live OS",
+      "summary": "A live-performance system for the MPC. While it runs it takes the stock app's place: songs and their parts switch without a gap, Open MPC plugins are its instruments, with layers, splits, effects and song notes on screen. Restart the MPC and the stock app is back.",
+      "author": "Gigmeister",
+      "license": "GPL-3.0-or-later",
+      "repo": "simonflore/live-os",
+      "version": "0.5.0",
+      "release": "https://github.com/simonflore/live-os/releases/tag/v0.5.0",
+      "screenshot": "https://raw.githubusercontent.com/simonflore/live-os/v0.5.0/docs/screenshot.png",
+      "docs": "https://github.com/simonflore/live-os/blob/v0.5.0/docs/INSTALL.md",
+      "download": {
+        "url": "https://github.com/simonflore/live-os/releases/download/v0.5.0/live-os-0.5.0-aarch64.tar.gz",
+        "sha256": "b7217e73ec4463217305f78c68993ab1715275b85b3bb2e20cd4df05dc1b6428"
+      },
+      "stock_firmware": [
+        {
+          "version": "3.11.0.12",
+          "binary_hash": "0e776500a318a3b4cb8e388dda0194dd"
+        },
+        {
+          "version": "3.10.1",
+          "binary_hash": "b24b7955d904a5779059287e4793ea0f"
+        }
+      ],
+      "tested": [
+        {
+          "by": "simonflore",
+          "date": "2026-12-21",
+          "version": "0.5.0",
+          "firmware": "3.11.0.12",
+          "device": "MPC Key G2",
+          "covered": [
+            "first-boot",
+            "normal-use",
+            "return-to-stock",
+            "uninstall"
+          ]
+        },
+        {
+          "by": "simonflore",
+          "date": "2026-12-16",
+          "version": "0.4.0",
+          "firmware": "3.11.0.12",
+          "device": "MPC Key G2",
+          "covered": [
+            "first-boot",
+            "normal-use",
+            "return-to-stock",
+            "uninstall"
+          ]
+        },
+        {
+          "by": "simonflore",
+          "date": "2026-12-15",
+          "version": "0.3.1",
+          "firmware": "3.10.1",
+          "device": "MPC Key G2",
+          "covered": [
+            "first-boot",
+            "normal-use",
+            "return-to-stock",
+            "uninstall"
+          ]
+        }
+      ],
+      "footprint": {
+        "rootfs_writes": false,
+        "without_media": "stock",
+        "uninstall": "REMOVE in the Live OS Launcher or the Live OS Installer. It deletes Live OS, its own plugins (Basic Keys, Live Synth, Live Sampler, Live FX), its tile and its start file; your songs and sounds stay unless you remove everything (Installer, or sh /storage/mpc-live-os/live/uninstall.sh --all)."
+      },
+      "boot_skip": "It never starts at boot unless you turn on AUTOSTART in the Live OS Launcher. Then hold SHIFT for a second while it starts and the stock app comes back. SHIFT + MENU for 2 seconds returns to the stock app at any time.",
+      "user_data": {
+        "changes_stock_data": false,
+        "writes_outside": [
+          "/storage/VST2 Plugins: its own plugins (Basic Keys, Live Synth, Live Sampler, Live FX), and plugins you install from its store",
+          "/storage/Launchers/live-os: its tile for MPC OS 3.11 Launchers",
+          "/run/mpc-live: memory only",
+          "/var/volatile/tmp/filmstrips (memory only): clears the stock app's plugin picture cache, about 500 MB of RAM; the stock app rebuilds it",
+          "/data/mpc-addins/liveos: only with AUTOSTART on, a small start file",
+          "/storage/MPC Documents/Devices/Addin Restore: only with AUTOSTART on and only if missing, Open MPC's Addin Restore, unchanged"
+        ]
+      },
+      "content": {
+        "source_complete": true,
+        "third_party_cleared": true,
+        "no_manufacturer_branding": true
+      },
+      "flags_reviewed": {
+        "by": "sd88me",
+        "date": "2026-12-12",
+        "flags": [
+          "root",
+          "network"
+        ]
+      },
+      "flags": {
+        "root": true,
+        "kernel_modules": false,
+        "usb_gadget": false,
+        "network": [
+          {
+            "port": 8790,
+            "auth": false,
+            "purpose": "Plugin store and sample drop page for a phone or laptop on the same network (changes need the page's own header; no foreign Origin)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "melodee",
+      "device": "mpc-sample",
+      "title": "Melodee",
+      "summary": "A 16-track groovebox that runs in place of the stock app, from the microSD card. Each pad is a track: a drum kit, a sampled instrument, a plug-in instrument, a MIDI track or an audio track. It has clips, scenes and a song, a looper, a mixer, effects, and a host for Open MPC, VST3, LV2 and CLAP plug-ins and Schwung modules.",
+      "author": "Kerem Kilic (Ellic Studio)",
+      "license": "AGPL-3.0-only",
+      "repo": "keremimo/melodee-sample",
+      "version": "1.0.3",
+      "release": "https://github.com/keremimo/melodee-sample/releases/tag/v1.0.3",
+      "screenshot": "https://raw.githubusercontent.com/keremimo/melodee-sample/v1.0.3/docs/images/melodee-promo.png",
+      "docs": "https://github.com/keremimo/melodee-sample/blob/v1.0.3/docs/QUICKSTART.md",
+      "download": {
+        "url": "https://github.com/keremimo/melodee-sample/releases/download/v1.0.3/Melodee-MPC-Sample-v1.0.3.zip",
+        "sha256": "bcbd7a0225a9da4bb9d9d985b8cee8c294e400b1ce005314793e166f96cc2cba"
+      },
+      "stock_firmware": [
+        {
+          "version": "1.3.0.12",
+          "binary_hash": "b6584cba76e416e432ad202509099d34373dc2c3d6a8fb625f5678bf0193b508"
+        },
+        {
+          "version": "1.4.0.7",
+          "binary_hash": "2271252ffded26830546d4ee1852e39a2c1f4c574a40c47fba10b5a397727ec2"
+        },
+        {
+          "version": "1.4.0.8",
+          "binary_hash": "473fb7260e597e61cc55d9d30595eb9d9aa1304ff1b88960e633ad19457dc91a"
+        }
+      ],
+      "tested": [
+        {
+          "by": "keremimo",
+          "date": "2026-12-20",
+          "version": "1.0.3",
+          "firmware": "1.4.0.8",
+          "covered": [
+            "first-boot",
+            "normal-use",
+            "return-to-stock",
+            "uninstall"
+          ]
+        },
+        {
+          "by": "keremimo",
+          "date": "2026-12-20",
+          "version": "1.0.3",
+          "firmware": "1.3.0.12",
+          "covered": [
+            "first-boot",
+            "normal-use",
+            "return-to-stock",
+            "uninstall"
+          ]
+        },
+        {
+          "by": "keremimo",
+          "date": "2026-12-17",
+          "version": "0.18.1",
+          "firmware": "1.4.0.8",
+          "covered": [
+            "first-boot",
+            "normal-use",
+            "return-to-stock",
+            "uninstall"
+          ]
+        }
+      ],
+      "footprint": {
+        "rootfs_writes": false,
+        "without_media": "stock",
+        "uninstall": "Delete the autorun folder and the autorun.sh file from the top of the card. Your projects and samples stay in the card's Melodee folder; delete it too to remove them. If you used an iPhone's internet, its pairing records stay in /data/melodee-iphone on the MPC."
+      },
+      "boot_skip": "Firmware 1.4: the stock app asks before it runs the card's autorun; answer No. Firmware 1.3.0.12: it starts without asking; press Power, then B3 (MPC APP), to return to the stock app until the next boot.",
+      "user_data": {
+        "changes_stock_data": false,
+        "writes_outside": [
+          "Melodee/ at the top of the card: projects, samples, recordings, exports, plug-ins, Schwung modules, cache and crash reports",
+          "/data/melodee-iphone: pairing records of an iPhone, only when one is used for internet",
+          "/run: memory only"
+        ]
+      },
+      "content": {
+        "source_complete": true,
+        "third_party_cleared": true,
+        "no_manufacturer_branding": true
+      },
+      "flags": {
+        "root": true,
+        "kernel_modules": true,
+        "usb_gadget": true,
+        "network": [
+          {
+            "port": 80,
+            "auth": false,
+            "purpose": "Web page (8080 if 80 is taken): installs plug-ins and modules, which run as root, manages the card's files and takes signed updates. Over USB-C only the connected computer gets in, without a PIN. With USB HOST on (USB Ethernet or an iPhone), every browser needs the PIN shown on the MPC. Plain HTTP; changes need the page's own header, and a foreign Origin is refused"
+          },
+          {
+            "port": 445,
+            "auth": false,
+            "purpose": "File sharing on the USB-C network: the card as a read-write network drive, guest login. Firmware 1.3.0.12 only; off until turned on in Settings"
+          },
+          {
+            "port": 8090,
+            "auth": false,
+            "purpose": "Screen Mirror on firmware 1.4: the screen as a video stream. Off by default; same access rule as the web page"
+          },
+          {
+            "port": 5353,
+            "auth": false,
+            "purpose": "mDNS (UDP): answers for the name melodee.local"
+          },
+          {
+            "port": 443,
+            "auth": false,
+            "purpose": "Outgoing only: Get more downloads code that runs as root. Ellic Studio's plug-ins come from an Ed25519-signed list with a SHA-256 for each zip. Schwung modules come over HTTPS from Schwung's catalog and their authors' GitHub releases, with no signature or checksum check"
+          }
+        ]
+      },
+      "flags_reviewed": {
+        "by": "sd88me",
+        "date": "2026-12-20",
+        "flags": ["root", "kernel_modules", "usb_gadget", "network"]
+      }
+    },
+    {
+      "id": "soniq-sixteen-plus",
+      "kind": "tool",
+      "device": "mpc",
+      "models": [
+        "MPC One",
+        "MPC One G2"
+      ],
+      "title": "Soniq Sixteen Plus",
+      "summary": "An Ensoniq EPS-16 Plus emulator that takes over the MPC while it runs: a 68000 running Ensoniq's own OS, the OTIS voices and ESP effects, the VFD on the touchscreen, a Gotek for disks and single .EFE files, sampling from the MPC's inputs, and its MIDI on the MPC's jacks and USB. Pads, Q-Links, wheel and transport are wired to the panel; hold MAIN to get the MPC back. Needs your own EPS-16 Plus boot EPROM dumps and OS disk; none are included.",
+      "author": "Corpsesoniq",
+      "license": "GPL-3.0-only",
+      "repo": "ericscorpse/soniq-sixteen-plus",
+      "version": "1.0.0",
+      "release": "https://github.com/ericscorpse/soniq-sixteen-plus/releases/tag/v1.0.0",
+      "screenshot": "https://raw.githubusercontent.com/ericscorpse/soniq-sixteen-plus/v1.0.0/docs/screenshot.png",
+      "download": {
+        "url": "https://github.com/ericscorpse/soniq-sixteen-plus/releases/download/v1.0.0/soniq-sixteen-plus-1.0.0.zip",
+        "sha256": "1375b6b414c6a61ef246443019df8713964ecce331f58806d672c00236859420"
+      },
+      "install": {
+        "type": "launcher",
+        "folder": "soniq-sixteen-plus",
+        "min_os": "3.11"
+      },
+      "uninstall": "Delete Launchers/soniq-sixteen-plus. It installs nothing anywhere else; its scratch files are in /tmp (memory) and gone at power-off.",
+      "tested": [
+        {
+          "by": "ericscorpse",
+          "date": "2026-12-22",
+          "version": "1.0.0",
+          "firmware": "3.11",
+          "device": "MPC One G2",
+          "covered": [
+            "first-run",
+            "normal-use",
+            "uninstall"
+          ]
+        },
+        {
+          "by": "ericscorpse",
+          "date": "2026-12-22",
+          "version": "1.0.0",
+          "firmware": "3.11",
+          "device": "MPC One",
+          "covered": [
+            "first-run",
+            "normal-use",
+            "uninstall"
+          ]
+        }
+      ],
+      "user_data": {
+        "changes_stock_data": false,
+        "writes_outside": [
+          "/tmp/soniq-sixteen-plus: a copy of the program, run from memory because the card is mounted noexec",
+          "/tmp/eps16plus-efe*: the floppy image built when you load a single .EFE file (memory only)"
+        ]
+      },
+      "content": {
+        "source_complete": true,
+        "third_party_cleared": true,
+        "no_manufacturer_branding": true
+      },
+      "flags": {
+        "root": true,
+        "kernel_modules": false,
+        "usb_gadget": false,
+        "network": []
+      },
+      "flags_reviewed": {
+        "by": "sd88me",
+        "date": "2026-12-24",
+        "flags": ["root"]
+      }
+    },
+    {
+      "id": "plugin-manager",
+      "kind": "tool",
+      "device": "mpc",
+      "models": [
+        "MPC Live",
+        "MPC Live II",
+        "MPC One",
+        "MPC One+",
+        "MPC X",
+        "MPC X SE",
+        "MPC Key 61",
+        "MPC Key 37",
+        "Force",
+        "MPC Live III",
+        "MPC One G2",
+        "MPC Key G2",
+        "MPC XL"
+      ],
+      "title": "Plugin Manager",
+      "summary": "Browse the Open MPC catalog on your MPC and install, update and remove plugins, add-ins, launcher apps and controller scripts.",
+      "author": "sd88me",
+      "license": "MIT",
+      "repo": "open-mpc/plugin-manager",
+      "version": "3.0.0",
+      "release": "https://github.com/open-mpc/plugin-manager/releases/tag/plugin-manager-app-v3.0.0",
+      "screenshot": "https://raw.githubusercontent.com/open-mpc/plugin-manager/5b5ffbd07f7d633721e487ebcef21406cd7656ec/docs/app/home.png",
+      "download": {
+        "url": "https://github.com/open-mpc/plugin-manager/releases/download/plugin-manager-app-v3.0.0/Plugin-Manager-Launcher-3.0.0-mpc.zip",
+        "sha256": "3c0cbe5e3fbad35ee2a28d6c4053f195903733640974fbfbf96fb6f24fa841de"
+      },
+      "install": {
+        "type": "launcher",
+        "folder": "plugin-manager",
+        "min_os": "3.11",
+        "conflicts": [
+          "modeslot"
+        ]
+      },
+      "uninstall": "Run sh Launchers/plugin-manager/uninstall.sh over SSH, then delete the folder.",
+      "tested": [
+        {
+          "by": "sd88me",
+          "date": "2026-12-26",
+          "version": "3.0.0",
+          "device": "MPC Live III",
+          "firmware": "3.11.0.12",
+          "covered": [
+            "first-run",
+            "normal-use",
+            "uninstall"
+          ]
+        }
+      ],
+      "user_data": {
+        "changes_stock_data": false,
+        "writes_outside": [
+          "/data/mpc-addins/pm-app: the display add-in and its settings",
+          "a systemd drop-in that preloads the add-in into MPC, and the Addin Restore patch on Gen2",
+          "replaces the 2.x Plugin Manager App add-in where one is installed"
+        ]
+      },
+      "content": {
+        "source_complete": true,
+        "third_party_cleared": true,
+        "no_manufacturer_branding": true
+      },
+      "flags_reviewed": {"by": "sd88me", "date": "2026-12-26", "flags": ["root", "network"]},
+      "flags": {
+        "root": true,
+        "kernel_modules": false,
+        "usb_gadget": false,
+        "network": [
+          {
+            "port": 8790,
+            "auth": false,
+            "purpose": "the web page for managing plugins from a phone or computer"
+          }
+        ]
+      }
+    }
+  ]
+}

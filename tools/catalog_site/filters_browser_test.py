@@ -144,10 +144,10 @@ with sync_playwright() as p:
     check("a shared link opens the Sample view", "SAMPLE ONLY" in names(pg))
     pg.goto(URL + "#tab=addin&plat=nonsense"); pg.wait_for_timeout(300)
     check("an unknown device in a link falls back to MPC / Force", "SAMPLE ONLY" not in names(pg))
-    # 2d. sections (Plugins, Addins, Alt OS, Device patches, Companion apps) and the remembered device choice
+    # 2d. sections (Plugins, Addins, Apps, Device patches, Companion apps) and the remembered device choice
     pg.goto(URL); pg.wait_for_timeout(300)
     check("All under Plugins leaves addins out", "SAMPLE ONLY" not in names(pg) and pg.locator("#tab-plugins").get_attribute("aria-selected") == "true" and pg.locator("#kinds").is_visible())
-    check("a section with nothing in it is hidden (no alternative OS listed in the repo file)", pg.locator("#tab-altos").is_hidden())
+    check("a section with nothing in it is hidden (no alternative OS listed in the repo file)", pg.locator("#tab-devapps").is_hidden())
     pg.click('[data-plat="sample"]'); pg.wait_for_timeout(100)
     pg.goto("about:blank"); pg.goto(URL); pg.wait_for_timeout(300)
     check("the device choice is remembered in this browser", pg.locator('[data-plat="sample"]').get_attribute("aria-pressed") == "true")

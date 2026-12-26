@@ -1,0 +1,22 @@
+{
+  "id": "monoz",
+  "name": "Monoz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Monoz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Monophonic bass and lead synth with two filter sockets that take any of seven filter circuits, a colour stage before, between or after them, two oscillators with subs and feedback, three envelopes, two LFOs, arpeggiator, 16-step sequencer, delay, reverb and 24 programs.",
+  "style": "mono-bass",
+  "tags": [
+    "monophonic",
+    "bass",
+    "lead",
+    "analog",
+    "filter",
+    "sequencer",
+    "arpeggiator",
+    "saturation"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Monoz/v0.1.0/docs/screenshots/monoz.png"
+}

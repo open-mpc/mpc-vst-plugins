@@ -89,7 +89,7 @@ def plugin_body(pid, tags, owner=None):
     a new failing tag updates the open issue (and a closed one is not reopened for tags it already covered)."""
     lines = "\n".join("- **%s**: %s" % (t, "; ".join(errs)) for t, errs in tags.items())
     return ("The nightly catalog build excluded %s of this plugin:\n\n%s\n\n"
-            "Fix the release or the registry entry (`catalog/plugins/%s.json`): the line above says what was found. This one issue "
+            "Fix the release or the registry entry (`catalog/plugins/%s.json`, or `catalog/closed/` for a closed-source plugin): the line above says what was found. This one issue "
             "follows the plugin: a newer failing release updates it, and it closes automatically once the newest release passes.%s"
             "\n\n<!-- catalog-tags: %s -->"
             % ("this release" if len(tags) == 1 else "these releases", lines, pid,
@@ -228,16 +228,16 @@ def main():
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
     try:
-        with open(a.problems) as f:
+        with open(a.problems, encoding="utf-8") as f:
             problems = json.load(f)
     except (OSError, json.JSONDecodeError) as e:
         print(f"Cannot read {a.problems}: {e}", file=sys.stderr)
         return 1
     repo = ["--repo", a.repo] if a.repo else []
     owners = {}
-    for f in glob.glob(os.path.join(a.registry, "*.json")):
+    for f in glob.glob(os.path.join(a.registry, "*.json")) + glob.glob(os.path.join(os.path.dirname(os.path.normpath(a.registry)), "closed", "*.json")):
         try:
-            with open(f) as fh:
+            with open(f, encoding="utf-8") as fh:
                 e = json.load(fh)
             owners[e["id"]] = e["repo"].split("/")[0]
         except (OSError, ValueError, KeyError, AttributeError):
@@ -251,13 +251,13 @@ def main():
                                 "--json", "number,title,state,body", "--limit", "1000"))
         to_open, to_close, to_update = plan(problems, listing, owners)
         try:
-            with open(a.flags) as f:
+            with open(a.flags, encoding="utf-8") as f:
                 to_open += plan_flags(json.load(f), listing)
             to_close += close_old_flags(listing)
         except (OSError, json.JSONDecodeError) as e:
             print(f"No flags read from {a.flags}: {e}", file=sys.stderr)
         try:
-            with open(a.overlaps) as f:
+            with open(a.overlaps, encoding="utf-8") as f:
                 to_open += plan_overlaps(json.load(f), listing)
         except (OSError, json.JSONDecodeError) as e:
             print(f"No overlaps read from {a.overlaps}: {e}", file=sys.stderr)
