@@ -1,0 +1,22 @@
+{
+  "id": "vowelz",
+  "name": "Vowelz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Vowelz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "A synth made of modelled human voices: two voices morph into each other, from sung and choir to whisper, throat singing, grain clouds and voice FM, from a child to a giant. Up to eight singers a note with cascade entries and scale harmony, and a plaster face whose mouth follows the vowel. No samples.",
+  "style": "macro-hybrid",
+  "tags": [
+    "vocal",
+    "voice",
+    "choir",
+    "formant",
+    "granular",
+    "fm",
+    "physical-modeling",
+    "pads"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Vowelz/v0.1.0/docs/screenshots/vowelz.png"
+}
