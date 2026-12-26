@@ -1,0 +1,20 @@
+{
+  "id": "harpz",
+  "name": "Harpz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Harpz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Concert harp built from physics, no samples: 22 strings to touch, seven pedals and 15 scales, glissandos, chord rolls and a wind that plays the strings. Eight harps, nine ways to pluck, chorus, echo, hall and 50 programs.",
+  "style": "keys-organ",
+  "tags": [
+    "strings",
+    "pluck",
+    "polyphonic",
+    "scales",
+    "ambient",
+    "chords"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Harpz/v0.1.1/docs/screenshots/harpz.png"
+}
