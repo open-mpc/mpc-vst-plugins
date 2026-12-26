@@ -416,14 +416,14 @@
         "sha256": "138b6e70d9d3fb4b07dc7e1828fdba66868ce4dc7384a673d7c521c5fcf7a991",
         "size": 3035162
       },
-      "tested": {
+      "tested": [{
         "device": "MPC One+",
         "os": "3.11",
         "date": "2026-12-26",
         "by": "onlydee90s",
         "covered": ["first-run", "normal-use", "uninstall"],
         "report": "https://github.com/onlydee90s/splash-lab/releases/tag/v0.2.5"
-      },
+      }],
       "uninstall": "Delete the splash-lab folder.",
       "flags": {
         "root": false,
