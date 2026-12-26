@@ -1,0 +1,20 @@
+{
+  "id": "steelz",
+  "name": "Steelz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Steelz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Sixteen physically modelled steel guitars (no samples), from resonators and lap steels to pedal steels, in 34 tunings. A player works bar, pedals and picks to reach each chord, or you play by hand. Sequencers, ten amps, cabinets and 60 programs.",
+  "style": "physical-modeling",
+  "tags": [
+    "guitar",
+    "strings",
+    "amp-sim",
+    "sequencer",
+    "chords",
+    "waveguide"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Steelz/v0.1.0/docs/screenshots/steelz.png"
+}
