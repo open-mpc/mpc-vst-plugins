@@ -3397,3 +3397,19 @@ so it was not taken further.
   `str_to_norm()` has this on devices; not changed, since it could not be tried on one. Fixed in mpc-vst-desktop's `vst3_wrap.c`.
 - For that repo's SDK adapter: `mpc_engine_float()` in `wrapper/engine.h`; in vst.json a preset's `"program"` and `build.libs_windows`
   (`tools/gen_vst.py`), and `"adapter": "sdk"` beside `"params"` (`tools/params.py`). Device builds are the same as before.
+
+## 2026-12-26: the wrapper calls the host from its own thread, not from the audio callback (offline; #1998)
+- puffer3's report (#1998, MPC Live II, OS 3.11, **their own plugins, not this wrapper**): host calls from the audio callback gave a
+  dropout on 11 of 100 page leaves, 0 of 100 page opens; with the calls on a thread of the plugin's own, 0 of 100 leaves, and 0 of 90
+  with a second plugin. MPC runs with one malloc arena, so such a call can wait on the UI thread.
+- How they counted: MPC's ALSA stop threshold is the whole buffer, so every underrun restarts the stream and changes `trigger_time` in
+  `/proc/asound/card0/pcm0p/sub0/status`. Poll it every 0.2 s while a sequence plays; open the plugin page and leave it 100 times.
+- `wrapper/vst2_wrap.c` now only notes in `run_block`/`rev_scan` what the host has to hear; the instance's `vst-host` thread (normal
+  priority) sends `audioMasterAutomate` and `audioMasterUpdateDisplay`. `audioMasterGetTime` stays on the audio thread. A value is read
+  when it is sent. `"HOST_CALLS_ON_AUDIO": 1` restores the old path.
+- MPC calls `setParameter` from inside the call that reports a list tile. The echo is now recognised by the thread that is sending it,
+  so a tile that changed again meanwhile is not read as a tap.
+- Offline: `test_port.sh` passes on all `poc` ports, with new checks for no host call from the callback and for a late tile echo.
+- **Not yet on a device:** the dropout count before and after; that MPC takes these calls from a non-audio thread for every control
+  (the `display_rev` thread already does it for moved values); Q-Link and list-tile behaviour; removing a plugin while it is
+  reporting (`effClose` joins the thread, which would hang if a host call waited on the thread that is closing the plugin).

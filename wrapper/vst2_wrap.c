@@ -20,6 +20,11 @@
 #include <math.h>
 #include <ctype.h>
 #include <pthread.h>
+#include <time.h>
+#include <errno.h>
+#ifdef __linux__
+#include <semaphore.h>
+#endif
 #include "params.h"
 
 /* Flush-to-zero around rendering. MPC's host sets it on its 32-bit (armv7) products and not on the 64-bit ones, where
@@ -113,6 +118,12 @@ static inline void ftz_restore(uint64_t saved) {
 #ifndef NO_ENGINE_CHANGED
 #define NO_ENGINE_CHANGED 0 /* 1: no mpc_engine_changed hook (engine.h). Its weak undefined reference does not link
                              * on Apple platforms (Mach-O), where an engine without the hook is built for macOS and iOS too. */
+#endif
+#ifndef HOST_CALLS_ON_AUDIO
+#define HOST_CALLS_ON_AUDIO 0 /* 0: audioMasterAutomate and audioMasterUpdateDisplay are sent by a normal-priority thread of the
+                               * instance's own (vst-host). A host can block in them (MPC has one malloc arena, shared with its UI
+                               * thread), which on the audio thread is a dropout: docs/NOTES.md, 2026-12-26. 1: send them from the
+                               * audio callback, as before (to compare the two on a device) */
 #endif
 #ifndef PARAM_TEXT_MAX
 #define PARAM_TEXT_MAX 24 /* value text length handed to the host, NUL included. The VST2 spec says 8, JUCE's buffer is
@@ -242,6 +253,15 @@ typedef struct {
 #ifdef DISPLAY_REV_THREAD
     pthread_t rev_th; volatile int rev_stop; int rev_th_on;   /* the display_rev reporter thread (see rev_scan) */
 #endif
+    /* host calls waiting for the sender thread (see host_post) */
+    unsigned char post[NPARAMS];   /* __atomic: POST_*, per param; 0 = nothing */
+    int post_display;              /* __atomic: an UpdateDisplay is waiting */
+    int send_on, send_stop;        /* the sender runs; effClose asked it to end */
+    pthread_t send_th;
+    pthread_mutex_t send_lock;     /* one drain at a time (the sender, or EFF_MPC_SEND_NOW) */
+#ifdef __linux__
+    sem_t send_sem; int send_wake; /* __atomic send_wake: a post of send_sem is already on its way */
+#endif
     float open[NPARAMS];     /* popup "open" flags (popup.h): kept here, never sent to the DSP or saved */
     char *chunk;             /* STATE_MAX bytes, allocated with the instance (never on the audio thread) */
     pthread_mutex_t lock;    /* one engine call at a time: see eng_set() */
@@ -269,6 +289,11 @@ typedef struct {
 } wrap_t;
 
 static const mpc_engine_t *g_api;
+
+/* The param whose value this thread is telling the host right now (see host_send): MPC calls setParameter back from inside
+ * audioMasterAutomate, and for a list tile that echo must not reach the engine as a tap. */
+static __thread wrap_t *g_sending_w;
+static __thread int g_sending_i;
 
 /* One engine call at a time per instance. A JUCE host (MPC's) sets and reads parameters, chunks and displays on its
  * message thread while audio runs on another, and most engines assume a single caller (a voice-count change emptied a
@@ -508,6 +533,7 @@ static void set_param_now(AEffect *e, int32_t i, float n) {
      * that value so the next poll only corrects the previous row. */
     if (p->string_display && !(ECHO_GUARD_POLLED_ONLY && p->no_poll) && w->last_on[i] >= 0) {
         int on = n > 0.5f ? 1 : 0;
+        if (g_sending_w == w && g_sending_i == i) return;   /* our own echo, even if last_on moved on since it was sent */
         if (w->last_on[i] == on + 1) return;
         w->last_on[i] = (signed char)(on + 1);
     }
@@ -664,6 +690,80 @@ static void render_events(wrap_t *w, float **out, int32_t n, int accumulate) {
 }
 #endif
 
+/* Host calls. run_block and rev_scan only note what the host has to hear; the sender thread tells it. A value is read
+ * when it is sent, so two changes close together cost one call with the newer value. Without the thread
+ * (HOST_CALLS_ON_AUDIO, or it could not be started) each call is made where it is posted, as before. */
+enum { POST_VALUE = 1, POST_OFF, POST_TILE };   /* what to send: the param's value, 0 (a release), the tile's lit state */
+
+static void host_send(wrap_t *w, int i, int kind) {
+    float v = kind == POST_OFF ? 0.0f : kind == POST_TILE ? (__atomic_load_n(&w->last_on[i], __ATOMIC_RELAXED) == 2 ? 1.0f : 0.0f) : get_norm(w, i);
+    g_sending_w = w; g_sending_i = i;
+    w->master(&w->fx, audioMasterAutomate, i, 0, 0, v);
+    g_sending_w = NULL;
+}
+
+static void host_wake(wrap_t *w) {
+#ifdef __linux__
+    if (!__atomic_exchange_n(&w->send_wake, 1, __ATOMIC_SEQ_CST)) sem_post(&w->send_sem);
+#else
+    (void)w;   /* the sender looks every 5 ms */
+#endif
+}
+
+static void host_post(wrap_t *w, int i, int kind) {
+    if (!w->send_on) { host_send(w, i, kind); return; }
+    __atomic_store_n(&w->post[i], (unsigned char)kind, __ATOMIC_RELEASE);
+    host_wake(w);
+}
+
+static void host_post_display(wrap_t *w) {
+    if (!w->send_on) { w->master(&w->fx, audioMasterUpdateDisplay, 0, 0, 0, 0.0f); return; }
+    __atomic_store_n(&w->post_display, 1, __ATOMIC_RELEASE);
+    host_wake(w);
+}
+
+/* Send what is waiting: the values first, then the UpdateDisplay (read before them, so it never overtakes a value). */
+static void host_drain(wrap_t *w) {
+    pthread_mutex_lock(&w->send_lock);
+    int display = __atomic_exchange_n(&w->post_display, 0, __ATOMIC_ACQ_REL);
+    for (int i = 0; i < NPARAMS; i++) {
+        int kind = __atomic_exchange_n(&w->post[i], 0, __ATOMIC_ACQ_REL);
+        if (kind) host_send(w, i, kind);
+    }
+    if (display) w->master(&w->fx, audioMasterUpdateDisplay, 0, 0, 0, 0.0f);
+    pthread_mutex_unlock(&w->send_lock);
+}
+
+static void *send_thread(void *arg) {
+    wrap_t *w = arg;
+#ifdef __linux__
+    pthread_setname_np(pthread_self(), "vst-host");
+#endif
+    for (;;) {
+#ifdef __linux__
+        while (sem_wait(&w->send_sem) && errno == EINTR) {}
+        __atomic_exchange_n(&w->send_wake, 0, __ATOMIC_SEQ_CST);
+#else
+        struct timespec ts = {0, 5000000L};
+        nanosleep(&ts, NULL);
+#endif
+        if (__atomic_load_n(&w->send_stop, __ATOMIC_ACQUIRE)) return NULL;
+        host_drain(w);
+    }
+}
+
+/* A normal-priority thread whatever the creating thread is (explicit, not inherited). 1 when it started. */
+static int start_thread(pthread_t *th, void *(*fn)(void *), void *arg) {
+    pthread_attr_t ta; struct sched_param sp = {0};
+    pthread_attr_init(&ta);
+    pthread_attr_setinheritsched(&ta, PTHREAD_EXPLICIT_SCHED);
+    pthread_attr_setschedpolicy(&ta, SCHED_OTHER);
+    pthread_attr_setschedparam(&ta, &sp);
+    int ok = pthread_create(th, &ta, fn, arg) == 0;
+    pthread_attr_destroy(&ta);
+    return ok;
+}
+
 static void lit_hold(wrap_t *w) {   /* LIT_UPDATE_ON_TEXT_POLL (not with DISPLAY_REV_THREAD: not atomic) */
     if (!w->lit_pending) { w->lit_pending = 1; w->lit_wait = 4410; }   /* 100 ms at the contract's 44100 Hz, as the polls count */
 }
@@ -671,8 +771,9 @@ static void lit_hold(wrap_t *w) {   /* LIT_UPDATE_ON_TEXT_POLL (not with DISPLAY
 /* HAS_DISPLAY_REV: when the engine's "display_rev" moved, report every param whose value changed, so the host moves controls
  * and re-evaluates IndexedEnabling (when= panels), not only text. Each report is an audioMasterAutomate, which MPC handles
  * synchronously and which can wait on its UI thread: a plugin whose display_rev moves all the time (meters) stalled MPC's
- * audio workers ~20 ms every few seconds from the audio thread (measured on a Live III). DISPLAY_REV_THREAD
- * runs this on a normal-priority thread of the wrapper's own instead (rev_thread), every DISPLAY_REV_MS (100 ms). */
+ * audio workers ~20 ms every few seconds from the audio thread (measured on a Live III). The reports now go out through the
+ * sender thread (host_post); the reads here still run on the audio thread unless DISPLAY_REV_THREAD runs this scan on a
+ * normal-priority thread of the wrapper's own (rev_thread), every DISPLAY_REV_MS (100 ms). */
 static void rev_scan(wrap_t *w) {
     char rev[16];
     if (eng_get(w, "display_rev", rev, sizeof rev) > 0 && strcmp(rev, w->last_rev)) {
@@ -682,12 +783,11 @@ static void rev_scan(wrap_t *w) {
             if (!rev_reported(i)) continue;
             float v = get_norm(w, i);
             float last; __atomic_load(&w->last_norm[i], &last, __ATOMIC_RELAXED);
-            if (fabsf(v - last) > 1e-4f) { __atomic_store(&w->last_norm[i], &v, __ATOMIC_RELAXED); w->master(&w->fx, audioMasterAutomate, i, 0, 0, v); }
+            if (fabsf(v - last) > 1e-4f) { __atomic_store(&w->last_norm[i], &v, __ATOMIC_RELAXED); host_post(w, i, POST_VALUE); }
         }
     }
 }
 #ifdef DISPLAY_REV_THREAD
-#include <time.h>
 static void *rev_thread(void *arg) {
     wrap_t *w = arg;
     pthread_setname_np(pthread_self(), "vst-rev");
@@ -707,9 +807,9 @@ static void housekeeping(AEffect *e, int32_t n) {
      * buttons bound to it drop their highlight. Done here, not inside
      * setParameter, so the host is not re-entered from its own call. */
     for (int i = 0; i < NPARAMS; i++)
-        if (w->holdFrames[i] > 0 && (w->holdFrames[i] -= n) <= 0) { w->holdFrames[i] = 0; w->master(&w->fx, audioMasterAutomate, i, 0, 0, 0.0f); }
+        if (w->holdFrames[i] > 0 && (w->holdFrames[i] -= n) <= 0) { w->holdFrames[i] = 0; host_post(w, i, POST_OFF); }
     for (int i = 0; i < NPARAMS; i++)
-        if (w->changed[i]) { w->changed[i] = 0; w->master(&w->fx, audioMasterAutomate, i, 0, 0, get_norm(w, i)); }
+        if (w->changed[i]) { w->changed[i] = 0; host_post(w, i, POST_VALUE); }
     /* Text params are polled, not only read after a screen tap, because MIDI alone can change them (a pad plays
      * a chord, nothing on screen touched):
      * - list-tile selection ("<key>_on"), every 10 ms: the host doesn't re-read a button's value on UpdateDisplay,
@@ -743,7 +843,7 @@ static void housekeeping(AEffect *e, int32_t n) {
                 int on = atoi(b2) ? 1 : 0;
                 if (w->last_on[i] != on + 1) {
                     w->last_on[i] = (signed char)(on + 1);
-                    w->master(&w->fx, audioMasterAutomate, i, 0, 0, (float)on);
+                    host_post(w, i, POST_TILE);
 #ifdef ON_NO_UPDATE_PREFIX   /* "" ON_NO_UPDATE_PREFIX: a string literal or no build (vst.json: "\"ph_\"") */
                     if (strncmp(PARAMS[i].key, "" ON_NO_UPDATE_PREFIX, sizeof "" ON_NO_UPDATE_PREFIX - 1))
 #endif
@@ -795,7 +895,7 @@ static void housekeeping(AEffect *e, int32_t n) {
     if ((w->cc_report -= n) <= 0) {
         w->cc_report = 1024;
         for (int i = 0; i < NPARAMS; i++)
-            if (w->cc_changed[i]) { w->cc_changed[i] = 0; w->master(&w->fx, audioMasterAutomate, i, 0, 0, get_norm(w, i)); }
+            if (w->cc_changed[i]) { w->cc_changed[i] = 0; host_post(w, i, POST_VALUE); }
     }
     /* At most one UpdateDisplay per 50 ms (2205 frames); a request inside that window waits, it is not dropped. MPC rebuilds its
      * parameter screen on each one, so a burst (a held stepper, readouts that change every poll) must not become a rebuild per block. */
@@ -803,7 +903,7 @@ static void housekeeping(AEffect *e, int32_t n) {
     if (w->need_update_display && w->update_wait <= 0) {
         w->need_update_display = 0;
         w->update_wait = 2205;
-        w->master(&w->fx, audioMasterUpdateDisplay, 0, 0, 0, 0.0f);
+        host_post_display(w);
     }
 }
 
@@ -1018,12 +1118,15 @@ static void param_value_text(wrap_t *w, int idx, char *out, int n) {
  * one-shot trigger ("momentary": true), 0 otherwise. MPC never sends it, and a plugin built before
  * this existed returns 0 from the default branch, which the bench reads as "no triggers known". */
 #define EFF_MPC_IS_MOMENTARY 0x7F01
+/* Vendor opcode for tools/host_test.c: send the waiting host calls now, on the calling thread. MPC never sends it. */
+#define EFF_MPC_SEND_NOW 0x7F02
 
 static intptr_t dispatcher(AEffect *e, int32_t op, int32_t idx, intptr_t v, void *p, float o) {
     wrap_t *w = e->object;
     (void)o;
     switch (op) {
     case effOpen: return 1;
+    case EFF_MPC_SEND_NOW: if (w->send_on) host_drain(w); return 1;
     case EFF_MPC_IS_MOMENTARY:
         return (idx >= 0 && idx < NPARAMS && PARAMS[idx].momentary) ? 1 : 0;
     case effClose:
@@ -1033,6 +1136,17 @@ static intptr_t dispatcher(AEffect *e, int32_t op, int32_t idx, intptr_t v, void
 #ifdef DISPLAY_REV_THREAD
         if (w->rev_th_on) { w->rev_stop = 1; pthread_join(w->rev_th, NULL); }
 #endif
+        if (w->send_on) {   /* after the rev thread, which posts to it */
+            __atomic_store_n(&w->send_stop, 1, __ATOMIC_RELEASE);
+#ifdef __linux__
+            sem_post(&w->send_sem);
+#endif
+            pthread_join(w->send_th, NULL);
+        }
+#ifdef __linux__
+        sem_destroy(&w->send_sem);
+#endif
+        pthread_mutex_destroy(&w->send_lock);
         g_api->destroy(w->dsp);
         pthread_mutex_destroy(&w->lock);
         free(w->chunk);
@@ -1157,16 +1271,15 @@ __attribute__((visibility("default"))) AEffect *VSTPluginMain(audioMasterCallbac
     w->pos = DSP_BLOCK;
     for (int i = 0; i < NPARAMS; i++) w->last_pos[i] = w->last_norm[i] = -1;
     w->nrpn = -1;
+    pthread_mutex_init(&w->send_lock, NULL);
+#ifdef __linux__
+    int sem_ok = sem_init(&w->send_sem, 0, 0) == 0;
+#else
+    int sem_ok = 1;
+#endif
+    w->send_on = !HOST_CALLS_ON_AUDIO && sem_ok && start_thread(&w->send_th, send_thread, w);
 #ifdef DISPLAY_REV_THREAD
-    {   /* a normal-priority thread whatever the creating thread is (explicit, not inherited) */
-        pthread_attr_t ta; struct sched_param sp = {0};
-        pthread_attr_init(&ta);
-        pthread_attr_setinheritsched(&ta, PTHREAD_EXPLICIT_SCHED);
-        pthread_attr_setschedpolicy(&ta, SCHED_OTHER);
-        pthread_attr_setschedparam(&ta, &sp);
-        w->rev_th_on = pthread_create(&w->rev_th, &ta, rev_thread, w) == 0;
-        pthread_attr_destroy(&ta);
-    }
+    w->rev_th_on = start_thread(&w->rev_th, rev_thread, w);
 #endif
     AEffect *e = &w->fx;
     e->magic = 0x56737450; /* 'VstP' */
