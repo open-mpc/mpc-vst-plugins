@@ -1,0 +1,21 @@
+{
+  "id": "octavez",
+  "name": "Octavez",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Octavez",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Polyphonic, organ-like octaves for chords, drums and samples: two down, one down, one up and two up, each on its own fader, with a per-note swell, resonant low-pass and detune, plus width, drive, tight and tilt. A BENT page of circuit bends and 17 programs.",
+  "style": "pitch-vocal",
+  "tags": [
+    "octave",
+    "pitch-shifter",
+    "polyphonic",
+    "organ",
+    "filter",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Octavez/v0.1.0/docs/screenshots/octavez.png"
+}
