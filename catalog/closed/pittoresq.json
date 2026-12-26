@@ -11,7 +11,7 @@
   ],
   "source": "closed",
   "homepage": "https://github.com/timomacquis/piTToresQ-MPC",
-  "summary": "Eight-voice drum synthesizer with pattern sequencer. Each voice combines a morphing oscillator or wavetable with filtered noise, drive and EQ. Twelve chainable patterns per kit, polyrhythms, probability and step conditions, plus a mixer with reverb and delay. Includes 250 Patternarium kits. Free for noncommercial use.",
+  "summary": "Eight-voice drum synthesizer with pattern sequencer, inspired by Microtonic. Each voice combines a morphing oscillator or wavetable with filtered noise, drive and EQ. Twelve chainable patterns per kit, polyrhythms, probability and step conditions, plus a mixer with reverb and delay. Opens .mtpreset kits and includes 250 Patternarium kits. Free for noncommercial use.",
   "screenshot": "https://raw.githubusercontent.com/timomacquis/piTToresQ-MPC/2ae863b9f2f41f47eedb814acaf55deffee0e379/docs/images/1.2.0/catalog-cover.png",
   "repo": "timomacquis/piTToresQ-MPC",
   "license": "LicenseRef-PolyForm-Noncommercial-1.0.0",
