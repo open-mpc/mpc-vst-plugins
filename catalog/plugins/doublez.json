@@ -1,0 +1,13 @@
+{
+  "id": "doublez",
+  "name": "Doublez",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Doublez",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Two-voice studio pitch and delay rack in late-1980s style. Six algorithms: wide micro-detune, harmonies that follow a key and scale, free pitch voices with feedback, backwards crystal slices, six swept delays, and rhythmic taps with tuned bands. Clock sync, a window that shows every repeat, BENT page, 20 programs.",
+  "style": "pitch-vocal",
+  "tags": ["pitch-shifter", "doubler", "detune", "multi-tap", "chorus", "shimmer", "reverse", "stereo-width"],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Doublez/v0.1.0/docs/screenshots/doublez.png"
+}
