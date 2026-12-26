@@ -1,0 +1,21 @@
+{
+  "id": "lw-2500",
+  "name": "LW COMP 2500 - Drum Bus",
+  "author": "LIVEWIRED",
+  "repo": "Ygetm999/Ygetm999-lw-manager-packages",
+  "kind": "effect",
+  "style": "dynamics",
+  "tags": [
+    "compressor",
+    "bus-compressor",
+    "drums",
+    "punch"
+  ],
+  "source": "closed",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "homepage": "https://eugenegetman.com",
+  "summary": "Stereo VCA bus compressor for AKAI MPC, for drums and the mix bus: level-matched Auto Gain, attack 0.03 to 30 ms, ratio 1.5:1 to infinity, variable release, three knee settings and thrust side-chain tilt.",
+  "screenshot": "https://raw.githubusercontent.com/Ygetm999/Ygetm999-lw-manager-packages/643da349d7396d50dc6036f0d3ede9efacf52670/media/lw-2500.jpg",
+  "asset_pattern": "lw-2500-*-mpc-sdk.zip"
+}

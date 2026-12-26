@@ -1,0 +1,21 @@
+{
+  "id": "lw-mp",
+  "name": "LW EQ MP - Passive Mastering",
+  "author": "LIVEWIRED",
+  "repo": "Ygetm999/Ygetm999-lw-manager-packages",
+  "kind": "effect",
+  "style": "filter-eq",
+  "tags": [
+    "eq",
+    "mastering",
+    "passive",
+    "vintage"
+  ],
+  "source": "closed",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "homepage": "https://eugenegetman.com",
+  "summary": "Passive-style stereo mastering EQ for AKAI MPC: per channel four bands with boost, cut and bell or shelf, high and low pass, and Standard and Mastering gain ranges.",
+  "screenshot": "https://raw.githubusercontent.com/Ygetm999/Ygetm999-lw-manager-packages/643da349d7396d50dc6036f0d3ede9efacf52670/media/lw-mp.jpg",
+  "asset_pattern": "lw-mp-*-mpc-sdk.zip"
+}

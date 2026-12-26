@@ -1,0 +1,21 @@
+{
+  "id": "lw-vt7",
+  "name": "LW STRIP VT7 - Tube Channel",
+  "author": "LIVEWIRED",
+  "repo": "Ygetm999/Ygetm999-lw-manager-packages",
+  "kind": "effect",
+  "style": "mixing",
+  "tags": [
+    "channel-strip",
+    "tube",
+    "opto",
+    "eq"
+  ],
+  "source": "closed",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "homepage": "https://eugenegetman.com",
+  "summary": "Tube channel strip for AKAI MPC: mic/line preamp with tube drive and low cut, opto compressor with side-chain EQ, 4-band EQ before or after the compressor, output stage and VU meter.",
+  "screenshot": "https://raw.githubusercontent.com/Ygetm999/Ygetm999-lw-manager-packages/643da349d7396d50dc6036f0d3ede9efacf52670/media/lw-vt7.jpg",
+  "asset_pattern": "lw-vt7-*-mpc-sdk.zip"
+}
