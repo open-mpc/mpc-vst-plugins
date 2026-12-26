@@ -1,0 +1,20 @@
+{
+  "id": "sidebandz",
+  "name": "Sidebandz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Sidebandz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "A stereo frequency shifter with through-zero shifts up, down or both, pitch and detune modes, barber-pole feedback, forward and reverse delay, nine modulation waves, tempo and note locking and a circuit-bent BENT page.",
+  "style": "pitch-vocal",
+  "tags": [
+    "pitch-shifter",
+    "delay",
+    "modulation",
+    "tempo-sync",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Sidebandz/v0.1.0/docs/screenshots/sidebandz.png"
+}
