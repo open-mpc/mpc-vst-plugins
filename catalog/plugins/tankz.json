@@ -1,0 +1,19 @@
+{
+  "id": "tankz",
+  "name": "Tankz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Tankz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Tank artillery duel that plays its own chiptune: aim with the Q-Links or a finger, blow holes in the hills, and every shot leaves and lands in your key and on your beat. One player, two players, or watch two computer tanks as a generative band. Ten weapons, three worlds, no samples.",
+  "style": "experimental",
+  "tags": [
+    "novelty",
+    "chiptune",
+    "generative",
+    "sfx",
+    "q-links"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Tankz/v0.1.0/docs/screenshots/tankz.png"
+}
