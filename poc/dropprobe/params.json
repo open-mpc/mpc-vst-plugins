@@ -1,0 +1,291 @@
+[
+ {
+  "key": "knob1",
+  "name": "Knob 1",
+  "min": 0,
+  "max": 100,
+  "default": 0
+ },
+ {
+  "key": "knob2",
+  "name": "Knob 2",
+  "min": 0,
+  "max": 100,
+  "default": 0
+ },
+ {
+  "key": "knob3",
+  "name": "Knob 3",
+  "min": 0,
+  "max": 100,
+  "default": 0
+ },
+ {
+  "key": "knob4",
+  "name": "Knob 4",
+  "min": 0,
+  "max": 100,
+  "default": 0
+ },
+ {
+  "key": "mtr1",
+  "name": "Meter 1",
+  "min": 0,
+  "max": 100,
+  "default": 0
+ },
+ {
+  "key": "mtr2",
+  "name": "Meter 2",
+  "min": 0,
+  "max": 100,
+  "default": 0
+ },
+ {
+  "key": "mtr3",
+  "name": "Meter 3",
+  "min": 0,
+  "max": 100,
+  "default": 0
+ },
+ {
+  "key": "mtr4",
+  "name": "Meter 4",
+  "min": 0,
+  "max": 100,
+  "default": 0
+ },
+ {
+  "key": "mtr5",
+  "name": "Meter 5",
+  "min": 0,
+  "max": 100,
+  "default": 0
+ },
+ {
+  "key": "mtr6",
+  "name": "Meter 6",
+  "min": 0,
+  "max": 100,
+  "default": 0
+ },
+ {
+  "key": "mtr7",
+  "name": "Meter 7",
+  "min": 0,
+  "max": 100,
+  "default": 0
+ },
+ {
+  "key": "mtr8",
+  "name": "Meter 8",
+  "min": 0,
+  "max": 100,
+  "default": 0
+ },
+ {
+  "key": "ro1",
+  "name": "Readout 1",
+  "display": "string",
+  "min": 0,
+  "max": 1,
+  "default": 0
+ },
+ {
+  "key": "ro2",
+  "name": "Readout 2",
+  "display": "string",
+  "min": 0,
+  "max": 1,
+  "default": 0
+ },
+ {
+  "key": "ro3",
+  "name": "Readout 3",
+  "display": "string",
+  "min": 0,
+  "max": 1,
+  "default": 0
+ },
+ {
+  "key": "ro4",
+  "name": "Readout 4",
+  "display": "string",
+  "min": 0,
+  "max": 1,
+  "default": 0
+ },
+ {
+  "key": "ro5",
+  "name": "Readout 5",
+  "display": "string",
+  "min": 0,
+  "max": 1,
+  "default": 0
+ },
+ {
+  "key": "ro6",
+  "name": "Readout 6",
+  "display": "string",
+  "min": 0,
+  "max": 1,
+  "default": 0
+ },
+ {
+  "key": "ro7",
+  "name": "Readout 7",
+  "display": "string",
+  "min": 0,
+  "max": 1,
+  "default": 0
+ },
+ {
+  "key": "ro8",
+  "name": "Readout 8",
+  "display": "string",
+  "min": 0,
+  "max": 1,
+  "default": 0
+ },
+ {
+  "key": "step_1",
+  "name": "Step 1",
+  "display": "string",
+  "min": 0,
+  "max": 1,
+  "default": 0
+ },
+ {
+  "key": "step_2",
+  "name": "Step 2",
+  "display": "string",
+  "min": 0,
+  "max": 1,
+  "default": 0
+ },
+ {
+  "key": "step_3",
+  "name": "Step 3",
+  "display": "string",
+  "min": 0,
+  "max": 1,
+  "default": 0
+ },
+ {
+  "key": "step_4",
+  "name": "Step 4",
+  "display": "string",
+  "min": 0,
+  "max": 1,
+  "default": 0
+ },
+ {
+  "key": "step_5",
+  "name": "Step 5",
+  "display": "string",
+  "min": 0,
+  "max": 1,
+  "default": 0
+ },
+ {
+  "key": "step_6",
+  "name": "Step 6",
+  "display": "string",
+  "min": 0,
+  "max": 1,
+  "default": 0
+ },
+ {
+  "key": "step_7",
+  "name": "Step 7",
+  "display": "string",
+  "min": 0,
+  "max": 1,
+  "default": 0
+ },
+ {
+  "key": "step_8",
+  "name": "Step 8",
+  "display": "string",
+  "min": 0,
+  "max": 1,
+  "default": 0
+ },
+ {
+  "key": "pick_1",
+  "name": "Pick 1",
+  "display": "string",
+  "min": 0,
+  "max": 1,
+  "default": 0
+ },
+ {
+  "key": "pick_2",
+  "name": "Pick 2",
+  "display": "string",
+  "min": 0,
+  "max": 1,
+  "default": 0
+ },
+ {
+  "key": "pick_3",
+  "name": "Pick 3",
+  "display": "string",
+  "min": 0,
+  "max": 1,
+  "default": 0
+ },
+ {
+  "key": "pick_4",
+  "name": "Pick 4",
+  "display": "string",
+  "min": 0,
+  "max": 1,
+  "default": 0
+ },
+ {
+  "key": "pick_5",
+  "name": "Pick 5",
+  "display": "string",
+  "min": 0,
+  "max": 1,
+  "default": 0
+ },
+ {
+  "key": "pick_6",
+  "name": "Pick 6",
+  "display": "string",
+  "min": 0,
+  "max": 1,
+  "default": 0
+ },
+ {
+  "key": "pick_7",
+  "name": "Pick 7",
+  "display": "string",
+  "min": 0,
+  "max": 1,
+  "default": 0
+ },
+ {
+  "key": "pick_8",
+  "name": "Pick 8",
+  "display": "string",
+  "min": 0,
+  "max": 1,
+  "default": 0
+ },
+ {
+  "key": "push",
+  "name": "Push",
+  "momentary": true
+ },
+ {
+  "key": "pushes",
+  "name": "Pushes",
+  "display": "string",
+  "min": 0,
+  "max": 1,
+  "default": 0
+ }
+]

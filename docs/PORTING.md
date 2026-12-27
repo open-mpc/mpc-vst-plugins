@@ -123,6 +123,10 @@ for the pattern). This applies to every future port, not just ones that hit the 
 - [ ] Every report to the host (`audioMasterAutomate`, `UpdateDisplay`, momentary buttons springing back, readout polls) is
       sent from `processReplacing()`. When MPC stops calling it, nothing goes out, so don't treat render as a heartbeat. A
       status light that must move while idle needs its own timer (MM-303 runs a 50 ms ticker per instance).
+- [ ] Nothing to do for host calls: the wrapper sends `audioMasterAutomate` and `audioMasterUpdateDisplay` from its own
+      `vst-host` thread, never from the audio callback (NOTES.md, 2026-12-26). The engine's `get_param()` is also called from
+      that thread (under the wrapper's engine lock). `"defines": {"HOST_CALLS_ON_AUDIO": 1}` brings the old behaviour back, to
+      compare the two on a device.
 - [ ] Polled readouts cost one `get_param()` each on the audio thread (every 10 ms for `<key>_on`, every 100 ms for text).
       The wrapper spreads them over the blocks (each block reads its share of the list, never all of it), and `gen_vst.py` leaves
       out a text param the layout never mentions (its key, `get=`, a `when=`, a list or a `qlinks` line); `"poll": true` keeps one the

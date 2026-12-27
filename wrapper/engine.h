@@ -7,7 +7,7 @@
  * (dynamic names and value text), and with vst.json "programs" on a whole-number param, "<key>:<n>" (preset n's
  * name, without loading it; unanswered = "<Name> <n>").
  * Threads: the wrapper never calls two of these at once for one instance (a per-instance lock, vst2_wrap.c eng_set()),
- * though they may come from different threads (screen and audio). A slow set_param (a file load) holds audio for its
+ * though they may come from different threads (screen, audio and the wrapper's vst-host, which reads values to report). A slow set_param (a file load) holds audio for its
  * duration: keep such work a discrete trigger, or hand it to a worker thread. */
 #pragma once
 #include <stdint.h>

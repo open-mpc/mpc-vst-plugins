@@ -25,7 +25,16 @@ extern AEffect* VSTPluginMain(cb);
 static int automated[NPARAMS > 0 ? NPARAMS : 1], fails, updates;   /* updates: audioMasterUpdateDisplay calls */
 static double ti[16];                    /* VstTimeInfo: [3] ppqPos, [4] tempo, flags = ((int32_t *)&ti[8])[5] */
 static int32_t ti_flags = 1 << 10;       /* tempo valid; transport_tests() adds playing (1 << 1) and ppq valid (1 << 9) */
+static __thread int in_audio;           /* this thread is inside processReplacing */
+static int calls_in_audio;              /* audioMasterAutomate / UpdateDisplay made from there */
+static int echo_param = -1;             /* wrapopts: echo this tile back, as MPC does (see echo_tile) */
+static void echo_tile(AEffect *e, float o);
+#ifndef WRAPOPTS_PROBE
+static void echo_tile(AEffect *e, float o) { (void)e; (void)o; }
+#endif
 static intptr_t host(AEffect*e,int32_t op,int32_t i,intptr_t v,void*p,float o){
+    if ((op == 0 || op == 42) && in_audio) calls_in_audio++;
+    if (op == 0 && i == __atomic_load_n(&echo_param, __ATOMIC_SEQ_CST)) echo_tile(e, o);
     if (op == 0 && i >= 0 && i < NPARAMS) automated[i]++;
     if (op == 42) updates++;
     if (op == 7) { ti[4] = 120.0; ((int32_t*)&ti[8])[5] = ti_flags; return (intptr_t)ti; }
@@ -36,7 +45,32 @@ static intptr_t host(AEffect*e,int32_t op,int32_t i,intptr_t v,void*p,float o){
 static void run(AEffect *a, int blocks) {
     float L[128], R[128], I0[128] = {0}, I1[128] = {0}, *o[2] = {L, R}, *in[2] = {I0, I1};
     float **ip = a->ni >= 2 ? in : 0;
-    for (int k = 0; k < blocks; k++) a->pr(a, ip, o, 128);
+    for (int k = 0; k < blocks; k++) {
+        in_audio = 1; a->pr(a, ip, o, 128); in_audio = 0;
+        a->d(a, 0x7F02, 0, 0, 0, 0);   /* send the waiting host calls now, so each block's are counted here */
+    }
+}
+
+/* The host is told by the wrapper's own thread, never from the audio callback (a host that blocks there drops audio).
+ * A preset pick or a stepper leaves something to say; it must arrive without the test's help. */
+static void host_thread_tests(AEffect *a) {
+#if !defined(HOST_CALLS_ON_AUDIO) || !HOST_CALLS_ON_AUDIO
+    int next = -1;
+    for (int i = 0; i < NPARAMS && next < 0; i++) if (PARAMS[i].momentary && PARAMS[i].step_target < 0 && PARAMS[i].popup_of < 0) next = i;
+    if (next >= 0) {
+        float L[128], R[128], I0[128] = {0}, I1[128] = {0}, *o[2] = {L, R}, *in[2] = {I0, I1};
+        run(a, 40);
+        usleep(300 * 1000);   /* past a debounce */
+        a->setP(a, next, 1.0f);
+        __atomic_store_n(&automated[next], 0, __ATOMIC_SEQ_CST);
+        for (int k = 0; k < 200; k++) { in_audio = 1; a->pr(a, a->ni >= 2 ? in : 0, o, 128); in_audio = 0; }
+        for (int k = 0; k < 100 && !__atomic_load_n(&automated[next], __ATOMIC_SEQ_CST); k++) usleep(10 * 1000);
+        CHECK(__atomic_load_n(&automated[next], __ATOMIC_SEQ_CST) >= 1, "%s's release reaches the host from the wrapper's thread", PARAMS[next].key);
+    }
+    CHECK(!calls_in_audio, "no audioMasterAutomate or UpdateDisplay from the audio callback (%d)", calls_in_audio);
+#else
+    (void)a;
+#endif
 }
 
 /* How MPC nudges a stepped param (an option list, a "display": "int" range), measured on a Force (docs/NOTES.md "Input probe")
@@ -387,13 +421,44 @@ static void rev_tests(void) {
 #ifdef WRAPOPTS_PROBE
 /* poc/wrapopts: the wrapper's opt-in options, all on (vst.json "defines"), and the engine table asked again after a NULL.
  * The engine's counters and lit flags are read and set here directly. */
-extern volatile int wrapopts_taps, wrapopts_lit, wrapopts_changed_calls, wrapopts_engine_calls;
+extern volatile int wrapopts_tile_sets, wrapopts_taps, wrapopts_lit, wrapopts_changed_calls, wrapopts_engine_calls;
 #ifndef TILE_DEBOUNCE_MS
 #define TILE_DEBOUNCE_MS 0   /* the wrapper's x86 default (Gen1's); poc/wrapopts sets Gen2's 150 */
 #endif
 static void wrapopts_first_call(void) {   /* before any instance: the engine answers NULL to its first mpc_engine() */
     AEffect *none = VSTPluginMain(host);   /* once: CHECK evaluates its condition twice */
     CHECK(!none && wrapopts_engine_calls == 1, "engine table: a NULL from mpc_engine() makes no instance");
+}
+static int echoes;
+/* MPC calls setParameter from inside the audioMasterAutomate that reports a tile. Here the tile goes dark while that call
+ * is still running, and the echo then carries the old "on": it must not reach the engine as a tap. The wrapper's thread
+ * is the caller, and the test's thread only waits meanwhile. */
+static void echo_tile(AEffect *e, float o) {
+    int i = echo_param;
+    float L[128], R[128], *out[2] = {L, R};
+    __atomic_store_n(&echo_param, -1, __ATOMIC_SEQ_CST);
+    wrapopts_lit = 0;
+    for (int k = 0; k < 8; k++) e->pr(e, 0, out, 128);
+    e->setP(e, i, o);
+    __atomic_store_n(&echoes, 1, __ATOMIC_SEQ_CST);
+}
+static void echo_tests(AEffect *c, int tile) {
+#if !defined(HOST_CALLS_ON_AUDIO) || !HOST_CALLS_ON_AUDIO
+    float L[128], R[128], *out[2] = {L, R};
+    wrapopts_lit = 0; run(c, 40);
+    wrapopts_tile_sets = 0;
+    __atomic_store_n(&echo_param, tile, __ATOMIC_SEQ_CST);
+    wrapopts_lit = 2;
+    for (int k = 0; k < 100 && !__atomic_load_n(&echoes, __ATOMIC_SEQ_CST); k++) {
+        if (__atomic_load_n(&echo_param, __ATOMIC_SEQ_CST) >= 0) c->pr(c, 0, out, 128);
+        usleep(10 * 1000);
+    }
+    usleep(100 * 1000);
+    CHECK(echoes && !wrapopts_tile_sets, "a late echo of a tile's old state does not reach the engine (echoed %d, engine sets %d)", echoes, wrapopts_tile_sets);
+    run(c, 40);
+#else
+    (void)c; (void)tile;
+#endif
 }
 static void wrapopts_tests(void) {
     int ch = find_param("chan"), bt = find_param("btn"), ph = find_param("ph_1"), l1 = find_param("lt_1"), l2 = find_param("lt_2");
@@ -431,6 +496,7 @@ static void wrapopts_tests(void) {
           automated[l1], automated[l2], updates);
     run(c, 40);
     CHECK(updates == 1, "LIT_UPDATE_ON_TEXT_POLL: then one UpdateDisplay for both (%d)", updates);
+    echo_tests(c, l1);
     /* NO_ENGINE_CHANGED: the hook is left out, though the engine defines it */
     CHECK(!wrapopts_changed_calls, "NO_ENGINE_CHANGED: the engine's mpc_engine_changed never called (%d)", wrapopts_changed_calls);
     c->d(c, 1, 0, 0, 0, 0);
@@ -816,6 +882,7 @@ int main(void) {
     wrapopts_tests();
 #endif
     two_thread_tests(a);
+    host_thread_tests(a);
     a->d(a, 1, 0, 0, 0, 0); b->d(b, 1, 0, 0, 0, 0);
     printf("%s\n", fails ? "FAILED" : "PASSED");
     return fails ? 1 : 0;

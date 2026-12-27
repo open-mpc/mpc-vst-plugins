@@ -9,6 +9,7 @@
  *   counts in wrapopts_taps.
  * - "ph_1", "lt_1", "lt_2": polled list tiles, lit from wrapopts_lit (bits 0, 1, 2) through "<key>_on"; their text never
  *   changes. "ph_1" has the prefix ON_NO_UPDATE_PREFIX names.
+ *   A set of "lt_1" counts in wrapopts_tile_sets.
  * - mpc_engine_changed() is defined and counts its calls in wrapopts_changed_calls: with NO_ENGINE_CHANGED the wrapper must
  *   never call it.
  * - mpc_engine() answers NULL on its first call and counts its calls in wrapopts_engine_calls: the wrapper must ask again on
@@ -18,7 +19,7 @@
 #include <string.h>
 #include "../../wrapper/engine.h"
 
-volatile int wrapopts_taps, wrapopts_lit, wrapopts_changed_calls, wrapopts_engine_calls;
+volatile int wrapopts_tile_sets, wrapopts_taps, wrapopts_lit, wrapopts_changed_calls, wrapopts_engine_calls;
 
 typedef struct { int chan; char gain[32]; } wo_t;
 
@@ -37,6 +38,7 @@ static void set_param(void *i, const char *k, const char *v) {
         int x = atoi(v);   /* the wrapper sends an option's index (norm_to_str) */
         if (x >= 0 && x <= 15) s->chan = x;
     } else if (!strcmp(k, "btn") && atof(v) > 0.5) wrapopts_taps++;
+    else if (!strcmp(k, "lt_1")) wrapopts_tile_sets++;
 }
 static int get_param(void *i, const char *k, char *b, int n) {
     wo_t *s = i;
