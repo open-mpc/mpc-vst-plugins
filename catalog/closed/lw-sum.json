@@ -1,0 +1,21 @@
+{
+  "id": "lw-sum",
+  "name": "LW-SUM - Analog Summing",
+  "author": "LIVEWIRED",
+  "repo": "Ygetm999/Ygetm999-lw-manager-packages",
+  "kind": "effect",
+  "style": "mixing",
+  "tags": [
+    "console",
+    "saturation",
+    "glue"
+  ],
+  "source": "closed",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "homepage": "https://eugenegetman.com",
+  "summary": "Console-style summing for AKAI MPC: Channel mode on each track, Bus mode on the master, with shared crosstalk, iron and noise.",
+  "screenshot": "https://raw.githubusercontent.com/Ygetm999/Ygetm999-lw-manager-packages/482c6da34b7d572e598d4050b681008d0e15d1a5/media/lw-sum-page.jpg",
+  "asset_pattern": "lw-sum-*-mpc-sdk.zip",
+  "demo_url": "https://www.youtube.com/watch?v=n23yFiWnIDk&t=10320"
+}

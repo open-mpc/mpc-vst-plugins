@@ -1,0 +1,20 @@
+{
+  "id": "lw-finisher",
+  "name": "LW-FINISHER - Clipper + Limiter",
+  "author": "LIVEWIRED",
+  "repo": "Ygetm999/Ygetm999-lw-manager-packages",
+  "kind": "effect",
+  "style": "dynamics",
+  "tags": [
+    "limiter",
+    "soft-clipper",
+    "mastering"
+  ],
+  "source": "closed",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "homepage": "https://eugenegetman.com",
+  "summary": "Clipper and look-ahead limiter in one slot for AKAI MPC, with five clip curves, oversampling, LUFS and true peak meters.",
+  "screenshot": "https://raw.githubusercontent.com/Ygetm999/Ygetm999-lw-manager-packages/482c6da34b7d572e598d4050b681008d0e15d1a5/media/lw-finisher-page.jpg",
+  "asset_pattern": "lw-finisher-*-mpc-sdk.zip"
+}
