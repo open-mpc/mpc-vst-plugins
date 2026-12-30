@@ -1,0 +1,19 @@
+{
+  "id": "moltenz",
+  "name": "Moltenz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Moltenz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "A high-gain metal distortion: a mid hump into a hard clipper, built-in thump and bite, and a three-band EQ with a sweepable middle. Adds tight, gate, clean sub blend for 808s, dry blend, 17 programs and a circuit-bent BENT page.",
+  "style": "distortion",
+  "tags": [
+    "saturation",
+    "heavy",
+    "eq",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Moltenz/v0.1.0/docs/screenshots/moltenz.png"
+}
