@@ -1,0 +1,13 @@
+{
+  "id": "petalz",
+  "name": "Petalz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Petalz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Rhythm effect made of waves: up to six waves with whole-number ratios open the sound where they agree. Moves volume, filter, pan and binaural place as smooth waves or held steps, locked to the song, with a drum voice at every high point, dice for new patterns and a live flower display. 49 programs, plus a circuit-bent BENT page.",
+  "style": "modulation",
+  "tags": ["rhythmic", "gate", "tremolo", "slicer", "filter", "polyrhythm", "generative", "circuit-bent"],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Petalz/v0.1.0/docs/screenshots/petalz.png"
+}
