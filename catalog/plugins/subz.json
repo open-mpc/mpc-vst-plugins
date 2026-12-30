@@ -1,0 +1,13 @@
+{
+  "id": "subz",
+  "name": "Subz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Subz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Puts a new octave under kicks, 808s and basses, like the subharmonic boxes of 1970s discos. Follows the source exactly one octave down, or rings a note you choose on every hit. Two bands, low boost, tail, drive, tight and mono lows, a phase that never thins the low end, an amber picture of it. BENT page, 22 programs.",
+  "style": "pitch-vocal",
+  "tags": ["octave", "kick", "bass", "saturation", "exciter", "vintage", "punch", "circuit-bent"],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Subz/v0.1.0/docs/screenshots/subz.png"
+}
