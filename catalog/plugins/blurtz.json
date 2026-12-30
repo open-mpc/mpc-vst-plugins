@@ -1,0 +1,13 @@
+{
+  "id": "blurtz",
+  "name": "Blurtz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Blurtz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Chaos synthesizer: two oscillators and two shift registers trip over each other and play a pair of ringing filters. Bubbling, metallic, self-made rhythms and melodies, with tempo clocks, scales, a Loop knob to keep a phrase, repeatable seeds and a creature in a tank that shows what the circuit is doing.",
+  "style": "experimental",
+  "tags": ["generative", "chaos", "subtractive", "analog-modeling", "tempo-sync", "percussion", "ambient"],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Blurtz/v0.1.0/docs/screenshots/blurtz.png"
+}
