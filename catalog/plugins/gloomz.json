@@ -1,0 +1,22 @@
+{
+  "id": "gloomz",
+  "name": "Gloomz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Gloomz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Heavy, dark four-layer instrument: 40 calculated sources from deep sub to bowed plates, breath, machines and voice clusters, blended on an eclipse you drag. A clean sub that survives every effect, one Dread knob, four macros, a tempo pulse and a SCARE key. 48 programs, no samples.",
+  "style": "polysynth",
+  "tags": [
+    "dark",
+    "drone",
+    "ambient",
+    "cinematic",
+    "bass",
+    "texture",
+    "physical-modeling",
+    "polyphonic"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Gloomz/v0.1.0/docs/screenshots/gloomz.png"
+}
