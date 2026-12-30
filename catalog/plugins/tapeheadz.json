@@ -1,0 +1,22 @@
+{
+  "id": "tapeheadz",
+  "name": "Tapeheadz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Tapeheadz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "A three-head tape echo with a spring tank: a loop of tape, a motor with weight, twelve modes, twist and stop keys, sound on sound, head level and pan, tempo sync and a circuit-bent BENT page. Stereo.",
+  "style": "delay",
+  "tags": [
+    "tape",
+    "spring",
+    "multi-tap",
+    "saturation",
+    "tape-stop",
+    "lo-fi",
+    "looper",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Tapeheadz/v0.1.0/docs/screenshots/tapeheadz.png"
+}
