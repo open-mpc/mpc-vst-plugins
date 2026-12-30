@@ -1,0 +1,20 @@
+{
+  "id": "machinez",
+  "name": "Machinez",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Machinez",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Eight classic drum machines rebuilt as circuits, no samples, on a panel that changes its face with the kit. Mix drums from any of them, play pads or 16 step keys, then run it through ten analogue-style filters, fuzz, an old sampler, phaser, tape echo, reverb and a pumping bus. 40 programs.",
+  "style": "drum-machine",
+  "tags": [
+    "drums",
+    "analog",
+    "vintage",
+    "filter",
+    "sequencer",
+    "techno"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Machinez/v0.1.0/docs/screenshots/machinez.png"
+}
