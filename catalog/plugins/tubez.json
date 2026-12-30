@@ -1,0 +1,13 @@
+{
+  "id": "tubez",
+  "name": "Tubez",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Tubez",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Passive tube equalizer in a blue-grey 1950s studio rack. Broad low and high boosts and cuts worked out from the real network, so boost and cut together shape a tight, fat low end. Mid-range companion, tube drive, mid or side only, level match and a screen with the true curve. BENT page, 22 programs.",
+  "style": "filter-eq",
+  "tags": ["eq", "analog-modeling", "tube", "saturation", "vintage", "mixing", "mastering"],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Tubez/v0.1.0/docs/screenshots/tubez.png"
+}
