@@ -1,0 +1,18 @@
+{
+  "id": "hairz",
+  "name": "Hairz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Hairz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "A two-transistor fuzz of the sixties solved as a circuit: five transistor sets, a guitar volume knob that cleans it up, pickup loading, bias, battery, clean low-end blend, a gate and a circuit-bent BENT page. Stereo.",
+  "style": "distortion",
+  "tags": [
+    "fuzz",
+    "vintage",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Hairz/v0.1.0/docs/screenshots/hairz.png"
+}
