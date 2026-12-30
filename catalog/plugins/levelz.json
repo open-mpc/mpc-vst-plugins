@@ -1,0 +1,21 @@
+{
+  "id": "levelz",
+  "name": "Levelz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Levelz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Slow, smooth stereo tube limiter in a tall grey 1960s studio rack with two needle meters. The ratio grows by itself, from a gentle hug to a firm hand; six time settings, two of which read the music. Left-right or mid-side, linked or not, low cut, tube colour, mix and a side chain from another track. BENT page, 22 programs.",
+  "style": "dynamics",
+  "tags": [
+    "compressor",
+    "limiter",
+    "tube",
+    "vintage",
+    "mastering",
+    "sidechain",
+    "mixing"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Levelz/v0.1.0/docs/screenshots/levelz.png"
+}
