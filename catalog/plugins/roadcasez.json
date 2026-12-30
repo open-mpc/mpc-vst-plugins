@@ -1,0 +1,13 @@
+{
+  "id": "roadcasez",
+  "name": "Roadcasez",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Roadcasez",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Electric stage grand built from physics, no samples: leather hammers on stiff strings, heard by crystals or magnet bars with one knob between them, plus plucked steel reeds and a transistor piano with eight tabs. Layer or split all three; four-band preamp, amps, lamp tremolo, chorus, phaser, echo and room. 64 programs.",
+  "style": "keys-organ",
+  "tags": ["piano", "electric-piano", "physical-modeling", "polyphonic", "keys", "vintage", "lo-fi", "tremolo"],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Roadcasez/v0.2.0/docs/screenshots/roadcasez.png"
+}
