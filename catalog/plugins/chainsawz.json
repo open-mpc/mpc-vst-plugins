@@ -1,0 +1,18 @@
+{
+  "id": "chainsawz",
+  "name": "Chainsawz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Chainsawz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "A buzz-saw distortion with huge tone bands, germanium crossover gaps, a Dimed switch, a clean sub blend for 808s and drums, a gate and a circuit-bent BENT page. Stereo.",
+  "style": "distortion",
+  "tags": [
+    "saturation",
+    "heavy",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Chainsawz/v0.1.0/docs/screenshots/chainsawz.png"
+}
