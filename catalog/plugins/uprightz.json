@@ -1,0 +1,20 @@
+{
+  "id": "uprightz",
+  "name": "Uprightz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Uprightz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Double bass that can walk by itself. Physically modelled strings (no samples): pluck, slap or bow them, or slide on the drawn fingerboard. Fourteen bodies, microphone and bridge pickup, eight recording eras, groove and walking players and 42 programs.",
+  "style": "physical-modeling",
+  "tags": [
+    "bass",
+    "sequencer",
+    "strings",
+    "waveguide",
+    "lo-fi",
+    "groovebox"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Uprightz/v0.2.0/docs/screenshots/uprightz.png"
+}
