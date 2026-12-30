@@ -1,0 +1,21 @@
+{
+  "id": "otterz",
+  "name": "Otterz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Otterz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Three-band over-the-top compressor: pushes loud parts down and lifts quiet parts up, per band, at once. Live band displays you drag, depth, time, up and down amounts, dirt, soft clip and parallel mix, with thresholds, speed and solo per band. A BENT page of eight circuit bends and 21 programs.",
+  "style": "dynamics",
+  "tags": [
+    "compressor",
+    "multiband",
+    "upward",
+    "drums",
+    "bass",
+    "parallel",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Otterz/v0.1.0/docs/screenshots/otterz.png"
+}
