@@ -1,0 +1,13 @@
+{
+  "id": "jetz",
+  "name": "Jetz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Jetz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "A sweet, metallic bucket-brigade flanger: a clock-shaped sweep, strong feedback and a hand-set filter mode. Adds stereo, tempo sync, an envelope sweep, three era voicings, low keep, 17 programs and a circuit-bent BENT page.",
+  "style": "modulation",
+  "tags": ["flanger", "bbd", "filter", "pedal-style", "circuit-bent"],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Jetz/v0.1.0/docs/screenshots/jetz.png"
+}
