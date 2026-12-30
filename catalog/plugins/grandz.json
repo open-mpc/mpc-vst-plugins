@@ -1,0 +1,22 @@
+{
+  "id": "grandz",
+  "name": "Grandz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Grandz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Acoustic piano built from physics, no samples: a felt hammer strikes stiff strings, so loudness and brightness change together with how hard you play. Ten pianos with a morph between any two, sustain with half pedal, sostenuto, soft pedal, open strings, felt, tacks and electric bow, tape, echo and room. 64 programs.",
+  "style": "keys-organ",
+  "tags": [
+    "piano",
+    "physical-modeling",
+    "polyphonic",
+    "keys",
+    "lo-fi",
+    "ambient",
+    "vintage",
+    "morphing"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Grandz/v0.1.0/docs/screenshots/grandz.png"
+}
