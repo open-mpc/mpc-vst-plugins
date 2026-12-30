@@ -1,0 +1,13 @@
+{
+  "id": "hallz",
+  "name": "Hallz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Hallz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Studio hall reverb of the 1980s with its desk remote: random hall with moving taps, hall, room, plate and ambience. Shape and Spread draw the start of the reverb, from instant to inverse. Four diffused echoes, predelay in ms or note values, hold and ducking. BENT page, 28 programs.",
+  "style": "reverb",
+  "tags": ["hall", "room", "plate", "vintage", "digital", "rack", "freeze", "circuit-bent"],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Hallz/v0.1.0/docs/screenshots/hallz.png"
+}
