@@ -1,0 +1,13 @@
+{
+  "id": "throatz",
+  "name": "Throatz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Throatz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Voice changer: pitch and formant apart, tuned and one-note robot modes, three harmony singers in key, up to eight doubles, ensemble, 24-band vocoder, talk box, speech chip, whisper, growl, freeze, stutter, chopper, echo and reverb. 58 programs, plus a circuit-bent BENT page.",
+  "style": "pitch-vocal",
+  "tags": ["vocal", "formant", "harmonizer", "doubler", "vocoder", "talkbox", "pitch-correction", "circuit-bent"],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Throatz/v0.1.0/docs/screenshots/throatz.png"
+}
