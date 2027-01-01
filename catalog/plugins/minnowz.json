@@ -1,0 +1,19 @@
+{
+  "id": "minnowz",
+  "name": "Minnowz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Minnowz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Micro-loop echo that listens for your attacks and answers with your own notes: up to 32 small loops that repeat, glide, strum, step or splash in six modes, with 35 programs and a circuit-bent page.",
+  "style": "granular",
+  "tags": [
+    "looper",
+    "ambient",
+    "arpeggiator",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Minnowz/v0.1.0/docs/screenshots/minnowz.png"
+}
