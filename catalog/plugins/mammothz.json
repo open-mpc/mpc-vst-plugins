@@ -1,0 +1,22 @@
+{
+  "id": "mammothz",
+  "name": "Mammothz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Mammothz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Six voice polysynth with three oscillators per voice: combinable waves, hard sync, a mixer that overdrives, a four pole ladder filter, two envelopes, per voice modulation, mono stacks of up to 18 oscillators, chord memory, arpeggiator. 64 programs.",
+  "style": "polysynth",
+  "tags": [
+    "analog",
+    "vintage",
+    "polyphonic",
+    "arpeggiator",
+    "brass",
+    "bass",
+    "lead",
+    "pads"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Mammothz/v0.1.0/docs/screenshots/mammothz.png"
+}
