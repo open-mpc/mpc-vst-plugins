@@ -1,0 +1,22 @@
+{
+  "id": "beaconz",
+  "name": "Beaconz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Beaconz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Ambient machine: four decks, each a worn tape loop or a made-up radio station, six step lanes that move them, a beam knob that bends all four, shimmer room, tape echo, cloud and chorus. Load your own WAV on any deck. 34 programs.",
+  "style": "experimental",
+  "tags": [
+    "ambient",
+    "drone",
+    "tape",
+    "radio",
+    "looper",
+    "lo-fi",
+    "generative",
+    "reverb"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Beaconz/v0.1.0/docs/screenshots/beaconz.png"
+}
