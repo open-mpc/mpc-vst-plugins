@@ -1,0 +1,19 @@
+{
+  "id": "staticz",
+  "name": "Staticz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Staticz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "One of 31 noise textures feeds both a distortion and a reverb, so one control changes both. The noise follows your playing. Three drive families, three reverb types, 40 programs and circuit bends.",
+  "style": "distortion",
+  "tags": [
+    "noise",
+    "reverb",
+    "stereo",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Staticz/v0.1.0/docs/screenshots/staticz.png"
+}
