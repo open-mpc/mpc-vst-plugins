@@ -1,0 +1,19 @@
+{
+  "id": "snipz",
+  "name": "Snipz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Snipz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Captures up to 20 seconds into three tape tracks, each with its own window, speed, band-pass, pan and grain, with overdub, ageing, 28 programs and a circuit-bent page.",
+  "style": "granular",
+  "tags": [
+    "looper",
+    "tape",
+    "ambient",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Snipz/v0.1.0/docs/screenshots/snipz.png"
+}
