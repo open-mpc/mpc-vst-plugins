@@ -1,0 +1,22 @@
+{
+  "id": "moorz",
+  "name": "Moorz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Moorz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Fragile, sad pad synth: three layers of a tube synth that is failing slowly, through a one-knob filter, cassette wear, synced delay, long reverb and compressor, with four pump keys and a shimmer key. 36 programs.",
+  "style": "polysynth",
+  "tags": [
+    "pads",
+    "drone",
+    "ambient",
+    "lo-fi",
+    "tape",
+    "tube",
+    "reverb",
+    "delay"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Moorz/v0.1.0/docs/screenshots/moorz.png"
+}
