@@ -1,0 +1,19 @@
+{
+  "id": "twentyz",
+  "name": "Twentyz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Twentyz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Patchable monophonic synthesizer: two oscillators with ring modulation, resonant high-pass and low-pass filters that can howl, two envelopes, a modulation generator, sample and hold and a patch page with coloured cords. 30 programs.",
+  "style": "mono-bass",
+  "tags": [
+    "analog",
+    "monophonic",
+    "bass",
+    "lead",
+    "mod-matrix"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Twentyz/v0.2.1/docs/screenshots/twentyz.png"
+}
