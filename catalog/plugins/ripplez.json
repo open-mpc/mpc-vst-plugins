@@ -1,0 +1,18 @@
+{
+  "id": "ripplez",
+  "name": "Ripplez",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Ripplez",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Multitap delay with 1 to 64 echoes inside a set length of 10 ms to 10 s, with spread, taper, feedback, a chopper in front, smear after, freeze, 32 programs and a circuit-bent page.",
+  "style": "delay",
+  "tags": [
+    "multi-tap",
+    "stereo",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Ripplez/v0.1.0/docs/screenshots/ripplez.png"
+}
