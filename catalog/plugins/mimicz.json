@@ -1,0 +1,21 @@
+{
+  "id": "mimicz",
+  "name": "Mimicz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Mimicz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Records up to 12 seconds, then shapes your sound with that phrase without playing it back: twelve two-sided controls, loop, step and self modes, six built-in phrases and a circuit-bent page.",
+  "style": "filter-eq",
+  "tags": [
+    "vocoder",
+    "spectral",
+    "resonator",
+    "delay",
+    "stereo",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Mimicz/v0.1.0/docs/screenshots/mimicz.png"
+}
