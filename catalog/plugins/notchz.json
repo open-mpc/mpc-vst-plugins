@@ -1,0 +1,21 @@
+{
+  "id": "notchz",
+  "name": "Notchz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Notchz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Eight-voice analog-style synthesizer built round one gesture: a two-pole filter that sweeps from low-pass through notch to high-pass on one control. Two saw or pulse oscillators with hard sync, two envelopes, an LFO, voice drift, chorus, echo and reverb.",
+  "style": "polysynth",
+  "tags": [
+    "analog",
+    "subtractive",
+    "polyphonic",
+    "filter",
+    "pads",
+    "bass",
+    "lead"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Notchz/v0.2.0/docs/screenshots/notchz.png"
+}
