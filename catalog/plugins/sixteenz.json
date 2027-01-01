@@ -1,0 +1,19 @@
+{
+  "id": "sixteenz",
+  "name": "Sixteenz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Sixteenz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Sixteen second memory delay that is always recording, with one clock for length, pitch and grit, reverse, infinite hold and clicks, plus a bar looper at the MPC tempo, 39 programs and circuit bends.",
+  "style": "delay",
+  "tags": [
+    "looper",
+    "lo-fi",
+    "reverse",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Sixteenz/v0.1.0/docs/screenshots/sixteenz.png"
+}
