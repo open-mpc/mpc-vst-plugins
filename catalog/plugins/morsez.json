@@ -1,0 +1,22 @@
+{
+  "id": "morsez",
+  "name": "Morsez",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Morsez",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Two percussion lines that never line up: two step sequencers of four blocks each with their own lengths and rates, 72 calculated analog-style sources, per-step velocity, pitch, length, pan and filter, random Flux per block and effects. 40 presets.",
+  "style": "drum-machine",
+  "tags": [
+    "percussion",
+    "sequencer",
+    "polyrhythm",
+    "generative",
+    "drums",
+    "arpeggiator",
+    "delay",
+    "reverb"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Morsez/v0.1.0/docs/screenshots/morsez.png"
+}
