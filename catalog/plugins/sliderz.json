@@ -1,0 +1,21 @@
+{
+  "id": "sliderz",
+  "name": "Sliderz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Sliderz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Two slider synths in one. BIG: three oscillators, ring modulator, four-pole filter, two envelopes, sample and hold, spring reverb and a patch bay. SMALL: a duophonic pair with hard sync, three filter versions and a high-pass. 64 programs.",
+  "style": "mono-bass",
+  "tags": [
+    "semi-modular",
+    "analog-modeling",
+    "duophonic",
+    "ring-mod",
+    "sync",
+    "bass",
+    "lead"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Sliderz/v0.1.0/docs/screenshots/sliderz.png"
+}
