@@ -1,0 +1,19 @@
+{
+  "id": "groanz",
+  "name": "Groanz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Groanz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "One-voice drone box: an equation oscillator and noise into a screaming low-pass, a delay with reverse and grit, and a reverb that freezes. Sixteen equations, slow movement and an EQ-per-pad mode. 35 programs.",
+  "style": "experimental",
+  "tags": [
+    "drone",
+    "noise",
+    "filter",
+    "delay",
+    "reverb"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Groanz/v0.1.0/docs/screenshots/groanz.png"
+}
