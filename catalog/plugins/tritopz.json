@@ -1,0 +1,20 @@
+{
+  "id": "tritopz",
+  "name": "Tritopz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Tritopz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Three-voice chorus that runs from chorus through vibrato to chorale, with a detune pair, phaser or frequency shifter swirl, tempo sync, 31 programs and a circuit-bent page.",
+  "style": "modulation",
+  "tags": [
+    "chorus",
+    "vibrato",
+    "detune",
+    "stereo",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Tritopz/v0.1.0/docs/screenshots/tritopz.png"
+}
