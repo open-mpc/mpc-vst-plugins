@@ -1,0 +1,22 @@
+{
+  "id": "duskz",
+  "name": "Duskz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Duskz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Worn one-voice synth that records itself: two-operator FM, eight-stage overdrive, a splice looper, tape echo and a very large reverb, played with four touch pads and eight touch strips. 37 programs.",
+  "style": "mono-bass",
+  "tags": [
+    "fm",
+    "drone",
+    "looper",
+    "monophonic",
+    "ambient",
+    "pads",
+    "reverb",
+    "delay"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Duskz/v0.2.0/docs/screenshots/duskz.png"
+}
