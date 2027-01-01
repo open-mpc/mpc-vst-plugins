@@ -1,0 +1,21 @@
+{
+  "id": "stairz",
+  "name": "Stairz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Stairz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Two pitch lines stepping through up to sixteen steps and 15 scales at the MPC tempo or on your attacks, with per-step length, mix, feedback and glide, random lanes, 30 programs and circuit bends.",
+  "style": "pitch-vocal",
+  "tags": [
+    "pitch-shifter",
+    "harmonizer",
+    "sequencer",
+    "arpeggiator",
+    "stereo",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Stairz/v0.1.0/docs/screenshots/stairz.png"
+}
