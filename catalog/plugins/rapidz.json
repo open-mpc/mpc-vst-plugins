@@ -1,0 +1,19 @@
+{
+  "id": "rapidz",
+  "name": "Rapidz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Rapidz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "A throbbing lamp-style swirl (chorus to vibrato) and a two-voice overdrive in one effect, with a switch that swaps their order, tempo sync, 29 programs and a circuit-bent page.",
+  "style": "modulation",
+  "tags": [
+    "vibrato",
+    "overdrive",
+    "stereo",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Rapidz/v0.1.0/docs/screenshots/rapidz.png"
+}
