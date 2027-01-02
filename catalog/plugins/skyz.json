@@ -1,0 +1,20 @@
+{
+  "id": "skyz",
+  "name": "Skyz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Skyz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Sky-blue reverb pedal: plate, room and spring, each with its own shimmer climbing inside the tail. Modulated tank, a favourite on a footswitch, hold, swell, ducking, and a low keep that leaves 808s dry. BENT page, 20 programs.",
+  "style": "reverb",
+  "tags": [
+    "shimmer",
+    "ambient",
+    "spring",
+    "freeze",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Skyz/v0.1.0/docs/screenshots/skyz.png"
+}
