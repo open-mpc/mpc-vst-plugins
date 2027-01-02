@@ -1,0 +1,20 @@
+{
+  "id": "lagz",
+  "name": "Lagz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Lagz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Three delays on one clocked memory: grains, a tapped delay and a tape head. Turning the clock moves time and pitch together. Hold switch, 28 programs and a circuit-bent page.",
+  "style": "delay",
+  "tags": [
+    "lo-fi",
+    "granular",
+    "tape",
+    "pedal-style",
+    "circuit-bent",
+    "ambient"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Lagz/v0.1.0/docs/screenshots/lagz.png"
+}
