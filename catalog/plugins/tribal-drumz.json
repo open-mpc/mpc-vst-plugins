@@ -1,0 +1,20 @@
+{
+  "id": "tribal-drumz",
+  "name": "Tribal Drumz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/TribalDrumz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Eleven-part analog modeling drum synth: four percussion synths with audio-rate pitch modulation, two noise parts, hats, crash, clap and accent, ring and cross modulation, stereo delay. Sixteen step keys, a grid of all parts, motion recording for every knob, rolls, chance, 64 patterns and a song.",
+  "style": "drum-machine",
+  "tags": [
+    "analog-modeling",
+    "drums",
+    "step-sequencer",
+    "p-locks",
+    "ring-mod",
+    "noise"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/TribalDrumz/v0.2.0/docs/screenshots/tribal-drumz.png"
+}
