@@ -1,0 +1,21 @@
+{
+  "id": "lowendz",
+  "name": "Lowendz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Lowendz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "A polyphonic bass effect that turns guitar, keys and loops into nine bass voices.",
+  "style": "pitch-vocal",
+  "tags": [
+    "bass",
+    "octave",
+    "pitch-shifter",
+    "polyphonic",
+    "filter",
+    "circuit-bent",
+    "pedal-style"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Lowendz/v0.1.1/docs/screenshots/lowendz.png"
+}
