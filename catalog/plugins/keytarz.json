@@ -1,0 +1,22 @@
+{
+  "id": "keytarz",
+  "name": "Keytarz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Keytarz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "8-voice synth in the manner of an early-1980s strap-on DCO polysynth: two square-wave oscillators built from four footages, one low-pass filter shared by all voices, three six-stage envelopes, LFO, chorus, chord memory, step sequencer, the numbered parameter table and 64 programs.",
+  "style": "polysynth",
+  "tags": [
+    "vintage",
+    "analog",
+    "polyphonic",
+    "chorus",
+    "sequencer",
+    "keys",
+    "strings",
+    "bass"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Keytarz/v0.1.0/docs/screenshots/keytarz.png"
+}
