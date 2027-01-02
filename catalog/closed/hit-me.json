@@ -1,0 +1,14 @@
+{
+  "id": "hit-me",
+  "name": "HIT ME",
+  "author": "FMooP",
+  "repo": "Fmoop/HIT-ME",
+  "kind": "instrument",
+  "style": "drum-machine",
+  "summary": "Eight synthesized drum voices and 16 kits. Program up to 64 steps per voice with individual velocities, lock a voice for editing and mix eight channels with delay and room sends.",
+  "tags": ["drums", "kits", "step-sequencer", "tempo-sync", "delay", "reverb", "q-links"],
+  "source": "closed",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/Fmoop/HIT-ME/v1.9.4/screenshot.png"
+}
