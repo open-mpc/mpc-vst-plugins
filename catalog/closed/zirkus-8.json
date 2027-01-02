@@ -1,0 +1,14 @@
+{
+  "id": "zirkus-8",
+  "name": "ZIRKUS-8",
+  "author": "FMooP",
+  "repo": "Fmoop/ZIRKUS-8",
+  "kind": "instrument",
+  "style": "polysynth",
+  "summary": "Eight-voice subtractive synthesizer with two oscillators, white and pink noise, four filter modes, dual ADSR envelopes, tempo-synced LFO, master EQ, chorus, stereo delay, reverb and 16 factory presets.",
+  "tags": ["subtractive", "polyphonic", "stereo", "tempo-sync", "q-links", "presets"],
+  "source": "closed",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/Fmoop/ZIRKUS-8/v1.3.1/screenshot.png"
+}
