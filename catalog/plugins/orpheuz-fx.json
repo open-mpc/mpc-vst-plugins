@@ -1,0 +1,20 @@
+{
+  "id": "orpheuz-fx",
+  "name": "Orpheuz FX",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/OrpheuzFX",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "The Orpheuz drone machine with an audio input: what you play into it opens its eight voices by pitch or loudness, bends them with audio-rate FM and runs through two cross-fed lo-fi delays and a distortion. A governor keeps it as loud as the input. 24 programs.",
+  "style": "multi-fx",
+  "tags": [
+    "drone",
+    "delay",
+    "distortion",
+    "fm",
+    "ambient",
+    "experimental"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/OrpheuzFX/v0.1.0/docs/screenshots/orpheuz-fx.png"
+}
