@@ -1,0 +1,19 @@
+{
+  "id": "glidez",
+  "name": "Glidez",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Glidez",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Expressive ribbon instrument: a finger glides the pitch, front to back changes the colour and your touch makes the pressure. Eight voice models from bowed string to FM, two layers with morph, pitch rounding to a scale, a six slot matrix and a recirculator. Pads, keys and MPE play it. 48 programs.",
+  "style": "physical-modeling",
+  "tags": [
+    "mpe",
+    "morphing",
+    "drone",
+    "lead",
+    "strings"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Glidez/v0.1.0/docs/screenshots/glidez.png"
+}
