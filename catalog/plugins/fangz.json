@@ -1,0 +1,18 @@
+{
+  "id": "fangz",
+  "name": "Fangz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Fangz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Four-band distortion rack: each band has its own level, dynamics and one of thirteen distortion types, with a howling feedback voice, tone filter, widener, eight memories that glide and a circuit-bent page.",
+  "style": "distortion",
+  "tags": [
+    "multiband",
+    "feedback",
+    "stereo",
+    "mastering"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Fangz/v0.1.0/docs/screenshots/fangz.png"
+}
