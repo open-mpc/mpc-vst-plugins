@@ -1,0 +1,19 @@
+{
+  "id": "stillz",
+  "name": "Stillz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Stillz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Freeze pedal: holds a note or chord for as long as you like while you play on top, with layering, glides between held chords, slow swells, five modes, eleven effects, an expression page with toe settings, a circuit-bent page and 28 presets.",
+  "style": "glitch-performance",
+  "tags": [
+    "freeze",
+    "ambient",
+    "tempo-sync",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Stillz/v0.1.0/docs/screenshots/stillz.png"
+}
