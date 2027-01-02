@@ -1,0 +1,14 @@
+{
+  "id": "morphin",
+  "name": "MORPHIN",
+  "author": "FMooP",
+  "repo": "Fmoop/MORPHIN",
+  "kind": "instrument",
+  "source": "closed",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "style": "physical-modeling",
+  "screenshot": "https://raw.githubusercontent.com/Fmoop/MORPHIN/4ba5c0e6064838dbafdee9d56a846c1cf6f686ac/MORPHIN.png",
+  "tags": ["euclidean", "generative", "polyrhythm", "sequencer"],
+  "summary": "Play seven modal resonators with four Euclidean rhythms of 16, 12, 7 and 5 steps. Shape the sound and hit counts with eight Q-Links."
+}
