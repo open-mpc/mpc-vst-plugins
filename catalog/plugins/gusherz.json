@@ -1,0 +1,20 @@
+{
+  "id": "gusherz",
+  "name": "Gusherz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Gusherz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Stereo oil can delay: dark, wobbling echoes off a spinning disc, two time controls with note values or tap, three routings, a stereo voice and three older mono voices, an endless feedback hold, a circuit-bent page and 34 presets.",
+  "style": "delay",
+  "tags": [
+    "lo-fi",
+    "ping-pong",
+    "ambient",
+    "vibrato",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Gusherz/v0.1.1/docs/screenshots/gusherz.png"
+}
