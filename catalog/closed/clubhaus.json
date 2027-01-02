@@ -1,0 +1,23 @@
+{
+  "id": "clubhaus",
+  "name": "CLUBHAUS",
+  "author": "FMooP",
+  "repo": "Fmoop/CLUBHAUS",
+  "kind": "instrument",
+  "style": "polysynth",
+  "summary": "Eight-voice synthesizer with two oscillators, filter and amp envelopes, and independent synth and effect pages. Sympathy, Bloom, StereoDelay and Cathedral add string resonance, granular textures, echoes and reverb.",
+  "tags": [
+    "subtractive",
+    "granular",
+    "freeze",
+    "delay",
+    "tempo-sync",
+    "ping-pong",
+    "reverb",
+    "q-links"
+  ],
+  "source": "closed",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/Fmoop/CLUBHAUS/v0.2.5/screenshot.png"
+}
