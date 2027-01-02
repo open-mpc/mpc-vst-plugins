@@ -1,0 +1,20 @@
+{
+  "id": "haikuz",
+  "name": "Haikuz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Haikuz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "A Japanese poetry synth: seventeen small-memory tones and fifteen drums, eight scales, shake, slide and trill, automatic chords, round keys to touch, and a sequencer that is a haiku of 5, 7 and 5 syllables. 40 programs.",
+  "style": "polysynth",
+  "tags": [
+    "digital",
+    "polyphonic",
+    "vintage",
+    "sequencer",
+    "ambient",
+    "lo-fi"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Haikuz/v0.1.0/docs/screenshots/haikuz.png"
+}
