@@ -1,0 +1,17 @@
+{
+  "id": "twentyz-fx",
+  "name": "Twentyz FX",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/TwentyzFX",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Stereo insert effect with two resonant filters, an input-driven amplifier, a trigger detector, envelope following, a patch matrix with cords and a mono voice that tracks your playing.",
+  "style": "filter-eq",
+  "tags": [
+    "filter",
+    "modulation",
+    "overdrive"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/TwentyzFX/v0.2.0/docs/screenshots/twentyz-fx.png"
+}
