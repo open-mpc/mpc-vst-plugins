@@ -1,0 +1,19 @@
+{
+  "id": "mirrorz",
+  "name": "Mirrorz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Mirrorz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Mirrored pitch shifter: one voice goes up and one down by the same interval, laggy, warbly and dark. Detune, Flutter and Shift modes, pushes from hard hits, stereo width, a freeze, a circuit-bent page and 31 presets.",
+  "style": "pitch-vocal",
+  "tags": [
+    "pitch-shifter",
+    "lo-fi",
+    "vibrato",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Mirrorz/v0.1.0/docs/screenshots/mirrorz.png"
+}
