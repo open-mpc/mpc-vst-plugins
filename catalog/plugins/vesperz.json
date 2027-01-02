@@ -1,0 +1,22 @@
+{
+  "id": "vesperz",
+  "name": "Vesperz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Vesperz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "A reverb made of sixteen tape loops on one motor. Size is the speed of the motor, so turning it bends the pitch of the whole tail. Decay up to 1000 seconds, Freeze that plays in semitones, a dirty bucket-brigade mode, gate, duck, morphing programs, dice and a circuit-bent page.",
+  "style": "reverb",
+  "tags": [
+    "tape",
+    "ambient",
+    "hall",
+    "drone",
+    "freeze",
+    "pitch-shifter",
+    "lo-fi",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Vesperz/v0.1.1/docs/screenshots/vesperz.png"
+}
