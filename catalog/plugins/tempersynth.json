@@ -1,0 +1,12 @@
+{
+  "id": "tempersynth",
+  "name": "TemperSynth",
+  "author": "Wesley Howe",
+  "repo": "WesHowe51/TemperSynth",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "A polyphonic synth that plays in Equal, Pythagorean, Meantone, Just, or Neutral temperaments at A=440/432/415, with additive, subtractive, and tone layers, a rotary speaker, chorus, echo, tremolo, and 20 presets.",
+  "style": "polysynth",
+  "tags": ["polyphonic", "additive", "subtractive", "scales", "rotary", "chorus", "tremolo", "presets"],
+  "screenshot": "https://raw.githubusercontent.com/WesHowe51/TemperSynth/tempersynth-v1.0.0/screenshot.png"
+}
