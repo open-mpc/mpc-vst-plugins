@@ -1,0 +1,21 @@
+{
+  "id": "softkeyz",
+  "name": "Softkeyz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Softkeyz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Hybrid digital synthesizer in the manner of the mid-1980s workstations: three oscillators with 40 short waves (clean to raw 8-bit), a resonant four-pole filter, four three-level envelopes, three LFOs and 15 modulation sources. A wide amber display over the Q-Link columns. Eight voices, 56 programs.",
+  "style": "polysynth",
+  "tags": [
+    "digital",
+    "vintage",
+    "lo-fi",
+    "polyphonic",
+    "pads",
+    "bass",
+    "keys"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Softkeyz/v0.1.0/docs/screenshots/softkeyz.png"
+}
