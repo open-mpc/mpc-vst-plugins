@@ -1,0 +1,21 @@
+{
+  "id": "villainz",
+  "name": "Villainz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Villainz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Wavetable and virtual-analogue synth with a white panel and live blue display: three oscillators with wavetables of its own, sync, FM and ring mod, two multimode filters with comb filters, four envelopes, three LFOs, a 16 slot matrix, an arpeggiator and two effects. 8 voices, 64 programs.",
+  "style": "wavetable",
+  "tags": [
+    "virtual-analog",
+    "digital",
+    "polyphonic",
+    "arpeggiator",
+    "pads",
+    "bass",
+    "lead"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Villainz/v0.1.0/docs/screenshots/villainz.png"
+}
