@@ -769,6 +769,68 @@
         "usb_gadget": false,
         "network": []
       }
+    },
+    {
+      "id": "3k-manager",
+      "kind": "tool",
+      "device": "mpc",
+      "models": [
+        "MPC Live III"
+      ],
+      "title": "3K MANAGER",
+      "summary": "Installs and updates 3K DECK, its launcher and 3K CUE from the MPC, over Wi-Fi or USB, and backs up their cues, playlists and licence. Free and open source; 3K DECK itself is closed source and runs as a trial without a licence. Closes MPC while it is open: save your project first.",
+      "author": "3K Audio",
+      "license": "MIT",
+      "repo": "3kdeck-ops/3k-manager",
+      "version": "2.0.0",
+      "release": "https://github.com/3kdeck-ops/3k-manager/releases/tag/v2.0.0",
+      "screenshot": "https://raw.githubusercontent.com/3kdeck-ops/3k-manager/v2.0.0/cover.png",
+      "download": {
+        "url": "https://github.com/3kdeck-ops/3k-manager/releases/download/v2.0.0/3K-MANAGER-App-2.0.0.zip",
+        "sha256": "46561e200207cff399414203ce201b3e38e6bc000c4812bdcec0c6a1e36d7b5f"
+      },
+      "install": {
+        "type": "launcher",
+        "folder": "3k-manager",
+        "min_os": "3.11"
+      },
+      "uninstall": "Delete Launchers/3k-manager. The apps you installed stay; old versions are in 3K Manager and backups in 3K Backup on the same drive.",
+      "tested": [
+        {
+          "by": "3kdeck-ops",
+          "date": "2027-01-02",
+          "version": "2.0.0",
+          "firmware": "3.11",
+          "device": "MPC Live III",
+          "covered": [
+            "first-run",
+            "normal-use",
+            "uninstall"
+          ]
+        }
+      ],
+      "user_data": {
+        "changes_stock_data": false,
+        "writes_outside": [
+          "VST2 Plugins/3K Audio - VST - 3K DECK and 3K Audio - VST - 3K CUE: the plugins you install or update",
+          "Launchers/<the folder of the 3K DECK launcher>: only if you install it",
+          "3K Manager: the versions replaced, and downloads while installing",
+          "3K Backup, on the drive of the MPC or a USB drive: your backups",
+          "3K DECK Data: only when you restore or activate without the plugin",
+          "/run/3k-manager-run (memory only): a copy of the program"
+        ]
+      },
+      "content": {
+        "source_complete": true,
+        "third_party_cleared": true,
+        "no_manufacturer_branding": true
+      },
+      "flags": {
+        "root": true,
+        "kernel_modules": false,
+        "usb_gadget": false,
+        "network": []
+      }
     }
   ]
 }
