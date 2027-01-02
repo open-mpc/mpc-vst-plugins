@@ -1,0 +1,21 @@
+{
+  "id": "mayhemz",
+  "name": "Mayhemz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Mayhemz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "XY touch pad with up to three of 31 effects following one finger: filters, echoes, loops, slicers, grains, a brake, reverbs, a vocoder and synths, locked to the song. Hold, a recorded finger motion that loops, an echo tail on release, eight setup memories and 34 programs.",
+  "style": "multi-fx",
+  "tags": [
+    "performance",
+    "looper",
+    "filter",
+    "delay",
+    "glitch",
+    "vocoder",
+    "tempo-sync"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Mayhemz/v0.2.0/docs/screenshots/mayhemz.png"
+}
