@@ -1,0 +1,20 @@
+{
+  "id": "wallz",
+  "name": "Wallz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Wallz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Sympathetic string resonator: five strings, or twelve, on a variable clock that ring with whatever you play into them, with strum, morph, a circuit-bent page and 31 presets.",
+  "style": "filter-eq",
+  "tags": [
+    "resonator",
+    "strings",
+    "ambient",
+    "drone",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Wallz/v0.1.0/docs/screenshots/wallz.png"
+}
