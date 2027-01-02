@@ -1,0 +1,14 @@
+{
+  "id": "singularity",
+  "name": "SINGULARITY",
+  "author": "FMooP",
+  "repo": "Fmoop/SINGULARITY",
+  "kind": "effect",
+  "style": "reverb",
+  "summary": "Stereo reverb with nine factory presets, from a tight room to a gated snare and a slow swell. Shape the onset with Gravity, set pre-delay in 1 ms steps up to 100 ms, and switch between Classic, Direct and Gate with one Q-Link.",
+  "tags": ["room", "hall", "gate", "modulation", "ambient", "stereo", "q-links", "presets"],
+  "source": "closed",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/Fmoop/SINGULARITY/v0.11.4/singularity.png"
+}

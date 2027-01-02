@@ -1,0 +1,22 @@
+{
+  "id": "webplugins",
+  "name": "Live Web Plugins",
+  "author": "JoeKays",
+  "repo": "JoeKays/mpc-live-web-plugins",
+  "kind": "addin",
+  "style": "control",
+  "tags": [
+    "remote",
+    "web",
+    "touch",
+    "presets"
+  ],
+  "license": "MIT",
+  "summary": "The plugins of the MPC in a browser with their own look: turn knobs, load presets. Needs Live Library and Live Web Server. Uses undocumented parts of MPC OS 3.10 and 3.11. No password; the MPC asks before it opens to the network. Needs Unverified Controller Scripts on. Installing restarts MPC. Gen2 only, tested on a Live III with 3.11.",
+  "asset_pattern": "*-mpc-aarch64.zip",
+  "depends": [
+    "live-library>=0.4.0",
+    "live-web-server>=0.3.0"
+  ],
+  "screenshot": "https://raw.githubusercontent.com/JoeKays/mpc-live-web-plugins/5ebd9d1dcfdf743d59a9e8dc669275f21f113ff6/docs/images/plugins.png"
+}

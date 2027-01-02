@@ -769,6 +769,140 @@
         "usb_gadget": false,
         "network": []
       }
+    },
+    {
+      "id": "blackout",
+      "kind": "tool",
+      "device": "mpc",
+      "models": [
+        "MPC Live III"
+      ],
+      "title": "Blackout",
+      "summary": "Turns the touchscreen fully off when the MPC is idle, where MPC only dims it. A touch wakes it as usual. One page has an on/off switch and the idle time for wall power and battery. Needs MPC's UNVERIFIED CONTROLLER SCRIPTS enhancement. Opening the page stops the MPC app, so save your project first; MPC starts again when the page closes. Tested on MPC OS 3.11.",
+      "author": "electric tapioca",
+      "license": "GPL-3.0-or-later",
+      "repo": "botbench/blackout",
+      "version": "1.0.1",
+      "release": "https://github.com/botbench/blackout/releases/tag/v1.0.1",
+      "docs": "https://github.com/botbench/blackout/blob/v1.0.1/README.md",
+      "screenshot": "https://raw.githubusercontent.com/botbench/blackout/v1.0.1/docs/screenshot-main.png",
+      "download": {
+        "url": "https://github.com/botbench/blackout/releases/download/v1.0.1/blackout-1.0.1-mpc-aarch64.zip",
+        "sha256": "b54d93097afe968653bfae91ee2051ace138a422656ed0fbab18c9414a5b30df"
+      },
+      "install": {
+        "type": "launcher",
+        "folder": "blackout",
+        "min_os": "3.11"
+      },
+      "uninstall": "Run uninstall.sh in Launchers/blackout (the Plugin Manager does), then delete that folder. It removes everything Blackout wrote outside its folder. The two idle times stay as you chose them.",
+      "tested": [
+        {
+          "by": "botbench",
+          "date": "2026-12-30",
+          "version": "1.0.1",
+          "firmware": "3.11.0.12",
+          "device": "MPC Live III",
+          "covered": [
+            "first-run",
+            "normal-use",
+            "uninstall"
+          ]
+        }
+      ],
+      "user_data": {
+        "changes_stock_data": true,
+        "mpc_settings": [
+          {
+            "name": "TUI.Screensaver.Timeout",
+            "purpose": "idle time before the screen turns off on wall power"
+          },
+          {
+            "name": "TUI.Screensaver.BatteryTimeout",
+            "purpose": "idle time before the screen turns off on battery"
+          }
+        ],
+        "writes_outside": [
+          "/nvme/MPC Documents/Devices/Screen Off: a controller script and its native helper, which writes the udev rule when MPC starts (only while Blackout is on)",
+          "/run/udev/rules.d/99-mpc-screen-off.rules: the udev rule that sets the dimmed backlight to 0 (memory only, only while Blackout is on)",
+          "/data/Settings/MPC/MPC.settings.blackout-backup: MPC.settings from before the last change, removed by uninstall.sh",
+          "/run/blackout-ui.log and /run/blackout-ui.lock: the log and a lock (memory only)"
+        ]
+      },
+      "content": {
+        "source_complete": true,
+        "third_party_cleared": true,
+        "no_manufacturer_branding": true
+      },
+      "mpc_settings_reviewed": {"by": "jacob-sabella", "date": "2027-01-02", "settings": ["TUI.Screensaver.Timeout", "TUI.Screensaver.BatteryTimeout"]},
+      "flags_reviewed": {"by": "jacob-sabella", "date": "2027-01-02", "flags": ["root"]},
+      "flags": {
+        "root": true,
+        "kernel_modules": false,
+        "usb_gadget": false,
+        "network": []
+      }
+    },
+    {
+      "id": "sr-8-theme-editor",
+      "kind": "tool",
+      "device": "mpc",
+      "models": [
+        "MPC Live"
+      ],
+      "title": "StepRunner-8 Theme Editor",
+      "summary": "Changes the look of the StepRunner-8 sequencer plugin on the MPC itself: 22 ready themes, and an editor for your own backgrounds, buttons, steps, knobs and icon. Needs StepRunner-8 2.0.0. It stops the MPC software while it is open, so save your project first.",
+      "author": "djokenzi",
+      "license": "MIT",
+      "repo": "djokenzi/steprunner-8",
+      "version": "1.0.0",
+      "release": "https://github.com/djokenzi/steprunner-8/releases/tag/v2.0.0",
+      "screenshot": "https://raw.githubusercontent.com/djokenzi/steprunner-8/v2.0.0/docs/theme-editor/ready.png",
+      "docs": "https://github.com/djokenzi/steprunner-8/blob/v2.0.0/docs/THEME-EDITOR.md",
+      "download": {
+        "url": "https://github.com/djokenzi/steprunner-8/releases/download/v2.0.0/SR-8-Theme-Editor-1.0.0-launcher.zip",
+        "sha256": "ffc03670f4810094835b9b907b0ce3b34515fd0a86350f11b48e9916089b4600"
+      },
+      "install": {
+        "type": "launcher",
+        "folder": "sr-8-theme-editor",
+        "min_os": "3.11"
+      },
+      "uninstall": "Choose Nightlight first if you want StepRunner-8's original look back, then delete Launchers/sr-8-theme-editor. Your own themes stay in Launchers/SR-8 My Themes until you delete that folder.",
+      "tested": [
+        {
+          "by": "djokenzi",
+          "device": "MPC Live",
+          "date": "2026-12-31",
+          "version": "1.0.0",
+          "firmware": "3.11.0.12",
+          "covered": [
+            "first-run",
+            "normal-use",
+            "uninstall"
+          ]
+        }
+      ],
+      "user_data": {
+        "changes_stock_data": false,
+        "writes_outside": [
+          "VST2 Plugins/djokenzi - VST - StepRunner-8/Plugin Skins: replaced by the chosen theme, on every drive that has StepRunner-8 2.0.0",
+          "Launchers/SR-8 My Themes: your own themes, small text files",
+          "/tmp/sr8-theme-editor: a copy of the program while it runs (memory only)"
+        ]
+      },
+      "content": {
+        "source_complete": true,
+        "third_party_cleared": true,
+        "no_manufacturer_branding": true
+      },
+      "flags_reviewed": {"by": "jacob-sabella", "date": "2027-01-02", "flags": ["root"]},
+      "flags": {
+        "root": true,
+        "kernel_modules": false,
+        "usb_gadget": false,
+        "network": []
+      }
     }
   ]
 }

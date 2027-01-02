@@ -1,0 +1,15 @@
+{
+  "id": "angel-dust",
+  "name": "ANGEL DUST",
+  "author": "Underdog",
+  "kind": "effect",
+  "style": "mixing",
+  "tags": ["exciter", "air", "brighten", "saturation"],
+  "source": "closed",
+  "homepage": "https://github.com/onlydee90s/angel-dust",
+  "summary": "Free parallel air exciter: MID AIR and HIGH AIR bands with soft saturation, relative LINK with a hard boundary stop, TRIM, live AIR BANDS curve and 8 presets.",
+  "screenshot": "https://raw.githubusercontent.com/onlydee90s/angel-dust/v1.1.1/angel-dust-1.1.1-actual-render.png",
+  "repo": "onlydee90s/angel-dust",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1"
+}

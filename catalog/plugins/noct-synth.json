@@ -1,0 +1,23 @@
+{
+  "id": "noct-synth",
+  "name": "NOCT-SYNTH",
+  "author": "White Ritual",
+  "repo": "Supraheadstudio/noct-synth",
+  "kind": "instrument",
+  "style": "macro-hybrid",
+  "license": "MIT",
+  "summary": "Multi-engine synth: 3 oscillators with 28 engines (wavetable, FM, grain, 11 physical models), 48 arpeggios that open a song, chords and progressions, polyrhythmic rings, a finger piano roll, 363 presets and a mastering section. English and French. Writes a NOCT-SYNTH Sons folder on the drive when you save your defaults. MPC OS 3.x only.",
+  "tags": [
+    "arpeggiator",
+    "chords",
+    "physical-modeling",
+    "wavetable",
+    "mod-matrix",
+    "granular",
+    "multi-fx",
+    "dark"
+  ],
+  "homepage": "https://www.whiteritual.fr/software/",
+  "screenshot": "https://raw.githubusercontent.com/Supraheadstudio/noct-synth/v4.5.1/docs/arps.png",
+  "tip": "https://buymeacoffee.com/whiteritual"
+}

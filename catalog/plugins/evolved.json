@@ -1,0 +1,12 @@
+{
+  "id": "evolved",
+  "name": "EvolvED",
+  "author": "Granular Drift",
+  "repo": "createdculture/EvolvED",
+  "kind": "instrument",
+  "license": "GPL-3.0-or-later",
+  "summary": "Four-voice Evolver-style analog/digital hybrid synth, a fork of Morpho-PE with a new filter calibrated to the instrument's firmware: two analog-style and two digital waveshape oscillators, tuned feedback, delay, distortion and a 4 x 16 step sequencer. Loads your own SysEx program dumps, Prophet VS ROM images and single-cycle WAVs; none included.",
+  "style": "polysynth",
+  "tags": ["analog-modeling", "polyphonic", "hybrid", "step-sequencer", "feedback", "sysex-import", "rom-import", "evolver"],
+  "screenshot": "https://raw.githubusercontent.com/createdculture/EvolvED/v0.2.0/docs/img/evolved.png"
+}

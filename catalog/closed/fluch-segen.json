@@ -1,0 +1,23 @@
+{
+  "id": "fluch-segen",
+  "name": "FLUCH&SEGEN",
+  "author": "FMooP",
+  "repo": "Fmoop/FLUCH-SEGEN",
+  "kind": "instrument",
+  "style": "macro-hybrid",
+  "summary": "18 engines for gated supersaws, wavetable morphs, additive drones, modeled strings and sequenced bass. Includes 54 factory presets and 32 patterns each for TRANCE, DRONE and DEMO.",
+  "tags": [
+    "supersaw",
+    "additive",
+    "formant",
+    "drone",
+    "acid",
+    "pads",
+    "presets",
+    "q-links"
+  ],
+  "source": "closed",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/Fmoop/FLUCH-SEGEN/v1.0.1012/fluch-segen.png"
+}

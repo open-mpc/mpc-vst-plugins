@@ -8,16 +8,17 @@
   "summary": "Public beta for MPC OS 3.10.1+. Wavetable, granular and spectral synthesis with samples, live waveform displays, modulation, arpeggiator and effects. 70 factory sounds, most of them drum and bass. Start with a new project: alpha projects can sound different.",
   "style": "wavetable",
   "tags": [
-    "modulation",
     "filter",
-    "multi-filter",
-    "presets",
-    "sound-design",
-    "waveform",
-    "screen-draw",
-    "q-links"
+    "modulation",
+    "q-links",
+    "granular",
+    "spectral",
+    "bass",
+    "arpeggiator",
+    "sampler"
   ],
   "asset_pattern": "*-mpc-armv7.zip",
+  "min_os": "3.10.1",
   "flags_reviewed": ["loads code at runtime", "network", "runs programs"],
   "screenshot": "https://raw.githubusercontent.com/Safian/SynthyBoy/1ac3272cde44a1f53663d9794003539ae3b19629/docs/screens/play.jpg"
 }

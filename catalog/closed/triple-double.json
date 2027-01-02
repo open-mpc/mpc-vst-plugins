@@ -1,0 +1,14 @@
+{
+  "id": "triple-double",
+  "name": "TRIPLE-DOUBLE",
+  "author": "FMooP",
+  "repo": "Fmoop/TRIPLE-DOUBLE",
+  "kind": "instrument",
+  "style": "polysynth",
+  "summary": "Eight-voice subtractive synthesizer with a granular freeze effect, tempo-synced ping-pong delay and shimmer reverb. Eight Q-Links control the synth and eight control the selected effect.",
+  "tags": ["subtractive", "granular", "freeze", "delay", "tempo-sync", "ping-pong", "reverb", "q-links"],
+  "source": "closed",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/Fmoop/TRIPLE-DOUBLE/v1.4.1/screenshot.png"
+}

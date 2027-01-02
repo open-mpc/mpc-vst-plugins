@@ -1,0 +1,14 @@
+{
+  "id": "flagship-1",
+  "name": "FLAGSHIP-1",
+  "author": "FMooP",
+  "repo": "Fmoop/FLAGSHIP-1",
+  "kind": "instrument",
+  "style": "polysynth",
+  "summary": "Play seven synthesis engines from a cyan instrument panel. Shape oscillator timbre, morph between waves or explore plucked strings with 14 factory programs and dedicated Q-Link pages.",
+  "tags": ["multi-engine", "polyphonic", "wavetable", "morphing", "q-links", "presets"],
+  "source": "closed",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/Fmoop/FLAGSHIP-1/v1.0.1045/flagship-1.png"
+}

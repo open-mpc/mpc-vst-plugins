@@ -5,7 +5,7 @@
   "repo": "esazhin/BBrigadier",
   "kind": "instrument",
   "license": "GPL-3.0-or-later",
-  "summary": "Dual-lane exciter and BBD resonator synth, up to 32 voices (16 per lane): oscillator, hammer, sample and granular exciters, resonator stiffness for piano-like tones, selectable BBD chips, tube amp, Cauldron, chorus, delay, reverb and XY morph; 35 factory presets. Heavy patches use a lot of CPU (an on-screen meter shows the load). MPC OS 3.10.1+.",
+  "summary": "Dual-lane exciter and BBD resonator synth, up to 32 voices (16 per lane): oscillator, hammer, FM, sample and grain exciters, piano-like stiffness, FM harmonics and metallic Spill, selectable BBD chips, tube amp, Cauldron, chorus, delay, reverb and XY morph; 41 factory presets. Heavy patches use a lot of CPU (on-screen load meter). MPC OS 3.10.1+.",
   "style": "physical-modeling",
   "tags": [
     "bbd",

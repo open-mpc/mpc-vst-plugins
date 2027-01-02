@@ -1,0 +1,21 @@
+{
+  "id": "sequencair",
+  "name": "SEQUENCAIR",
+  "author": "FMooP",
+  "repo": "Fmoop/SEQUENCAIR",
+  "kind": "instrument",
+  "style": "groovebox",
+  "summary": "Two-track step sequencer with two built-in synths, 65 presets and 64 patterns. Edit up to 64 steps per track with a piano roll, probability, ratchets and ties.",
+  "tags": [
+    "step-sequencer",
+    "virtual-analog",
+    "probability",
+    "ratchet",
+    "q-links",
+    "presets"
+  ],
+  "source": "closed",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/Fmoop/SEQUENCAIR/v1.0.1041/screenshot.png"
+}

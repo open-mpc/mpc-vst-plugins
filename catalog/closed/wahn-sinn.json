@@ -5,7 +5,7 @@
   "repo": "Fmoop/WAHN-SINN",
   "kind": "instrument",
   "style": "polysynth",
-  "summary": "Compact four-note paraphonic virtual analog synthesizer with supersaw, FM, arpeggiator, 32 original factory presets and eight contextual Q-Links per page.",
+  "summary": "Four-note paraphonic virtual analog synthesizer with mono mode, two oscillators, seven-saw supersaw, two-operator FM, ring modulation, PWM and noise. Features a shared 12 dB low-pass filter, envelopes, LFO, glide, 12-bit DAC model, arpeggiator, 32 factory presets and eight contextual Q-Links per page across six pages.",
   "tags": [
     "virtual-analog",
     "paraphonic",
@@ -19,5 +19,5 @@
   "source": "closed",
   "license": "LicenseRef-Freeware",
   "min_os": "3.10.1",
-  "screenshot": "https://raw.githubusercontent.com/Fmoop/WAHN-SINN/v1.0.1015/docs/screenshots/wahn-sinn.png"
+  "screenshot": "https://raw.githubusercontent.com/Fmoop/WAHN-SINN/v1.0.1016/docs/screenshots/wahn-sinn.png"
 }
