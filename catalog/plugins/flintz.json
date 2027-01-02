@@ -1,0 +1,20 @@
+{
+  "id": "flintz",
+  "name": "Flintz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Flintz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Stereo drive, four-stage wavefolder and moving filter, with an LFO and an envelope follower that each reach 12 controls, a one-voice drone, 30 programs and a circuit-bent page.",
+  "style": "distortion",
+  "tags": [
+    "wavefolder",
+    "filter",
+    "lfo",
+    "envelope",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Flintz/v0.1.0/docs/screenshots/flintz.png"
+}
