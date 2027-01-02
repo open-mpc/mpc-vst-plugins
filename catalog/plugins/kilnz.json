@@ -1,0 +1,21 @@
+{
+  "id": "kilnz",
+  "name": "Kilnz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Kilnz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Stereo heat box: eight drive circuits, a multimode filter and equaliser, a gate, seven digital effects in a choice of orders, an envelope, two LFOs, a circuit-bent page and 36 presets.",
+  "style": "distortion",
+  "tags": [
+    "saturation",
+    "filter",
+    "multi-fx",
+    "compressor",
+    "delay",
+    "reverb",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Kilnz/v0.1.0/docs/screenshots/kilnz.png"
+}
