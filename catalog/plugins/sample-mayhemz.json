@@ -1,0 +1,21 @@
+{
+  "id": "sample-mayhemz",
+  "name": "Sample Mayhemz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/SampleMayhemz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "A touch pad for your own samples. Put a WAV on each of four corners, layer a second one on any of them, and slide a finger: they cross-fade, morph, vocode, scatter into grains and trade slices in time with the song. 21 tape, disc and glitch effects, an age knob, motion recording and eight memories.",
+  "style": "sampler-rompler",
+  "tags": [
+    "performance",
+    "sampler",
+    "morphing",
+    "glitch",
+    "looper",
+    "vocoder",
+    "tempo-sync"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/SampleMayhemz/v0.2.0/docs/screenshots/sample-mayhemz.png"
+}
