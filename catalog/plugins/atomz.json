@@ -1,0 +1,20 @@
+{
+  "id": "atomz",
+  "name": "Atomz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Atomz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Granular delay and pitch pedal with eight modes: live grains, density, reverse, time stretch, random pitch jumps, detune clouds and audio freeze. Tempo divisions, four preset slots, extra shaping controls and a circuit-bent page.",
+  "style": "delay",
+  "tags": [
+    "granular",
+    "pitch-shifter",
+    "reverse",
+    "freeze",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Atomz/v0.1.0/docs/screenshots/atomz.png"
+}
