@@ -1,0 +1,21 @@
+{
+  "id": "consolez",
+  "name": "Consolez",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Consolez",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Polyphonic nine-voice console organ, classic keyboard and shimmer pedal: play guitar, keys or loops into it for Tone Wheel, Prog rotary, Compact combo, Shimmer, Heavy Rock, Tape Flutes, Deep Swell, Soul Perc and Space Reed. Dry and Organ mix, Mod, Click, Tone, Drive, Space, 21 programs and a circuit-bent BENT page.",
+  "style": "pitch-vocal",
+  "tags": [
+    "organ",
+    "tonewheel",
+    "shimmer",
+    "rotary",
+    "polyphonic",
+    "circuit-bent",
+    "pedal-style"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Consolez/v0.1.0/docs/screenshots/consolez.png"
+}
