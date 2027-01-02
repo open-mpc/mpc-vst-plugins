@@ -1,0 +1,20 @@
+{
+  "id": "phantomz",
+  "name": "Phantomz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Phantomz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Six tuned resonating strings, tubes or bars that ring when you play at them: chords, a strike pad, MPC tempo patterns, grains, looper, drums and frequency spirals, a reverb and a circuit-bent page.",
+  "style": "filter-eq",
+  "tags": [
+    "resonator",
+    "physical-modeling",
+    "looper",
+    "ambient",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Phantomz/v0.1.0/docs/screenshots/phantomz.png"
+}
