@@ -1,0 +1,20 @@
+{
+  "id": "microz",
+  "name": "Microz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Microz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Monophonic guitar and bass synth: sub octave, octave up and square wave voices, attack delay and a triggered resonant filter sweep, with guitar and bass voicings, a circuit-bent page and 33 presets.",
+  "style": "multi-fx",
+  "tags": [
+    "guitar",
+    "bass",
+    "filter",
+    "analog-modeling",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Microz/v0.1.0/docs/screenshots/microz.png"
+}
