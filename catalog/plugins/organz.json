@@ -1,0 +1,21 @@
+{
+  "id": "organz",
+  "name": "Organz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Organz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "A polyphonic organ effect with nine registrations, adjustable key click and rotary motion.",
+  "style": "pitch-vocal",
+  "tags": [
+    "organ",
+    "tonewheel",
+    "drawbar",
+    "rotary",
+    "polyphonic",
+    "circuit-bent",
+    "pedal-style"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Organz/v0.1.0/docs/screenshots/organz.png"
+}
