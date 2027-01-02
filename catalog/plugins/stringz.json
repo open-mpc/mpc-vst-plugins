@@ -1,0 +1,21 @@
+{
+  "id": "stringz",
+  "name": "Stringz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Stringz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "A polyphonic effect that turns chords into string ensembles, synth pads and sustained layers.",
+  "style": "pitch-vocal",
+  "tags": [
+    "strings",
+    "ensemble",
+    "freeze",
+    "polyphonic",
+    "chorus",
+    "circuit-bent",
+    "pedal-style"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Stringz/v0.1.0/docs/screenshots/stringz.png"
+}
