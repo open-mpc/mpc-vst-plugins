@@ -1,0 +1,19 @@
+{
+  "id": "dotz",
+  "name": "Dotz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Dotz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Live granular echo: keeps the last five seconds and throws grains back, with a chance depth for rate, size, time and pitch, hold, reverb, 29 programs and a circuit-bent page.",
+  "style": "granular",
+  "tags": [
+    "ambient",
+    "glitch",
+    "shimmer",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Dotz/v0.1.0/docs/screenshots/dotz.png"
+}
