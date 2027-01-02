@@ -1,0 +1,17 @@
+{
+  "id": "pipez",
+  "name": "Pipez",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Pipez",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "A church organ with 24 stops across Great, Swell and Pedal, four temperaments and a stone church acoustic.",
+  "style": "keys-organ",
+  "tags": [
+    "organ",
+    "keys",
+    "additive"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Pipez/v0.1.0/docs/screenshots/pipez.png"
+}
