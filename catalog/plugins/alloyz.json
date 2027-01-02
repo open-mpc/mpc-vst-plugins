@@ -1,0 +1,19 @@
+{
+  "id": "alloyz",
+  "name": "Alloyz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Alloyz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "A ring modulator and frequency shifter with pitch tracking, feedback and stereo spread.",
+  "style": "modulation",
+  "tags": [
+    "ring-mod",
+    "frequency-shifter",
+    "fm",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Alloyz/v0.1.0/docs/screenshots/alloyz.png"
+}
