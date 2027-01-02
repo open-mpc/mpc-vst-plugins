@@ -1,0 +1,18 @@
+{
+  "id": "braidz",
+  "name": "Braidz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Braidz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "A three-path effect that blends parallel treatments of the same sound with one control.",
+  "style": "multi-fx",
+  "tags": [
+    "delay",
+    "filter",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Braidz/v0.1.0/docs/screenshots/braidz.png"
+}
