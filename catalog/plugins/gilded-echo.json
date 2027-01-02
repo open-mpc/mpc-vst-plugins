@@ -1,0 +1,16 @@
+{
+  "id": "gilded-echo",
+  "name": "Gilded Echo",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/GildedEcho",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "A stereo delay with two independent clocks for shifting the timing and pitch of repeats.",
+  "style": "delay",
+  "tags": [
+    "stereo",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/GildedEcho/v0.2.0/docs/screenshots/gilded-echo.png"
+}
