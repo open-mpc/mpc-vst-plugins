@@ -1,0 +1,22 @@
+{
+  "id": "mantraz",
+  "name": "Mantraz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Mantraz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "A delay to play by hand: tape echoes that bend in pitch or clean digital ones, ping-pong, a worn vintage mode, feedback past the edge without running away, a 24 dB filter that whistles, valve drive, Hold and Send for dub throws, sixteen keys that play the echo time and a circuit-bent page.",
+  "style": "delay",
+  "tags": [
+    "tape",
+    "dub",
+    "ping-pong",
+    "filter",
+    "tube",
+    "lo-fi",
+    "tempo-sync",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Mantraz/v0.1.0/docs/screenshots/mantraz.png"
+}
