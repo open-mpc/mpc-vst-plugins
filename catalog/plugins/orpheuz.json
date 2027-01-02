@@ -1,0 +1,20 @@
+{
+  "id": "orpheuz",
+  "name": "Orpheuz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Orpheuz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Living drone synth with eight organ-like voices played on touch plates, pads or keys. Pairs bend each other with cross FM; a hyper LFO, two cross-fed lo-fi delays and a distortion follow, and the output can feed back into the voices. Plays as eight plates or in key. 32 programs.",
+  "style": "polysynth",
+  "tags": [
+    "analog",
+    "polyphonic",
+    "drone",
+    "fm",
+    "ambient",
+    "experimental"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Orpheuz/v0.1.0/docs/screenshots/orpheuz.png"
+}
