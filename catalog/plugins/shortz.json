@@ -1,0 +1,22 @@
+{
+  "id": "shortz",
+  "name": "Shortz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Shortz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Circuit bent synthesizer: eight small digital sound chips on one board, two at a time, up to six voices. Seventeen bends act on the chips themselves, with a touch contact plate, a patch bay, a 16 step bend sequencer and ZAP and HEAL keys. 48 programs.",
+  "style": "experimental",
+  "tags": [
+    "circuit-bent",
+    "glitch",
+    "lo-fi",
+    "chiptune",
+    "fm",
+    "wavetable",
+    "step-sequencer",
+    "patch-bay"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Shortz/v0.1.0/docs/screenshots/shortz.png"
+}
