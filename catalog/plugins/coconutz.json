@@ -1,0 +1,20 @@
+{
+  "id": "coconutz",
+  "name": "Coconutz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Coconutz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Two worn 8-bit loopers whose clock sets pitch and length, steered by five cross-modulating oscillators, with a patch matrix, 36 programs and eight circuit bends.",
+  "style": "glitch-performance",
+  "tags": [
+    "looper",
+    "lo-fi",
+    "glitch",
+    "drone",
+    "chaos",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Coconutz/v0.2.0/docs/screenshots/coconutz.png"
+}
