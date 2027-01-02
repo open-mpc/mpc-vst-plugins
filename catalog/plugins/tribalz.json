@@ -1,0 +1,20 @@
+{
+  "id": "tribalz",
+  "name": "Tribalz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Tribalz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Two-part analog modeling groove synth: two oscillators with ring, sync and decimation, 24 dB filter, distortion and tempo delay or chorus/flanger per part. Sixteen step keys, 64-step sequences, motion recording for every knob, slides, rolls, chance, 64 patterns and a song.",
+  "style": "groovebox",
+  "tags": [
+    "analog-modeling",
+    "subtractive",
+    "step-sequencer",
+    "p-locks",
+    "ring-mod",
+    "tempo-sync"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Tribalz/v0.1.0/docs/screenshots/tribalz.png"
+}
