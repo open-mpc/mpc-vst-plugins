@@ -1,0 +1,17 @@
+{
+  "id": "divide",
+  "name": "Divide",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Divide",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Envelope-driven split-band optical tremolo. Splits stereo audio into bass and treble bands and modulates them together, in harmonic opposition, or one band at a time across eight LFO shapes with symmetry skew, tempo clock and x1/x2/x4 multipliers. Envelope speed pull, BENT circuit-mod page and 21 programs.",
+  "style": "modulation",
+  "tags": [
+    "tremolo",
+    "stereo",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Divide/v0.2.0/docs/screenshots/divide.png"
+}
