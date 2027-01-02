@@ -1,0 +1,20 @@
+{
+  "id": "jitterz",
+  "name": "Jitterz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Jitterz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Stutter and loop grabber that is always recording: switch it on and the last piece goes round. Note values or milliseconds, latching and momentary, auto gate and duck, pitch bends, a circuit-bent page and 32 presets.",
+  "style": "glitch-performance",
+  "tags": [
+    "stutter",
+    "looper",
+    "glitch",
+    "lo-fi",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Jitterz/v0.1.0/docs/screenshots/jitterz.png"
+}
