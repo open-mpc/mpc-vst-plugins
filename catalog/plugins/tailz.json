@@ -1,0 +1,20 @@
+{
+  "id": "tailz",
+  "name": "Tailz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Tailz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Convolution reverb with effects inside its tail: 76 halls, tanks, toilets and sinks or your own WAV and AIFF files, up to 20 seconds, with grains, stutter, skipping, drive, flanger, chorus, tremolo and age from a chosen point in the tail, plus an algorithmic cloud, feedback, freeze and capture. 58 programs, BENT page.",
+  "style": "reverb",
+  "tags": [
+    "convolution",
+    "granular",
+    "glitch",
+    "ambient",
+    "shimmer",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Tailz/v0.1.0/docs/screenshots/tailz.png"
+}
