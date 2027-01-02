@@ -1,0 +1,19 @@
+{
+  "id": "reelz",
+  "name": "Reelz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Reelz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Stereo tape machine: three decks and a tape bypass, four calibrations from open to crushed, drive and headroom, bias, parallel enhance, wow, flutter, hiss, width, mix and level. Eight programs.",
+  "style": "distortion",
+  "tags": [
+    "tape",
+    "saturation",
+    "vintage",
+    "lo-fi",
+    "wow-flutter"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Reelz/v0.3.0/docs/screenshots/reelz.png"
+}
