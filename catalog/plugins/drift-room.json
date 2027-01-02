@@ -1,0 +1,17 @@
+{
+  "id": "drift-room",
+  "name": "Drift Room",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/DriftRoom",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "A short stereo delay that uses its own signal to set resonances in motion.",
+  "style": "modulation",
+  "tags": [
+    "chorus",
+    "stereo",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/DriftRoom/v0.2.0/docs/screenshots/drift-room.png"
+}
