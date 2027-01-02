@@ -1,0 +1,20 @@
+{
+  "id": "cascadez",
+  "name": "Cascadez",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Cascadez",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "A stereo reverb (hall, spring or lo-fi) that pours into a fuzz with a sagging supply, with LFO and envelope movement, freeze, a circuit-bent page and 29 presets.",
+  "style": "reverb",
+  "tags": [
+    "fuzz",
+    "lo-fi",
+    "ambient",
+    "spring",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Cascadez/v0.1.0/docs/screenshots/cascadez.png"
+}
