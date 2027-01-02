@@ -1,0 +1,21 @@
+{
+  "id": "doomz",
+  "name": "Doomz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Doomz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Valve-head preamp, power stage and speaker cabinets for drums, 808s, bass and keys: two gain channels, a tone stack, boost or fuzz in front, sag, a gate, a clean low blend, a circuit-bent page and 28 presets.",
+  "style": "distortion",
+  "tags": [
+    "amp-sim",
+    "overdrive",
+    "fuzz",
+    "bass",
+    "heavy",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Doomz/v0.1.1/docs/screenshots/doomz.png"
+}
