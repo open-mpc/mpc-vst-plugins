@@ -1,0 +1,19 @@
+{
+  "id": "frayz",
+  "name": "Frayz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Frayz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "A delay and reverb that changes what it repeats, how fast it plays and which way it runs.",
+  "style": "delay",
+  "tags": [
+    "reverb",
+    "glitch",
+    "lo-fi",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Frayz/v0.1.0/docs/screenshots/frayz.png"
+}
