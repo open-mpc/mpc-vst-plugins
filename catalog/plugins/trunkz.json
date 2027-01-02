@@ -1,0 +1,13 @@
+{
+  "id": "trunkz",
+  "name": "Trunkz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Trunkz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Suitcase electric piano preamp with two-lamp stereo vibrato: bass and treble dual knob, Bark drive, Mids, Sparkle, Width, open-back cabinet filter, Lamp, Slide and Mono circuits, round-to-square wave, key restart and tempo sync. Adds 21 programs and a circuit-bent BENT page.",
+  "style": "modulation",
+  "tags": ["tremolo", "panner", "vibrato", "saturation", "electric-piano", "pedal-style", "circuit-bent"],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Trunkz/v0.1.0/docs/screenshots/trunkz.png"
+}
