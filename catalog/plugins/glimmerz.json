@@ -1,0 +1,21 @@
+{
+  "id": "glimmerz",
+  "name": "Glimmerz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Glimmerz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Scanning-wave synthesizer: 24 waves of sixteen frames each, moved by envelopes, LFO, noise, wheel, pressure and the arpeggiator. Two layers with their own filters, five live macros, 32 arpeggiator patterns, insert effect and reverb. Eight voices, 56 programs.",
+  "style": "polysynth",
+  "tags": [
+    "wavetable",
+    "digital",
+    "polyphonic",
+    "pads",
+    "arpeggiator",
+    "ambient",
+    "vintage"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Glimmerz/v0.1.0/docs/screenshots/glimmerz.png"
+}
