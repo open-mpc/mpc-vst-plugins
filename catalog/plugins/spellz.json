@@ -1,0 +1,20 @@
+{
+  "id": "spellz",
+  "name": "Spellz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Spellz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Stereo bucket-brigade delay under digital control: a preamp colour, a filtered loop that can run away, swell and hold, an LFO with arpeggios and chaos, MPC sync, a circuit-bent page and 34 presets.",
+  "style": "delay",
+  "tags": [
+    "bbd",
+    "ping-pong",
+    "ambient",
+    "vibrato",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Spellz/v0.1.0/docs/screenshots/spellz.png"
+}
