@@ -1,0 +1,20 @@
+{
+  "id": "lw-clean",
+  "name": "LW-CLEAN - Noise Removal + De-Reverb",
+  "author": "LIVEWIRED",
+  "repo": "Ygetm999/Ygetm999-lw-manager-packages",
+  "kind": "effect",
+  "style": "utility",
+  "tags": [
+    "noise-reduction",
+    "vocal",
+    "recording"
+  ],
+  "source": "closed",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "homepage": "https://eugenegetman.com",
+  "summary": "Noise removal and de-reverb for AKAI MPC to clean up vocals and instruments recorded in a bad room.",
+  "screenshot": "https://raw.githubusercontent.com/Ygetm999/Ygetm999-lw-manager-packages/482c6da34b7d572e598d4050b681008d0e15d1a5/media/lw-clean-page.jpg",
+  "asset_pattern": "lw-clean-*-mpc-sdk.zip"
+}
