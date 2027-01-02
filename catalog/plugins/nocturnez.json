@@ -1,0 +1,20 @@
+{
+  "id": "nocturnez",
+  "name": "Nocturnez",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Nocturnez",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Reverb whose room runs like a tape: turn Size and the space grows or shrinks while everything ringing in it slides in pitch. Three textures, up to 90 second tails, shimmer, drive, a resonant filter, an eight-step pitch sequencer, morph and a circuit-bent BENT page.",
+  "style": "reverb",
+  "tags": [
+    "shimmer",
+    "ambient",
+    "sequencer",
+    "freeze",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Nocturnez/v0.2.0/docs/screenshots/nocturnez.png"
+}
