@@ -1,0 +1,20 @@
+{
+  "id": "hivez",
+  "name": "Hivez",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Hivez",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Eight tuned combs, each with its own interval, level and decay, with continuous polarity, grains, levelling, a morph pad with four sounds and self-moving paths, 31 programs and a circuit-bent page.",
+  "style": "filter-eq",
+  "tags": [
+    "resonator",
+    "drone",
+    "morphing",
+    "stereo",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Hivez/v0.1.0/docs/screenshots/hivez.png"
+}
